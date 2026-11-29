@@ -10,12 +10,17 @@ import { type SelfUser, sessionQueries } from "../api/session-queries";
 export function useUpdateSelf() {
   const client = useQueryClient();
   return useCallback(
-    (patch: Partial<SelfUser>) =>
+    (patch: Partial<SelfUser>) => {
       client.setQueryData(sessionQueries.current().queryKey, (s) => {
         if (!s?.user) return s;
         const user = { ...s.user, ...patch };
         return { ...s, user, accounts: s.accounts.map((a) => (a.id === user.id ? { ...a, ...patch } : a)) };
-      }),
+      });
+      // Автор поста/комментария приходит из текущей строки users на сервере,
+      // поэтому старые social-карточки нужно сразу перечитать после правки профиля.
+      void client.invalidateQueries({ queryKey: ["feed", "social"] });
+      void client.invalidateQueries({ queryKey: ["social"] });
+    },
     [client]
   );
 }

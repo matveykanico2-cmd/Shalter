@@ -32,7 +32,7 @@ type Props = {
   onClose: () => void;
 };
 
-const EDGE = 8;
+const EDGE = 16;
 const SHEET_QUERY = "(max-width: 560px)";
 
 /**

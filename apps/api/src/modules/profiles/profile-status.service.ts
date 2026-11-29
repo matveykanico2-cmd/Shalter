@@ -4,7 +4,7 @@ import { publicUser } from "../users/lib/user.presenter.js";
 import type { StatusEntry } from "../users/model/domain.js";
 import { StickerPacksRepository } from "../stickers/sticker-packs.repository.js";
 import { UsersRepository } from "../users/users.repository.js";
-import { slotsFor, validateImage, validateSticker } from "./lib/profile-status.js";
+import { statusSlotsFor, validateImage, validateSticker } from "./lib/profile-status.js";
 import type { ActiveStatusDto, AddStatusDto } from "./model/schemas/profile-media.schema.js";
 import { ProfileNotifyService } from "./profile-notify.service.js";
 import { ProfileStatusesRepository } from "./profile-statuses.repository.js";
@@ -26,7 +26,7 @@ export class ProfileStatusService {
 
   public mine(userId: string) {
     const state = this.users.statusState(userId)!;
-    return { items: state.items, activeId: state.activeStatusId, max: slotsFor(this.users.findById(userId)) };
+    return { items: state.items, activeId: state.activeStatusId, max: statusSlotsFor(this.users.findById(userId)) };
   }
 
   public add(userId: string, dto: AddStatusDto) {
@@ -34,9 +34,9 @@ export class ProfileStatusService {
     if (!me) throw new ApiError(404, "not found");
 
     const state = this.users.statusState(userId)!;
-    const max = slotsFor(me);
+    const max = statusSlotsFor(me);
     if (state.items.length >= max) {
-      throw new ApiError(409, `Больше ${max} статусов не поместится`);
+      throw new ApiError(409, max === 1 ? "Больше одного статуса не поместится — сначала удалите текущий" : `Больше ${max} статусов не поместится`);
     }
 
     let image: string;
@@ -46,7 +46,9 @@ export class ProfileStatusService {
       const found = this.catalog.findById(dto.catalogId);
       if (!found) throw new ApiError(404, "Такого статуса нет в каталоге");
       image = found.image;
-      name = dto.name || found.name;
+      // Каталог является источником истины для подписи: пользовательское имя
+      // не должно подменять название официального статуса.
+      name = found.name;
       catalogId = found.id;
     } else if (dto.sticker !== undefined) {
       const checked = validateSticker(dto.sticker);

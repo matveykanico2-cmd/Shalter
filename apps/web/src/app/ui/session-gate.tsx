@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Navigate, useLocation, useSearchParams } from "react-router";
 
 import { SignInView } from "@/views/sign-in";
@@ -121,10 +121,9 @@ function SignedIn({ user }: { user: SelfUser }) {
   useRealtime(user.id);
   useMessageSounds(user.id);
   // Список из прошлого запуска — сразу, /api/bootstrap его заменит (localCache.js старого клиента).
-  useState(() => {
+  useEffect(() => {
     restoreCachedChats(client, user.id);
-    return true;
-  });
+  }, [client, user.id]);
   useEffect(() => persistChats(client, user.id), [client, user.id]);
   const boot = useQuery(bootstrapQuery(client, user.id));
   // Повторный запуск не должен заменять готовый кэш заставкой: сначала показываем

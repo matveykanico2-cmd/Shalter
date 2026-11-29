@@ -1,10 +1,11 @@
-.view { height: 100%; overflow: auto; background: var(--color-background); color: var(--color-text); }
-.header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: 24px clamp(20px, 4vw, 56px) 16px; background: color-mix(in srgb, var(--color-background) 92%, transparent); backdrop-filter: blur(16px); }
+.view { height: 100%; overflow: auto; background: #fafafa; color: var(--color-text); }
+.header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; width: min(630px, 100%); margin: 0 auto; padding: 18px 10px 14px; border-bottom: 1px solid var(--color-border); background: color-mix(in srgb, var(--color-background) 94%, transparent); backdrop-filter: blur(16px); }
 .eyebrow { margin: 0 0 3px; color: var(--color-primary); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 h1, h2, h3, p { margin: 0; }
 h1 { font-size: 28px; letter-spacing: -.03em; }
 .explore { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--color-border); border-radius: 999px; padding: 9px 13px; color: var(--color-text); background: var(--color-surface); font: inherit; cursor: pointer; }
-.content { width: min(680px, 100%); margin: 0 auto; padding: 4px 18px 40px; }
+.content { width: min(630px, 100%); margin: 0 auto; padding: 4px 10px 40px; }
+.content > :global(.storiesBar) { margin: 8px 0 14px; }
 .storiesLink { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; border: 1px solid var(--color-border); border-radius: 18px; color: var(--color-text); background: var(--color-surface); text-align: left; cursor: pointer; }
 .storiesLink > span:nth-child(2) { display: grid; gap: 3px; flex: 1; }
 .storiesLink small { color: var(--color-text-secondary); font-size: 12px; }
@@ -25,24 +26,55 @@ h1 { font-size: 28px; letter-spacing: -.03em; }
 .filters button { flex: 0 0 auto; border: 1px solid var(--color-border); border-radius: 999px; padding: 7px 11px; color: var(--color-text-secondary); background: var(--color-surface); font: inherit; font-size: 12px; cursor: pointer; }
 .filters .filterActive { border-color: var(--color-primary); color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 9%, var(--color-surface)); }
 .posts { display: grid; gap: 14px; }
-.post { overflow: hidden; border: 1px solid var(--color-border); border-radius: 18px; background: var(--color-surface); }
-.postAuthor { display: flex; align-items: center; gap: 11px; width: 100%; padding: 14px 15px 10px; border: 0; color: inherit; background: transparent; text-align: left; cursor: pointer; }
+.post { overflow: hidden; border: 1px solid color-mix(in srgb, var(--color-border) 76%, transparent); border-radius: 12px; background: var(--color-surface); box-shadow: 0 3px 18px rgb(18 28 45 / 4%); }
+.postHeader { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 11px; padding: 13px 15px 8px; }
+.postAuthor { display: flex; align-items: center; gap: 11px; flex: 1 1 220px; min-width: 0; padding: 2px 0; border: 0; color: inherit; background: transparent; text-align: left; cursor: pointer; }
+.postAuthor:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -3px; }
 .postAuthor > svg { margin-left: auto; color: var(--color-text-secondary); }
 .authorText { display: grid; gap: 3px; min-width: 0; }
 .authorText strong { display: flex; align-items: center; gap: 5px; font-size: 15px; }
 .authorText strong svg { color: var(--color-primary); }
 .authorText small { overflow: hidden; color: var(--color-text-secondary); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .followPill { margin-left: auto; color: var(--color-primary); font-size: 12px; font-weight: 700; cursor: pointer; }
+.postMenuButton { display: grid; flex: 0 0 34px; place-items: center; width: 34px; height: 34px; margin-left: auto; padding: 0; border: 0; border-radius: 50%; color: var(--color-text-secondary); background: transparent; cursor: pointer; }
+.postMenuButton:hover, .postMenuButton:focus-visible { color: var(--color-text); background: var(--color-background); outline: none; }
+.postManage { display: flex; flex: 1 1 100%; gap: 6px; width: 100%; min-width: 0; overflow-x: auto; padding: 2px 0 3px; scrollbar-width: none; }
+.postManage::-webkit-scrollbar { display: none; }
+.postManage button, .editPost button { flex: 0 0 auto; min-width: max-content; min-height: 29px; max-width: 100%; padding: 5px 10px; border: 1px solid color-mix(in srgb, var(--color-border) 75%, transparent); border-radius: 999px; color: var(--color-text-secondary); background: var(--color-background); font: inherit; font-size: 11px; cursor: pointer; white-space: nowrap; }
+.postManage button:last-child { color: var(--color-danger, #c44); }
+.editPost { display: grid; gap: 8px; margin: 0 15px 12px; padding: 10px; border: 1px solid var(--color-border); border-radius: 10px; }
+.editPost textarea { min-height: 54px; resize: vertical; border: 0; outline: 0; color: var(--color-text); background: transparent; font: inherit; }
+.editPost > div { display: flex; gap: 12px; }
+.editPost button:first-child { color: var(--color-primary); }
 .postBody { width: 100%; padding: 4px 17px 14px; border: 0; color: inherit; background: transparent; text-align: left; cursor: pointer; }
 .postBody p { line-height: 1.5; white-space: pre-wrap; }
 .mediaPlaceholder { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 150px; margin-top: 14px; border-radius: 13px; color: var(--color-text-secondary); background: color-mix(in srgb, var(--color-primary) 10%, var(--color-background)); }
 .attachments { display: grid; gap: 8px; margin-top: 14px; }
 .media { display: block; width: 100%; max-height: 430px; border-radius: 13px; background: #081219; object-fit: cover; }
+.mediaButton { padding: 0; border: 0; background: transparent; cursor: zoom-in; }
+.mediaGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-top: 14px; overflow: hidden; border-radius: 13px; background: var(--color-background); }
+.mediaGrid .mediaButton { min-width: 0; aspect-ratio: 1 / 1; }
+.mediaGrid .media { width: 100%; height: 100%; max-height: none; border-radius: 0; object-fit: cover; }
+.mediaGrid:not(.mediaGridTwo) .mediaButton:first-child { grid-row: span 2; aspect-ratio: auto; }
+.mediaGridTwo .mediaButton { aspect-ratio: 4 / 5; }
+.carousel { position: relative; display: flex; gap: 4px; overflow-x: auto; margin-top: 14px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.carousel::-webkit-scrollbar { display: none; }
+.carouselItem { flex: 0 0 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; scroll-snap-align: center; }
+.carouselItem .media { max-height: 560px; border-radius: 0; aspect-ratio: 4 / 5; }
+.carouselCount { position: absolute; top: 10px; right: 10px; padding: 4px 8px; border-radius: 999px; color: #fff; background: rgb(0 0 0 / 58%); font-size: 11px; font-weight: 700; pointer-events: none; }
+.socialMetaFields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.socialMetaFields input { min-width: 0; padding: 8px 10px; border: 1px solid var(--color-border); border-radius: 8px; color: var(--color-text); background: var(--color-background); }
+.hashtags { display: flex; flex-wrap: wrap; gap: 6px; color: var(--color-primary); font-size: 13px; }
+.location { display: block; margin-top: 6px; color: var(--color-text-secondary); }
 .otherAttachments { display: grid; gap: 7px; }
 .otherAttachments span { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: 10px; color: var(--color-text-secondary); background: color-mix(in srgb, var(--color-primary) 6%, var(--color-background)); }
-.actions { display: flex; align-items: center; gap: 17px; padding: 10px 15px 13px; border-top: 1px solid var(--color-border); }
-.actions button { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; color: var(--color-text-secondary); background: transparent; font: inherit; cursor: pointer; }
+.actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 6px; padding: 10px 15px 13px; border-top: 1px solid var(--color-border); }
+.actions button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; width: 100%; min-width: 0; min-height: 36px; max-width: 100%; padding: 5px 7px; border: 0; border-radius: 999px; color: var(--color-text-secondary); background: transparent; font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; overflow: hidden; }
+.actions button svg { flex: 0 0 auto; }
+.actions button span { overflow: hidden; text-overflow: ellipsis; }
 .actions button:hover, .actionActive { color: var(--color-primary) !important; }
+.actions .actionActive { background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 18%, transparent); }
+.actions .actionActive :is([data-icon="Heart"], [data-icon="Bookmark"]) { fill: currentColor; }
 .save { margin-left: auto; }
 .empty, .emptyState { padding: 60px 20px; color: var(--color-text-secondary); text-align: center; }
 .emptyState { display: grid; justify-items: center; gap: 11px; }
@@ -53,10 +85,57 @@ h1 { font-size: 28px; letter-spacing: -.03em; }
 .suggestions { margin-top: 2px; }
 .allChannels { border: 0; color: var(--color-primary); background: transparent; font: inherit; cursor: pointer; }
 .suggestionGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.createPost { display: grid; gap: 12px; margin-top: 18px; padding: 15px; border: 1px solid color-mix(in srgb, var(--color-primary) 16%, var(--color-border)); border-radius: 16px; background: var(--color-surface); box-shadow: 0 8px 24px rgb(18 28 45 / 6%); }
+.createPost textarea { min-height: 72px; resize: vertical; border: 0; outline: 0; color: var(--color-text); background: transparent; font: inherit; line-height: 1.45; }
+.createActions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.createActions > button { flex: 0 0 auto; border: 0; border-radius: 9px; padding: 8px 12px; color: white; background: var(--color-primary); font: inherit; cursor: pointer; }
+.createActions > button[type="submit"] { margin-left: auto; }
+.createActions > button:disabled { cursor: default; opacity: .5; }
+.createActions select { min-width: 0; max-width: 100%; border: 1px solid var(--color-border); border-radius: 999px; padding: 7px 10px; color: var(--color-text); background: var(--color-background); font: inherit; font-size: 12px; }
+.mediaPicker { position: relative; display: inline-flex; align-items: center; gap: 6px; overflow: hidden; border: 1px solid var(--color-border); border-radius: 8px; padding: 7px 9px; color: var(--color-primary); font-size: 12px; cursor: pointer; }
+.attachmentPicker { position: relative; }
+.attachmentMenu { position: absolute; bottom: calc(100% + 8px); left: 0; z-index: 5; display: grid; gap: 3px; min-width: 190px; padding: 6px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); box-shadow: var(--shadow-float); }
+.attachmentMenu button, .attachmentMenu label { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 10px; border: 0; border-radius: 8px; color: var(--color-text); background: transparent; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.attachmentMenu button:hover, .attachmentMenu label:hover { background: var(--color-surface-alt); }
+.attachmentMenu input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.mediaPicker input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.createAttachments { display: flex; gap: 7px; overflow-x: auto; }
+.createAttachment { position: relative; flex: 0 0 78px; }
+.createAttachments > div { position: relative; flex: 0 0 62px; }
+.createAttachments img { display: block; width: 62px; height: 62px; border-radius: 9px; object-fit: cover; background: var(--color-background); }
+.createAttachments button { position: absolute; top: 2px; right: 2px; width: 20px; height: 20px; border: 0; border-radius: 50%; color: white; background: rgb(0 0 0 / 65%); cursor: pointer; }
+.structuredAttachment, .structuredPostAttachment { display: flex; align-items: center; gap: 8px; color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 9%, var(--color-background)); }
+.structuredAttachment { flex-direction: column; justify-content: center; width: 78px; height: 62px; border-radius: 9px; font-size: 11px; text-align: center; }
+.structuredAttachment small { max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.structuredPostAttachment { margin-top: 8px; padding: 11px 12px; border-radius: 10px; font-size: 13px; }
+.loadMore { justify-self: center; border: 1px solid var(--color-border); border-radius: 9px; padding: 9px 14px; color: var(--color-primary); background: var(--color-surface); font: inherit; cursor: pointer; }
+.comments { display: grid; gap: 10px; padding: 0 15px 14px; border-top: 1px solid var(--color-border); }
+.comment { display: grid; gap: 4px; padding-top: 10px; font-size: 13px; }
+.commentText { min-width: 0; }
+.commentReply { margin-left: 28px; padding-left: 11px; border-left: 2px solid color-mix(in srgb, var(--color-primary) 22%, var(--color-border)); }
+.replying { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 9px; border-radius: 8px; color: var(--color-text-secondary); background: color-mix(in srgb, var(--color-primary) 7%, var(--color-background)); font-size: 12px; }
+.replying button { border: 0; color: var(--color-primary); background: transparent; font: inherit; cursor: pointer; }
+.comment strong { font-size: 13px; }
+.comment p { margin-top: 3px; line-height: 1.4; }
+.commentActions { display: flex; gap: 12px; }
+.commentActions button { padding: 0; border: 0; color: var(--color-text-secondary); background: transparent; font: inherit; font-size: 11px; cursor: pointer; }
+.commentActions button:hover { color: var(--color-primary); }
+.commentActions .commentDanger { color: var(--color-danger, #c44); }
+.commentEdit { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.commentEdit input { min-width: 0; flex: 1; border: 1px solid var(--color-border); border-radius: 8px; padding: 7px 9px; color: var(--color-text); background: var(--color-background); font: inherit; }
+.commentEdit button { border: 0; color: var(--color-primary); background: transparent; font: inherit; font-size: 11px; cursor: pointer; }
+.commentForm { display: flex; gap: 8px; padding-top: 6px; }
+.commentForm input { min-width: 0; flex: 1; border: 1px solid var(--color-border); border-radius: 9px; padding: 8px 10px; color: var(--color-text); background: var(--color-background); font: inherit; font-size: 13px; }
+.commentForm button { border: 0; color: var(--color-primary); background: transparent; font: inherit; font-size: 12px; cursor: pointer; }
+.commentForm button:disabled { opacity: .45; }
+.commentLoading { padding-top: 10px; color: var(--color-text-secondary); font-size: 12px; }
 .suggestion { display: grid; gap: 11px; padding: 14px; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-surface); }
+.postBody a, .hashtags a { color: var(--color-primary); text-decoration: none; }
+.postBody a:hover, .hashtags a:hover { text-decoration: underline; }
 .suggestionProfile { display: grid; justify-items: start; gap: 4px; padding: 0; border: 0; color: inherit; background: transparent; text-align: left; cursor: pointer; }
 .suggestionProfile strong { overflow: hidden; width: 100%; text-overflow: ellipsis; white-space: nowrap; }
 .suggestionProfile span { overflow: hidden; width: 100%; color: var(--color-text-secondary); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .subscribeButton { border: 0; border-radius: 9px; padding: 8px 10px; color: white; background: var(--color-primary); font: inherit; font-size: 13px; cursor: pointer; }
-@media (max-width: 620px) { .header { padding: 18px 16px 12px; } .content { padding: 4px 10px 28px; } .storiesCard { border-radius: 16px; padding-inline: 13px; } }
-@media (max-width: 430px) { .suggestionGrid { grid-template-columns: 1fr; } .feedHead { align-items: flex-start; gap: 9px; } .tabs { flex-shrink: 0; } }
+@media (prefers-color-scheme: dark) { .view { background: #000; } }
+@media (max-width: 620px) { .header { padding: 15px 14px 11px; } .content { padding: 4px 6px 28px; } .storiesCard { border-radius: 16px; padding-inline: 13px; } .socialMetaFields { grid-template-columns: 1fr; } .post { border-right: 0; border-left: 0; border-radius: 0; } .socialBar { margin-right: 4px; margin-left: 4px; } .mediaGrid { border-radius: 10px; } }
+@media (max-width: 430px) { .suggestionGrid { grid-template-columns: 1fr; } .feedHead { align-items: flex-start; gap: 9px; } .tabs { flex-shrink: 0; } .actions { gap: 5px; padding-inline: 10px; } .actions button { min-height: 36px; padding-inline: 4px; } .actions .save { margin-left: 0; } .postManage { justify-content: flex-start; } .createActions { gap: 6px; } .createActions > button[type="submit"] { margin-left: 0; width: 100%; } .createActions select { flex: 1 1 140px; } .mediaPicker { flex: 0 0 auto; } }

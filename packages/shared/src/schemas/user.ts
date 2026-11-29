@@ -38,6 +38,7 @@ const publicUserShape = {
   profileBanner: anyJson.optional(),
   adAttachments: z.array(anyJson),
   birthday: z.string().optional(),
+  relationshipStatus: z.enum(["single", "dating", "interested", "married", "complicated", "searching"]).optional(),
   giftsReceived: z.array(anyJson),
   isBanned: z.boolean(),
   messagePriceStars: z.number(),

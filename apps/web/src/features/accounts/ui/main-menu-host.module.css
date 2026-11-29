@@ -1,0 +1,23 @@
+.header {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 14px 14px 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.identity { min-width: 0; flex: 1; }
+.identity strong, .identity span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.identity strong { font-size: 15px; }
+.identity span { margin-top: 3px; color: var(--color-muted); font-size: 12px; }
+.status { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--color-success); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-success) 16%, transparent); }
+
+@media (max-width: 560px) {
+  .header {
+    gap: 13px;
+    padding: 16px 18px 14px;
+  }
+
+  .identity strong { font-size: 16px; }
+  .identity span { font-size: 13px; }
+}

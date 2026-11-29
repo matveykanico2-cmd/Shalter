@@ -1,0 +1,34 @@
+.view { height: 100%; overflow: auto; color: var(--color-text); background: #fafafa; }
+.header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; padding: 18px 20px; border-bottom: 1px solid var(--color-border); background: color-mix(in srgb, var(--color-background) 92%, transparent); backdrop-filter: blur(14px); }
+.header button { display: grid; place-items: center; padding: 7px; border: 0; border-radius: 9px; color: var(--color-text); background: transparent; cursor: pointer; }.header button:hover { background: var(--color-surface-alt); }.header h1 { margin: 0; font-size: 21px; }.headerActions { display: flex; gap: 4px; margin-left: auto; }
+.content { width: min(900px, 100%); margin: 0 auto; padding: 24px 18px 40px; }.identity { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 18px 30px; padding-bottom: 28px; }.info { min-width: 0; }.info h2 { margin: 0 0 4px; font-size: 22px; }.info > span { color: var(--color-text-secondary); }.stats { display: flex; gap: 22px; margin-top: 14px; }.stats b { display: grid; gap: 2px; font-size: 16px; }.stats small { color: var(--color-text-secondary); font-size: 11px; font-weight: 400; }.profileActions { display: flex; grid-column: 2; gap: 8px; margin-top: -8px; }.follow, .following, .shareProfile, .giftButton { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 9px 15px; border: 0; border-radius: 9px; color: white; background: var(--color-primary); font: inherit; cursor: pointer; }.following, .shareProfile { color: var(--color-text); background: var(--color-surface-alt); }.giftButton { color: var(--color-text); background: color-mix(in srgb, #f4b740 18%, var(--color-surface-alt)); }.bio { grid-column: 1 / -1; max-width: 520px; margin: -6px 0 0; line-height: 1.45; white-space: pre-wrap; }.carouselMark { position: absolute; top: 8px; right: 8px; padding: 4px 7px; border-radius: 999px; color: #fff; background: rgb(0 0 0 / 62%); font-size: 10px; font-style: normal; font-weight: 700; }
+.sectionTitle { margin: 0 0 12px; font-size: 17px; }.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }.tile { position: relative; aspect-ratio: 1; overflow: hidden; padding: 0; border: 0; color: var(--color-text); background: var(--color-surface); cursor: pointer; }.tile img { display: block; width: 100%; height: 100%; object-fit: cover; }.tile > span { display: grid; place-items: center; height: 100%; padding: 15px; line-height: 1.4; }.tile small { position: absolute; right: 7px; bottom: 7px; padding: 3px 5px; border-radius: 5px; color: white; background: rgb(0 0 0 / 62%); font-size: 10px; }.empty { display: grid; place-items: center; min-height: 180px; padding: 30px; color: var(--color-text-secondary); text-align: center; }
+.profileTabs { display: flex; gap: 4px; overflow-x: auto; margin: 0 0 18px; border-bottom: 1px solid var(--color-border); scrollbar-width: none; }.profileTabs::-webkit-scrollbar { display: none; }.profileTabs button { flex: 0 0 auto; padding: 10px 12px; border: 0; border-bottom: 2px solid transparent; color: var(--color-text-secondary); background: transparent; cursor: pointer; white-space: nowrap; }.profileTabs .activeTab { border-bottom-color: var(--color-primary); color: var(--color-primary); }.people { display: grid; gap: 8px; }.people button { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--color-border); border-radius: 10px; color: var(--color-text); background: var(--color-surface); text-align: left; cursor: pointer; }.people button span { display: grid; gap: 3px; }.people small { color: var(--color-text-secondary); }
+.highlights { display: flex; flex-wrap: wrap; gap: 18px; }.highlight { display: grid; justify-items: center; gap: 5px; width: 82px; text-align: center; }.highlightCover { display: grid; width: 72px; height: 72px; place-items: center; overflow: hidden; border: 3px solid var(--color-primary); border-radius: 50%; background: var(--color-surface); }.highlightCover img { width: 100%; height: 100%; object-fit: cover; }.highlight small { color: var(--color-text-secondary); font-size: 11px; }
+@media (prefers-color-scheme: dark) { .view { background: #000; } }
+@media (max-width: 550px) { .content { padding: 18px 10px 30px; }.identity { gap: 12px; }.profileActions { grid-column: 1 / -1; margin-top: 0; flex-wrap: wrap; }.profileActions button { flex: 1 1 calc(50% - 4px); min-width: 0; }.stats { gap: 14px; } }
+.info .bio { max-width: 520px; margin: 10px 0 0; line-height: 1.45; white-space: pre-wrap; }
+.info .relationship { margin: 7px 0 0; color: var(--color-text-secondary); font-size: 13px; }
+.profileLinks { display: flex; flex-wrap: wrap; gap: 8px; margin: -8px 0 18px; }.profileLinks a { display: inline-flex; align-items: center; gap: 5px; padding: 7px 10px; border-radius: 8px; color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 10%, transparent); text-decoration: none; font-size: 13px; }.moreMenu { position: fixed; z-index: 8; top: 58px; right: max(12px, calc((100vw - 900px) / 2 + 12px)); display: grid; min-width: 220px; padding: 7px; border: 1px solid var(--color-border); border-radius: 13px; background: var(--color-surface); box-shadow: 0 14px 35px rgb(0 0 0 / 25%); }.moreMenu button { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: 0; border-radius: 8px; color: var(--color-text); background: transparent; text-align: left; font: inherit; cursor: pointer; }.moreMenu button:hover { background: var(--color-surface-alt); }
+
+/* Unified Instagram-like profile surface. */
+.view { background: var(--color-bg); }
+.content { width: min(760px, 100%); padding: 28px 20px 48px; }
+.identity { grid-template-columns: 150px 1fr; gap: 18px 34px; padding: 8px 0 30px; }
+.info h2 { font-size: 24px; letter-spacing: -.02em; }
+.stats { gap: 28px; }
+.profileActions { margin-top: 0; }
+.bio { grid-column: 2; margin: -7px 0 0; }
+.grid { gap: 3px; border-top: 1px solid var(--color-border); padding-top: 3px; }
+.tile { background: var(--color-surface-alt); }
+.tile img { transition: transform .2s ease; }
+.tile:hover img { transform: scale(1.03); }
+.tile small { border-radius: 999px; }
+@media (max-width: 550px) {
+  .content { padding: 18px 10px 30px; }
+  .identity { grid-template-columns: 88px 1fr; gap: 12px 16px; }
+  .info h2 { font-size: 20px; }
+  .stats { justify-content: space-between; gap: 14px; }
+  .profileActions { grid-column: 1 / -1; margin-top: 4px; }
+  .bio { grid-column: 1 / -1; }
+}

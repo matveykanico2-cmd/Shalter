@@ -1,44 +1,64 @@
 /* Цвета и шрифты — те же, что у текущего клиента (public/styles/base.css). */
 :root {
-  /* Telegram-inspired palette with a restrained UIverse-style accent glow. */
-  --color-bg: #e8eef5;
+  /* social-design.css: общий слой Instagram + Telegram Web K. */
+  --color-bg: #ffffff;
   --color-surface: #ffffff;
-  --color-surface-alt: #f3f6f9;
-  --color-text: #17212b;
-  --color-muted: #707579;
-  --color-border: rgba(23, 33, 43, 0.1);
+  --color-surface-alt: #f5f5f5;
+  --color-text: #171717;
+  --color-muted: #737373;
+  --color-border: #dbdbdb;
   --color-accent: #3390ec;
+  --color-social-accent: #0095f6;
   --color-accent-contrast: #ffffff;
-  --color-accent-soft: #e2f0ff;
-  --color-danger: #e53935;
+  --color-accent-soft: #eaf4ff;
+  --color-danger: #ed4956;
   --color-warning: #e39d2b;
   --color-success: #4fae4e;
   --color-bubble-in: #ffffff;
-  --color-bubble-out: #e7ffdb;
+  --color-bubble-out: #e3fecb;
   --color-bubble-out-meta: #4fae4e;
   --color-bubble-out-accent: #3a8e26;
-  --color-chat-bg: #ffffff;
+  --color-chat-bg: #dce6cf;
   --chat-gradient: var(--color-chat-bg);
   --color-date-pill: rgba(0, 0, 0, 0.18);
-  --bubble-radius: 18px;
-  --bubble-radius-small: 7px;
-  --bubble-shadow: 0 1px 2px rgba(15, 35, 52, 0.12);
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --bubble-radius: 12px;
+  --bubble-radius-small: 4px;
+  --bubble-shadow: 0 1px 2px rgb(0 0 0 / 7%);
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --radius-control: 14px;
-  --control-height: 46px;
-  --card-radius: 20px;
+  --radius-control: 12px;
+  --control-height: 44px;
+  --card-radius: 16px;
   --panel-gap: 10px;
   --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --shadow-soft: 0 2px 8px rgba(15, 35, 52, 0.07), 0 8px 22px rgba(15, 35, 52, 0.05);
-  --shadow-float: 0 10px 32px rgba(15, 35, 52, 0.16);
+  --shadow-soft: 0 2px 12px rgb(0 0 0 / 8%), 0 12px 32px rgb(0 0 0 / 5%);
+  --shadow-float: 0 12px 40px rgb(0 0 0 / 16%);
+  --design-nav: 244px;
+  --design-chat-list: 360px;
+  --design-info: 320px;
+  --design-header: 56px;
+  --design-speed: 180ms;
+  --story-ring: linear-gradient(45deg, #ffd600, #ff7a00, #ff0169, #d300c5, #7638fa);
+  --color-background: var(--color-bg);
+  --color-primary: var(--color-social-accent);
+  --color-text-secondary: var(--color-muted);
+  /* Instagram reference surface tokens used by social views. */
+  --ig-bg: #ffffff;
+  --ig-fg: #000000;
+  --ig-muted: #737373;
+  --ig-border: #dbdbdb;
+  --ig-separator: #efefef;
+  --ig-secondary: #efefef;
+  --ig-link: #0095f6;
+  --ig-overlay: rgb(0 0 0 / 65%);
+  --ig-nav-h: calc(78px + max(8px, env(safe-area-inset-bottom)));
   /* Основные панели и окна непрозрачные: фон чата не должен просвечивать сквозь текст. */
   --panel-bg: #ffffff;
   --panel-border: rgba(23, 33, 43, 0.09);
   --panel-shadow: var(--shadow-soft);
   --panel-x: 10px;
   --panel-y: 10px;
-  --panel-radius: 20px;
+  --panel-radius: 16px;
   --composer-bg: #ffffff;
   --composer-radius: 18px;
   /* Общие цвета tweb из public/styles/components.css («tweb: общие компоненты»). */
@@ -84,24 +104,25 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-bg: #0e1621;
-  --color-surface: #17212b;
-  --color-surface-alt: #202b36;
-  --color-text: #ffffff;
-  --color-muted: #8d9dad;
-  --color-border: rgba(255, 255, 255, 0.1);
-  --color-accent: #4ea4f6;
+  --color-bg: #000000;
+  --color-surface: #121212;
+  --color-surface-alt: #1c1c1c;
+  --color-text: #f5f5f5;
+  --color-muted: #a8a8a8;
+  --color-border: #363636;
+  --color-accent: #8774e1;
+  --color-social-accent: #0095f6;
   --color-accent-contrast: #ffffff;
   --color-accent-soft: #213b52;
   --color-danger: #ff595a;
   --color-warning: #f0ad4e;
   --color-success: #5cc85a;
-  --color-bubble-in: #182533;
-  --color-bubble-out: #2b5278;
+  --color-bubble-in: #212121;
+  --color-bubble-out: #7665c7;
   --color-bubble-out-meta: rgba(255, 255, 255, 0.6);
   --color-bubble-out-accent: #ffffff;
   --color-bubble-out-link: #ffffff;
-  --color-chat-bg: #0e1621;
+  --color-chat-bg: #0f0f0f;
   --chat-gradient: var(--color-chat-bg);
   --color-date-pill: rgba(255, 255, 255, 0.12);
   --tw-secondary: #707579;
@@ -111,6 +132,17 @@
   --panel-bg: #17212b;
   --panel-border: rgba(255, 255, 255, 0.08);
   --composer-bg: #17212b;
+  --color-background: var(--color-bg);
+  --color-primary: var(--color-social-accent);
+  --color-text-secondary: var(--color-muted);
+  --ig-bg: #000000;
+  --ig-fg: #f5f5f5;
+  --ig-muted: #a8a8a8;
+  --ig-border: #363636;
+  --ig-separator: #262626;
+  --ig-secondary: #262626;
+  --ig-link: #4ea4f6;
+  --ig-overlay: rgb(0 0 0 / 78%);
 }
 
 :root[data-theme="light"] {

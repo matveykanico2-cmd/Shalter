@@ -21,12 +21,12 @@ function uploadUrl(value: string) {
 }
 
 /** Строка контакта для ответа: своё фото — только если поставлено (иначе ответ как раньше). */
-function withPhoto<T extends { localAvatar?: string | null; localAvatars?: string | null }>(row: T) {
-  const { localAvatar, localAvatars, ...rest } = row;
+function withPhoto<T extends { localAvatar?: string | null; localAvatars?: string | null; localAvatarColor?: string | null }>(row: T) {
+  const { localAvatar, localAvatars, localAvatarColor, ...rest } = row;
   let avatars: string[] = [];
   try { avatars = localAvatars ? JSON.parse(localAvatars) : []; } catch { avatars = []; }
   if (!avatars.length && localAvatar) avatars = [localAvatar];
-  return { ...rest, ...(localAvatar ? { localAvatar } : {}), ...(avatars.length > 1 ? { localAvatars: avatars } : {}) };
+  return { ...rest, ...(localAvatar ? { localAvatar } : {}), ...(avatars.length > 1 ? { localAvatars: avatars } : {}), ...(localAvatarColor ? { localAvatarColor } : {}) };
 }
 
 // Контакты (/api/contacts) — как server/routes/contacts.js.

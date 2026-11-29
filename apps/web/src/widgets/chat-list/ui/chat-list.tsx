@@ -386,7 +386,7 @@ export function ChatList({ meId }: { meId: string }) {
     <div className={styles.pane}>
       <div className={styles.panel}>
         <div className={styles.titleBar} role="status" aria-live="polite">
-          <span>Shalter</span>
+          <span className={styles.brandTitle}>Shalter{me?.isPremium ? <Icon name="Star" size={14} className={styles.brandStar} aria-label="Premium" /> : null}</span>
           {connection ? <span className={styles.connectionState}><span className={styles.spinner} />{connection}</span> : null}
         </div>
 

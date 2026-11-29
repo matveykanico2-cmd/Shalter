@@ -3,10 +3,10 @@
   display: grid;
   min-width: 0;
   min-height: 0;
-  grid-template-columns: clamp(300px, 34vw, 410px) minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  grid-template-areas: "media media" "list main" "nav nav";
-  column-gap: 8px;
+  grid-template-columns: 72px clamp(300px, 34vw, 410px) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "media media media" "nav list main";
+  column-gap: 0;
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
@@ -83,17 +83,93 @@
   isolation: isolate;
 }
 
+/* Социальные экраны не должны выглядеть как чат, зажатый справа от списка диалогов. */
+.socialMode {
+  grid-template-columns: var(--design-nav) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: "nav main";
+}
+.socialMode .sidebar { display: none; }
+.socialMode .main { margin: 0; border: 0; border-radius: 0; box-shadow: none; background: var(--color-bg); }
+.socialMode .media { display: none; }
+.socialMode .rail {
+  min-height: 100dvh;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 4px;
+  padding: 24px 12px;
+  border-top: 0;
+  border-right: 1px solid var(--color-border);
+  box-shadow: none;
+}
+.socialMode .rail::before {
+  content: "Shalter";
+  display: block;
+  margin: 12px 12px 28px;
+  color: var(--color-text);
+  font-size: 24px;
+  font-weight: 700;
+}
+.socialMode .railButton { display: flex; width: 100%; align-items: center; justify-content: flex-start; gap: 16px; padding: 12px; border-radius: 8px; text-decoration: none; }
+.socialMode .railLabel { display: inline-flex; font-size: 16px; }
+
+.railExpanded {
+  grid-template-columns: 236px clamp(300px, 34vw, 410px) minmax(0, 1fr);
+}
+.railExpanded .rail {
+  align-items: stretch;
+  padding-inline: 12px;
+}
+.railExpanded .railButton,
+.railExpanded .account,
+.railExpanded .menuToggle {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 14px;
+  padding-inline: 12px;
+  border-radius: 8px;
+}
+.railExpanded .railButton {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  flex: 0 0 44px;
+}
+.railExpanded .menuToggle {
+  display: flex;
+  align-items: center;
+}
+.railExpanded .account {
+  display: flex;
+  align-items: center;
+  flex: 0 0 44px;
+}
+.railExpanded .railLabel { display: inline-flex; font-size: 15px; }
+
+.menuToggle {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  margin-bottom: 4px;
+  border-radius: 12px;
+  color: var(--color-muted);
+}
+.menuToggle:hover { background: var(--color-surface-alt); color: var(--color-text); }
+
 .rail {
   position: relative;
   z-index: 0;
   grid-area: nav;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: clamp(16px, 4vw, 56px);
-  min-height: 60px;
-  padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--panel-border);
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 100dvh;
+  padding: 16px 8px;
+  border-right: 1px solid var(--panel-border);
   background: var(--color-surface);
   box-shadow: 0 -8px 28px rgba(15, 35, 52, 0.06);
   backdrop-filter: none;
@@ -132,6 +208,7 @@
 }
 
 .railButton {
+  position: relative;
   display: grid;
   place-items: center;
   width: 44px;
@@ -152,6 +229,24 @@
   color: #f5b83d;
 }
 
+.railBadge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+
 .railButton:hover {
   background: var(--color-surface-alt);
   color: var(--color-text);
@@ -160,13 +255,14 @@
 
 .railActive,
 .railActive:hover {
-  background: var(--color-accent-soft);
+  background: color-mix(in srgb, var(--color-social-accent) 12%, var(--color-surface));
   color: var(--color-accent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-social-accent) 18%, transparent);
 }
 
 .spacer {
-  display: none;
+  display: block;
+  flex: 1;
 }
 
 .updateOverlay {
@@ -227,6 +323,34 @@
     column-gap: 0;
   }
 
+  .socialMode {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "main" "main" "nav";
+  }
+
+  .socialMode .rail {
+    min-height: 60px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(16px, 4vw, 56px);
+    padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--panel-border);
+    border-right: 0;
+  }
+
+  .socialMode .rail::before,
+  .socialMode .railLabel { display: none; }
+
+  .socialMode .railButton { width: 44px; padding: 0; }
+
+  /* mainOpen скрывает rail только у обычного чата. Социальные экраны всегда
+     сохраняют нижнюю навигацию и занимают всю ширину телефона. */
+  .socialMode.mainOpen .sidebar { display: none; }
+  .socialMode.mainOpen .main { display: block; width: 100%; min-width: 0; }
+  .socialMode.mainOpen .rail { display: flex; }
+
   .sidebar {
     border-right: 0;
   }
@@ -250,6 +374,8 @@
   }
 
   .rail {
+    flex-direction: row;
+    align-items: center;
     justify-content: space-around;
     gap: 0;
     min-height: 66px;
@@ -259,7 +385,7 @@
   .railButton,
   .account {
     display: flex;
-    width: min(64px, 18vw);
+    width: min(52px, 15vw);
     height: 56px;
     flex-direction: column;
     gap: 3px;
@@ -268,17 +394,35 @@
     text-decoration: none;
   }
 
+  .railExpanded .railButton,
+  .railExpanded .account,
+  .railExpanded .menuToggle {
+    width: min(52px, 15vw);
+    justify-content: center;
+    gap: 3px;
+    padding-inline: 0;
+    border-radius: 18px;
+  }
+
+  .railExpanded .railLabel { display: inline-flex; font-size: 11px; }
+  .menuToggle { display: none; }
+
   .railButton::after {
     display: none;
   }
 
   .railLabel {
-    display: inline-flex;
+    display: none;
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .railExpanded .railLabel { display: none; }
+
+  /* На телефоне вторичные разделы открываются из закруглённого меню аккаунта;
+     оставляем в нижней панели только частые Instagram/Telegram-действия. */
+  .rail > a:nth-of-type(n + 6) { display: none; }
 
   .railButton svg,
   .rail > a svg {
@@ -298,5 +442,14 @@
 
   .mainOpen .main {
     display: block;
+  }
+
+  /* Переопределяем общий mobile mainOpen после него: социальный экран должен
+     занимать всё доступное место над bottom navigation, а не попадать в
+     невидимую строку grid. */
+  .socialMode.mainOpen {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas: "main" "nav";
   }
 }

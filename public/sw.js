@@ -593,7 +593,10 @@ async function drainMedia() {
       let result = null;
       try { result = await sent.json(); } catch {}
       await removeMediaEntry(db, entry.id);
-      await tellWindows({ type: 'shalter:media-sent', chatId: entry.chatId, clientId: entry.id, message: result?.message });
+      // The page's temporary bubble uses the request clientId. Reuse it here
+      // so background delivery replaces that bubble instead of leaving a
+      // permanent «sending» media item in the chat.
+      await tellWindows({ type: 'shalter:media-sent', chatId: entry.chatId, clientId: entry.body?.clientId || entry.id, message: result?.message });
     }
   } finally { db.close(); }
 }

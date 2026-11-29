@@ -23,7 +23,10 @@ export function setTimeFormat(format: TimeFormat) {
 export const getTimeFormat = () => current;
 
 /** «14:05» или «02:05 PM» — по настройке. */
-export const formatClock = (date: Date) => (current === 12 ? H12 : H24).format(date);
+export const formatClock = (date: Date) => {
+  if (!(date instanceof Date) || Number.isNaN(date.getTime())) return "—";
+  return (current === 12 ? H12 : H24).format(date);
+};
 
 const subscribe = (listener: () => void) => {
   listeners.add(listener);

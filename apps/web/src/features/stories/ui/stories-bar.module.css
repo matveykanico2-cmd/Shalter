@@ -10,6 +10,16 @@
   border-bottom: 1px solid var(--color-border);
   scrollbar-width: none;
 }
+.socialBar {
+  margin: 8px 0 18px;
+  padding: 14px 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  box-shadow: 0 2px 12px rgb(18 28 45 / 4%);
+}
+.socialBar .item { width: 72px; }
+.socialBar .ring { padding: 3px; }
 .bar::-webkit-scrollbar {
   display: none;
 }

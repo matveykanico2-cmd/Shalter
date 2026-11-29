@@ -3,7 +3,7 @@ import { requestBody } from "../../../../common/lib/zod.js";
 import { REASONS } from "../../lib/report-reasons.js";
 
 // Как server/routes/reports.js: тип цели и причина проверяются до всего остального.
-const TARGET_TYPES = ["user", "chat", "message"] as const;
+const TARGET_TYPES = ["user", "chat", "message", "social_post"] as const;
 const ACTIONS = ["delete", "ban", "dismiss"] as const;
 
 export const createReportSchema = requestBody({

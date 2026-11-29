@@ -6,10 +6,11 @@ import { useNavigate } from "react-router";
 import { parseText } from "@/entities/message";
 import { isServerModerator, type SelfUser } from "@/entities/session";
 import { closeStoryViewer, framesOf, storyApi, type StoryAuthor, type StoryComment, storyQueries, type StoryViewerRequest } from "@/entities/story";
-import { openUserProfile, ProfileStatusBadge } from "@/entities/user";
+import { ProfileStatusBadge } from "@/entities/user";
 
 import { useWsEvent } from "@/shared/api";
 import { errorText } from "@/shared/lib/error-text";
+import { requestChatShare } from "@/shared/lib/share";
 import { askConfirm, Avatar, Icon, toast } from "@/shared/ui";
 
 import { sendStoryReply } from "../api/story-reply";
@@ -176,7 +177,7 @@ export function StoryViewer({ request, me, onHashtag }: { request: StoryViewerRe
     if (!who?.id) return;
     closeStoryViewer();
     if (who.isChannel || who.id.startsWith("c_")) navigate(`/chat/${who.id}`);
-    else openUserProfile(who.id);
+    else void navigate(`/social-profile/${encodeURIComponent(who.id)}`);
   };
 
   const toggleComments = () => {
@@ -374,6 +375,9 @@ export function StoryViewer({ request, me, onHashtag }: { request: StoryViewerRe
             <p className={styles.time}>{timeAgo(story.createdAt)}</p>
           </div>
           <div className={styles.headerActions}>
+            <button type="button" className={styles.headerButton} title="Отправить в чат" aria-label="Отправить историю в чат" onClick={() => requestChatShare({ text: `История ${author.name ?? "Shalter"}`, url: `${window.location.origin}/?story=${encodeURIComponent(story.id)}`, file: null })}>
+              <Icon name="Share" size={18} />
+            </button>
             <button type="button" className={styles.headerButton} title={held ? "Продолжить историю" : "Остановить историю"} aria-label={held ? "Продолжить историю" : "Остановить историю"} onClick={() => setHeld((value) => !value)}>
               <Icon name={held ? "Play" : "Pause"} size={18} />
             </button>

@@ -212,7 +212,9 @@
           el.style.opacity = "0";
           el.style.transform = "translateY(-18px) scale(0.7)";
         });
-        setTimeout(done, 500);
+        // Убираем boot overlay сразу после короткого ухода логотипа: на мобильном
+        // готовый экран не должен оставаться под синей заставкой полсекунды.
+        setTimeout(done, 180);
       };
     })();
   </script>

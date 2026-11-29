@@ -3,7 +3,7 @@ import { and, asc, desc, eq, gt } from "drizzle-orm";
 import { InjectDb, type Db } from "../db/db.module.js";
 import { stories, storyComments } from "../db/schema.js";
 import { toggleId, toStory, toStoryComment } from "./lib/story.mapper.js";
-import type { NewStory, NewStoryComment, Story, StoryComment } from "./model/domain.js";
+import type { NewStory, NewStoryComment, Story, StoryComment, StoryRow } from "./model/domain.js";
 
 function parseIds(json: string | null): string[] {
   try {
@@ -148,4 +148,9 @@ export class StoriesRepository {
     });
     return this.findComment(id);
   }
+
+  public highlights(userId: string) { return this.db.$client.prepare("SELECT h.*, COUNT(i.storyId) AS itemCount FROM story_highlights h LEFT JOIN story_highlight_items i ON i.highlightId = h.id WHERE h.userId = ? GROUP BY h.id ORDER BY h.updatedAt DESC").all(userId) as { id: string; userId: string; title: string; coverUrl: string | null; itemCount: number; createdAt: string; updatedAt: string }[]; }
+  public highlightItems(userId: string, highlightId: string): Story[] { return this.db.$client.prepare("SELECT s.* FROM stories s JOIN story_highlight_items i ON i.storyId = s.id JOIN story_highlights h ON h.id = i.highlightId WHERE h.userId = ? AND h.id = ? ORDER BY i.createdAt ASC").all(userId, highlightId).map((row) => toStory(row as StoryRow)); }
+  public createHighlight(userId: string, title: string, coverUrl: string | null, now: string) { const id = `hl_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`; this.db.$client.prepare("INSERT INTO story_highlights (id,userId,title,coverUrl,createdAt,updatedAt) VALUES (?,?,?,?,?,?)").run(id, userId, title, coverUrl, now, now); return this.db.$client.prepare("SELECT * FROM story_highlights WHERE id = ?").get(id); }
+  public setHighlightItem(userId: string, highlightId: string, storyId: string, present: boolean, now: string): boolean { const owned = this.db.$client.prepare("SELECT id FROM story_highlights WHERE id = ? AND userId = ?").get(highlightId, userId); if (!owned) return false; if (present) this.db.$client.prepare("INSERT OR IGNORE INTO story_highlight_items (highlightId,storyId,createdAt) VALUES (?,?,?)").run(highlightId, storyId, now); else this.db.$client.prepare("DELETE FROM story_highlight_items WHERE highlightId = ? AND storyId = ?").run(highlightId, storyId); this.db.$client.prepare("UPDATE story_highlights SET updatedAt = ? WHERE id = ?").run(now, highlightId); return true; }
 }

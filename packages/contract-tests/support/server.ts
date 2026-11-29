@@ -141,7 +141,10 @@ export async function startServer(opts: StartOptions = {}): Promise<TestServer> 
     UPLOADS_KEY: TEST_KEYS.uploads,
     // Сторож сети (net-guard.cjs): соединения и DNS-запросы не на loopback
     // отклоняются и записываются; stop() падает, если такие были.
-    NODE_OPTIONS: `--require "${NET_GUARD}"`,
+    // apps/api/dist imports @shalter/shared schemas from their TypeScript source.
+    // Keep the contract child compatible with Node 22 when the workspace export
+    // points at .ts files; production is still the compiled Nest entrypoint.
+    NODE_OPTIONS: `--import ${path.join(REPO_ROOT, "node_modules/tsx/dist/loader.mjs")} --require "${NET_GUARD}"`,
     SHALTER_NET_GUARD_LOG: netLogFile,
     SHALTER_WEB_DIST: opts.webDist ?? FIXTURE_WEB_DIST,
     SHALTER_DOWNLOADS_DIR: downloadsDir,

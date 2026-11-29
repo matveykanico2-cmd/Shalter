@@ -23,10 +23,10 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 1px solid var(--panel-border);
-  border-radius: 20px;
+  border-radius: 12px;
   background: var(--panel-bg);
   padding: 20px;
-  box-shadow: 0 24px 70px rgba(8, 18, 28, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  box-shadow: var(--shadow-float);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   animation: dialog-in 0.22s cubic-bezier(0.2, 0.85, 0.3, 1.08) both;
@@ -96,7 +96,7 @@
   .dialog {
     max-width: none;
     max-height: min(88dvh, 720px);
-    border-radius: 20px 20px 16px 16px;
+    border-radius: 12px 12px 0 0;
     padding: 16px;
     padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   }

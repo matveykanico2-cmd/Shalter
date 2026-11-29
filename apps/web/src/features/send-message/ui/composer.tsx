@@ -504,6 +504,7 @@ export function Composer(props: Props) {
     const queueable = !thread && !paidStars && sessionUser?.id && navigator.locks && navigator.serviceWorker?.controller;
     if (queueable) {
       const ids: string[] = [];
+      const pendingIds = new Map<string, string>();
       let prepared = false;
       try {
         await navigator.locks.request("shalter-media-outbox", async () => {
@@ -512,6 +513,10 @@ export function Composer(props: Props) {
             if (problem) throw new Error(problem);
           }
           for (const [i, part] of chunks(picks, MAX_ATTACHMENTS_PER_MESSAGE).entries()) {
+            // Один и тот же ID живёт в UI, IndexedDB и запросе. Иначе после
+            // отправки service worker не мог заменить временный пузырь реальным
+            // сообщением и медиа оставалось в состоянии «отправляется».
+            const clientId = crypto.randomUUID();
             const files = await Promise.all(part.map(async (pick) => ({
               file: pick.kind === "image" ? await withoutPhotoMetadata(pick.file) : pick.file,
               name: pick.file.name || "file", mimeType: pick.file.type || "application/octet-stream", kind: pick.kind,
@@ -520,7 +525,7 @@ export function Composer(props: Props) {
               ownerId: sessionUser.id, chatId,
               path: channel ? `/api/posts/${encodeURIComponent(chatId)}/publish` : `/api/chats/${encodeURIComponent(chatId)}/messages`,
               body: { text: i === 0 ? caption : "", replyToId: i === 0 ? reply?.id ?? null : null,
-                clientId: crypto.randomUUID(), ...(props.topicId ? { topicId: props.topicId } : {}), ...identity },
+                clientId, ...(props.topicId ? { topicId: props.topicId } : {}), ...identity },
               files, spoiler,
             });
             if (!id) {
@@ -528,6 +533,7 @@ export function Composer(props: Props) {
               throw new Error("Не удалось сохранить очередь отправки. Повторите отправку.");
             }
             ids.push(id);
+            pendingIds.set(id, clientId);
             const previewAttachments = part.map((pick) => {
               const preview = pick.kind === "image" || pick.kind === "video" ? URL.createObjectURL(pick.file) : "";
               return {
@@ -541,7 +547,7 @@ export function Composer(props: Props) {
               } as OutgoingAttachment;
             });
             historyCache.addPending(client, chatId, {
-              id,
+              id: clientId,
               chatId,
               senderId: sessionUser.id,
               type: "text",
@@ -570,7 +576,8 @@ export function Composer(props: Props) {
             uploaded: (index, attachment) => rememberMediaUpload(ids[Math.floor(index / MAX_ATTACHMENTS_PER_MESSAGE)]!, index % MAX_ATTACHMENTS_PER_MESSAGE, attachment),
             cancelled: async (index) => {
               const id = ids[Math.floor(index / MAX_ATTACHMENTS_PER_MESSAGE)]!;
-              historyCache.dropPending(client, chatId, id);
+              const pendingId = pendingIds.get(id) ?? id;
+              historyCache.dropPending(client, chatId, pendingId);
               await forgetMediaUpload(id);
               toast("Отправка этой группы медиа отменена");
             },
@@ -578,7 +585,7 @@ export function Composer(props: Props) {
         });
       } catch (err) {
         if (!prepared) {
-          ids.forEach((id) => historyCache.dropPending(client, chatId, id));
+          ids.forEach((id) => historyCache.dropPending(client, chatId, pendingIds.get(id) ?? id));
           await Promise.all(ids.map(forgetMediaUpload));
         }
         setError(errorText(err, "Не удалось сохранить отправку"));

@@ -47,6 +47,7 @@ export interface ProfilePatch {
   /** Смайл вместо аватарки; null — убрать. */
   avatarEmoji?: string | null;
   birthday?: string | null;
+  relationshipStatus?: "single" | "dating" | "interested" | "married" | "complicated" | "searching" | null;
   businessAddress?: string | null;
   /** Как пришло в запросе: колонка REAL, SQLite сам приводит числовую строку. */
   businessLat?: unknown;

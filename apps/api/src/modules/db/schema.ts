@@ -55,6 +55,7 @@ export const users = sqliteTable("users", {
   messagePriceStars: integer().default(0).notNull(),
   statusItems: text().default("[]").notNull(),
   activeStatusId: text(),
+  relationshipStatus: text(),
   totpSecret: text(),
   totpEnabledAt: text(),
   totpRecoveryCodes: text(),
@@ -289,6 +290,9 @@ export const stories = sqliteTable("stories", {
   likedByIds: text().default("[]").notNull(),
 });
 
+export const storyHighlights = sqliteTable("story_highlights", { id: text().primaryKey(), userId: text().notNull(), title: text().notNull(), coverUrl: text(), createdAt: text().notNull(), updatedAt: text().notNull() });
+export const storyHighlightItems = sqliteTable("story_highlight_items", { highlightId: text().notNull(), storyId: text().notNull(), createdAt: text().notNull() }, (table) => [primaryKey({ columns: [table.highlightId, table.storyId], name: "story_highlight_items_highlightId_storyId_pk" })]);
+
 export const scheduledMessages = sqliteTable("scheduled_messages", {
   id: text().primaryKey(),
   chatId: text().notNull().references(() => chats.id, { onDelete: "cascade" }),
@@ -339,6 +343,84 @@ export const dkimKeys = sqliteTable("dkim_keys", {
   publicKey: text().notNull(),
   privateKey: text().notNull(),
 });
+
+export const socialPosts = sqliteTable("social_posts", {
+  id: text().primaryKey(),
+  authorId: text().notNull(),
+  caption: text().default("").notNull(),
+  attachments: text().default("[]").notNull(),
+  visibility: text().default("public").notNull(),
+  status: text().default("published").notNull(),
+  archived: integer().default(0).notNull(),
+  pinned: integer().default(0).notNull(),
+  deletedAt: text(),
+  hashtags: text().default("[]").notNull(),
+  mentions: text().default("[]").notNull(),
+  location: text(),
+  taggedUserIds: text().default("[]").notNull(),
+  repostOfId: text(),
+  createdAt: text().notNull(),
+  updatedAt: text().notNull(),
+});
+
+export const socialFollows = sqliteTable("social_follows", {
+  followerId: text().notNull(),
+  followingId: text().notNull(),
+  createdAt: text().notNull(),
+}, (table) => [primaryKey({ columns: [table.followerId, table.followingId], name: "social_follows_followerId_followingId_pk" })]);
+
+export const socialPostLikes = sqliteTable("social_post_likes", {
+  postId: text().notNull(),
+  userId: text().notNull(),
+  createdAt: text().notNull(),
+}, (table) => [primaryKey({ columns: [table.postId, table.userId], name: "social_post_likes_postId_userId_pk" })]);
+
+export const socialPostSaves = sqliteTable("social_post_saves", {
+  postId: text().notNull(),
+  userId: text().notNull(),
+  createdAt: text().notNull(),
+}, (table) => [primaryKey({ columns: [table.postId, table.userId], name: "social_post_saves_postId_userId_pk" })]);
+
+export const socialComments = sqliteTable("social_comments", {
+  id: text().primaryKey(),
+  postId: text().notNull(),
+  authorId: text().notNull(),
+  parentId: text(),
+  text: text().notNull(),
+  createdAt: text().notNull(),
+  updatedAt: text().notNull(),
+  deletedAt: text(),
+});
+
+export const socialCollections = sqliteTable("social_collections", {
+  id: text().primaryKey(),
+  userId: text().notNull(),
+  name: text().notNull(),
+  createdAt: text().notNull(),
+});
+
+export const socialCollectionItems = sqliteTable("social_collection_items", {
+  collectionId: text().notNull(),
+  postId: text().notNull(),
+  createdAt: text().notNull(),
+}, (table) => [primaryKey({ columns: [table.collectionId, table.postId], name: "social_collection_items_collectionId_postId_pk" })]);
+
+export const socialSearchHistory = sqliteTable("social_search_history", {
+  userId: text().notNull(),
+  query: text().notNull(),
+  searchedAt: text().notNull(),
+}, (table) => [primaryKey({ columns: [table.userId, table.query], name: "social_search_history_userId_query_pk" })]);
+
+export const socialReels = sqliteTable("social_reels", {
+  id: text().primaryKey(), authorId: text().notNull(), videoUrl: text().notNull(), coverUrl: text(), caption: text().default("").notNull(), audioUrl: text(), subtitles: text(), width: integer(), height: integer(), durationSec: real(), status: text().default("ready").notNull(), views: integer().default(0).notNull(), createdAt: text().notNull(), updatedAt: text().notNull(),
+});
+export const socialNotifications = sqliteTable("social_notifications", { id: text().primaryKey(), userId: text().notNull(), type: text().notNull(), actorId: text().notNull(), postId: text(), storyId: text(), text: text().notNull(), readAt: text(), createdAt: text().notNull() });
+
+export const socialCommentLikes = sqliteTable("social_comment_likes", {
+  commentId: text().notNull(),
+  userId: text().notNull(),
+  createdAt: text().notNull(),
+}, (table) => [primaryKey({ columns: [table.commentId, table.userId], name: "social_comment_likes_commentId_userId_pk" })]);
 
 export const donationAlertsAuth = sqliteTable("donation_alerts_auth", {
   id: integer().primaryKey(),

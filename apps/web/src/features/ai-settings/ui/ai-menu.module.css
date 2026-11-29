@@ -1,0 +1,94 @@
+.dialog {
+  width: min(440px, calc(100vw - 28px));
+  max-width: 440px;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 58px 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 24%, var(--color-border));
+  border-radius: 20px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--color-accent) 16%, var(--color-surface)), var(--color-surface-alt));
+}
+
+.orb {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #8b5cf6, var(--color-accent));
+  color: white;
+  box-shadow: 0 10px 22px color-mix(in srgb, var(--color-accent) 26%, transparent);
+}
+
+.eyebrow {
+  margin: 0 0 3px;
+  color: var(--color-accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+
+.hero h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.description {
+  margin: 6px 0 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.actions {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.action {
+  display: grid;
+  grid-template-columns: 38px 1fr 18px;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 15px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+
+.action:hover { border-color: var(--color-accent); background: var(--color-accent-soft); }
+.action:active { transform: scale(.985); }
+.action.primary { border-color: color-mix(in srgb, var(--color-accent) 50%, var(--color-border)); }
+
+.actionIcon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.action b, .action small { display: block; }
+.action b { font-size: 14px; }
+.action small { margin-top: 2px; color: var(--color-muted); font-size: 12px; }
+.action > svg { color: var(--color-muted); }
+
+@media (max-width: 560px) {
+  .hero { padding: 14px; }
+  .hero h2 { font-size: 17px; }
+}

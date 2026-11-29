@@ -17,7 +17,7 @@ import { StoryEditor } from "./story-editor";
 const NO_GROUPS: StoryGroup[] = [];
 
 /** Полоса историй над списком чатов — как StoriesBar в public/js/components/storiesBar.js. */
-export function StoriesBar({ me }: { me: SelfUser }) {
+export function StoriesBar({ me, variant = "default" }: { me: SelfUser; variant?: "default" | "social" }) {
   const queryClient = useQueryClient();
   const groups = useQuery(storyQueries.feed()).data?.groups ?? NO_GROUPS;
   const fileRef = useRef<HTMLInputElement>(null);
@@ -162,7 +162,7 @@ export function StoriesBar({ me }: { me: SelfUser }) {
   );
 
   return (
-    <div className={styles.bar}>
+    <div className={variant === "social" ? `${styles.bar} ${styles.socialBar}` : styles.bar}>
       <div className={styles.storyItems}>
         {postItem}
         {ownItem}
@@ -181,6 +181,7 @@ export function StoriesBar({ me }: { me: SelfUser }) {
           ref={fileRef}
           type="file"
           accept="image/*,video/*"
+          capture="environment"
           multiple
           hidden
           onChange={(e) => {

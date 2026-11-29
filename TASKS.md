@@ -1,6 +1,28 @@
 # Задачи Shalter
 
-Последнее обновление: 2026-11-15. Новые продуктовые задачи выполняются по этапам и не должны ломать текущие контракты NestJS/React.
+Последнее обновление: 2026-11-28. Новые продуктовые задачи выполняются по этапам и не должны ломать текущие контракты NestJS/React.
+
+## Этап 9 — единый Telegram + Instagram redesign
+
+Статус ниже отражает только реально проверенные изменения. Визуальные пункты не закрываются одной успешной сборкой.
+
+- [x] Общие design-токены из `social-design.css`: палитра, типографика, размеры, радиусы, motion и темы.
+- [x] Desktop rail-навигация, мобильная bottom-навигация и safe-area.
+- [x] Сворачиваемое/разворачиваемое главное меню с SVG-иконками, активным состоянием и профилем аккаунта.
+- [x] Общие Button, TextField, Dialog и Menu переработаны без градиентных кнопок и избыточных теней.
+- [x] Базовая социальная оболочка: feed, Explore, Reels, notifications и social profile используют отдельный Instagram layout.
+- [x] Фоновая отправка медиа подтверждает временный пузырь тем же `clientId`.
+- [x] Главное меню открывается отдельным плавающим слоем без анимации и затемнения текущего экрана; «Настройки» доступны также в rail-навигации.
+- [x] В социальной ленте убрана подписка на собственный профиль, ответы на комментарии отображаются вложенно, а медиа публикаций раскладываются в адаптивную сетку.
+- [ ] Полный визуальный рефакторинг всех messenger-компонентов: chat list, chat header, message feed, composer, topics и info panel.
+- [ ] Полный визуальный рефакторинг всех social-компонентов: feed cards, profile tabs/grid, story viewer/editor, Reels actions и Explore tiles.
+- [ ] Единый визуальный проход settings, auth, Premium, calls, communities, archive, contacts, bots, games, gifts и admin.
+- [x] Unread counters в rail-навигации и меню на основе реального Query/WS состояния.
+- [ ] Полный motion-переход между маршрутами и согласованные skeleton/empty/error states.
+- [ ] Playwright screenshots основных маршрутов на desktop, tablet и mobile с ручным сравнением.
+- [ ] Полный physical-device check Capacitor/Tauri/PWA: camera, gallery, keyboard, permissions и fullscreen media.
+- [ ] Полный contract suite без compatibility, UI-language, profile-status, username-market и story-comment failures.
+- [ ] Полный Playwright/E2E regression без зависаний и flaky jsdom-сценариев.
 
 ## Этап 1 — надёжность интерфейса
 

@@ -31,6 +31,7 @@ const EDITABLE_FIELDS = [
   "avatarImage",
   "avatarEmoji",
   "birthday",
+  "relationshipStatus",
   "businessAddress",
   "businessLat",
   "businessLng",
@@ -80,6 +81,11 @@ export class ProfileEditService {
     if ("bio" in patch) {
       patch.bio = String(patch.bio ?? "").trim();
       if (patch.bio.length > MAX_BIO) throw new ApiError(400, `«О себе» — не длиннее ${MAX_BIO} символов`);
+    }
+    if ("relationshipStatus" in patch) {
+      const allowed = ["single", "dating", "interested", "married", "complicated", "searching"];
+      if (patch.relationshipStatus != null && !allowed.includes(String(patch.relationshipStatus))) throw new ApiError(400, "Некорректный статус отношений");
+      patch.relationshipStatus = patch.relationshipStatus || null;
     }
     if ("avatarColor" in patch && patch.avatarColor !== "transparent" && !COLOR_RE.test(patch.avatarColor ?? "")) throw new ApiError(400, "Некорректный цвет");
     if ("businessAddress" in patch) {

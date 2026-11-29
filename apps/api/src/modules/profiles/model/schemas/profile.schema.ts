@@ -14,6 +14,7 @@ export const patchProfileSchema = requestBody({
   avatarImage: raw(),
   avatarEmoji: raw(),
   birthday: raw(),
+  relationshipStatus: raw(),
   businessAddress: raw(),
   businessLat: raw(),
   businessLng: raw(),

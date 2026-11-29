@@ -1,38 +1,24 @@
 .button {
-  position: relative;
-  isolation: isolate;
   height: 44px;
   padding: 0 20px;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 70%, transparent);
-  border-radius: var(--radius-control);
-  background: linear-gradient(135deg, color-mix(in srgb, var(--color-accent) 94%, white), var(--color-accent));
+  border: 1px solid var(--color-accent);
+  border-radius: 8px;
+  background: var(--color-accent);
   color: var(--color-accent-contrast);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 5px 14px color-mix(in srgb, var(--color-accent) 20%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.26);
-  transition: transform 0.16s var(--ease-ui), box-shadow 0.16s var(--ease-ui), filter 0.16s var(--ease-ui);
+  box-shadow: none;
+  transition: background-color 0.18s ease, transform 0.18s ease;
 }
 
 .button:hover:not(:disabled) {
-  transform: translateY(-1px);
-  filter: saturate(1.08) brightness(1.03);
-  box-shadow: 0 8px 18px color-mix(in srgb, var(--color-accent) 26%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  background: color-mix(in srgb, var(--color-accent) 88%, var(--color-text));
 }
 
 .button:active:not(:disabled) {
   transform: translateY(1px) scale(0.985);
-  box-shadow: 0 3px 8px color-mix(in srgb, var(--color-accent) 18%, transparent);
-}
-
-.button::after {
-  position: absolute;
-  inset: 1px;
-  z-index: -1;
-  border-radius: inherit;
-  background: linear-gradient(115deg, rgba(255, 255, 255, 0.2), transparent 42%);
-  content: "";
-  pointer-events: none;
+  box-shadow: none;
 }
 
 .button:focus-visible,
@@ -69,12 +55,12 @@
   background: var(--color-surface-alt);
   color: var(--color-muted);
   font-weight: 500;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  box-shadow: none;
 }
 
 .secondary:hover {
   background: var(--color-surface);
-  box-shadow: 0 5px 14px rgba(8, 18, 28, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  box-shadow: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

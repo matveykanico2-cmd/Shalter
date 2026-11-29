@@ -72,6 +72,7 @@ function rowToUser(row) {
     profileBanner: safeParse(row.profileBanner, undefined),
     adAttachments: safeParse(row.adAttachments, []),
     birthday: row.birthday ?? undefined,
+    relationshipStatus: row.relationshipStatus ?? undefined,
     giftsReceived: safeParse(row.giftsReceived, []),
     isBanned: banActive(row),
     stars: row.stars ?? 0,
@@ -298,7 +299,7 @@ function purchasedUsernameOwner(username) {
   `).get(normalized)?.buyerId ?? null;
 }
 
-const PATCHABLE_FIELDS = ["name", "lastName", "username", "phone", "email", "passwordHash", "passwordSalt", "cloudPasswordHash", "cloudPasswordSalt", "cloudPasswordHint", "twoFactorMethod", "avatarColor", "avatarImage", "avatarEmoji", "bio", "usernameAuctionId", "online", "lastSeen", "isBot", "isGuest", "premiumUntil", "adsUntil", "adText", "adUrl", "birthday", "businessUntil", "businessAddress", "businessLat", "businessLng", "nameColor", "profileDefaultTab"];
+const PATCHABLE_FIELDS = ["name", "lastName", "username", "phone", "email", "passwordHash", "passwordSalt", "cloudPasswordHash", "cloudPasswordSalt", "cloudPasswordHint", "twoFactorMethod", "avatarColor", "avatarImage", "avatarEmoji", "bio", "usernameAuctionId", "online", "lastSeen", "isBot", "isGuest", "premiumUntil", "adsUntil", "adText", "adUrl", "birthday", "relationshipStatus", "businessUntil", "businessAddress", "businessLat", "businessLng", "nameColor", "profileDefaultTab"];
 
 async function grantPremiumDays(userId, days) {
   const user = await getUser(userId);

@@ -4,7 +4,6 @@ import { useNavigate } from "react-router";
 
 import { useChats } from "@/entities/chat";
 import type { SelfUser } from "@/entities/session";
-import { openUserProfile } from "@/entities/user";
 
 import { Button } from "@/shared/ui";
 
@@ -32,7 +31,6 @@ export function UsernameScreen({ handle, me, search }: Props) {
   const done = useRef(false);
 
   const user = resolved?.kind === "user" ? resolved.user : null;
-  const dm = user && !user.isBot ? chats?.find((c) => c.type === "dm" && c.otherUser?.id === user.id) : undefined;
   useEffect(() => {
     if (!resolved || !chats || done.current) return;
     if (resolved.kind === "saved") {
@@ -44,14 +42,14 @@ export function UsernameScreen({ handle, me, search }: Props) {
       void openDm(resolved.user, { replace: true, startPayload });
     } else if (resolved.kind === "user") {
       done.current = true;
-      // Личка уже есть — открываем её, профиль поверх.
-      if (dm) void navigate(`/chat/${dm.id}`, { replace: true });
-      openUserProfile(resolved.user.id);
+      // Публичные ссылки на пользователей ведут в единый Instagram-профиль,
+      // а не в устаревший Telegram-профиль поверх лички.
+      void navigate(`/social-profile/${encodeURIComponent(resolved.user.id)}`, { replace: true });
     } else if (resolved.kind === "chat" && resolved.chat.isMember) {
       done.current = true;
       void navigate(`/chat/${resolved.chat.id}${msg ? `?msg=${encodeURIComponent(msg)}` : ""}`, { replace: true });
     }
-  }, [resolved, chats, dm, msg, startPayload, navigate, openDm]);
+  }, [resolved, chats, msg, startPayload, navigate, openDm]);
 
   if (!resolved) return null;
   if (resolved.kind === "missing") {
@@ -64,6 +62,6 @@ export function UsernameScreen({ handle, me, search }: Props) {
     );
   }
   if (resolved.kind === "chat" && !resolved.chat.isMember) return <ChatPreview chatId={resolved.chat.id} msg={msg} />;
-  if (user && !user.isBot && chats && !dm) return <div className={styles.screen} />;
+  if (user && !user.isBot && chats) return <div className={styles.screen} />;
   return null;
 }

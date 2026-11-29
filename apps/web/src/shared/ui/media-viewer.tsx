@@ -50,8 +50,33 @@ export function MediaViewer({ items, index, canDownload = true, onClose }: Props
   const [attempt, setAttempt] = useState(0);
   const [view, setView] = useState({ scale: 1, tx: 0, ty: 0 });
   const media = useRef<HTMLImageElement & HTMLVideoElement>(null);
+  const viewer = useRef<HTMLDivElement>(null);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [fullscreenSupported, setFullscreenSupported] = useState(false);
   const gestureAt = useRef(0);
   const item = items[at]!;
+
+  useEffect(() => {
+    const node = viewer.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    setFullscreenSupported(Boolean(document.fullscreenEnabled || node?.requestFullscreen));
+    const onFullscreenChange = () => setFullscreen(document.fullscreenElement === node);
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("fullscreenchange", onFullscreenChange);
+      if (document.fullscreenElement === node) void document.exitFullscreen?.();
+    };
+  }, []);
+
+  const toggleFullscreen = async () => {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen?.();
+    } else if (viewer.current?.requestFullscreen) {
+      await viewer.current.requestFullscreen();
+    }
+  };
 
   // Подготавливаем только соседние элементы. Так следующий кадр открывается
   // сразу, но просмотрщик не создаёт десятки декодеров на больших альбомах.
@@ -203,7 +228,7 @@ export function MediaViewer({ items, index, canDownload = true, onClose }: Props
         if ((e.target === e.currentTarget || (e.target as HTMLElement).dataset.stage) && view.scale === 1 && Date.now() - gestureAt.current > 350) onClose();
       }}
     >
-      <div className={styles.viewer}>
+      <div ref={viewer} className={styles.viewer}>
         <div className={styles.head}>
           {item.author ? (
             <span className={styles.author}>
@@ -236,6 +261,11 @@ export function MediaViewer({ items, index, canDownload = true, onClose }: Props
           {view.scale > 1 ? (
             <button type="button" className={styles.iconButton} title="Сбросить масштаб" aria-label="Сбросить масштаб" onClick={() => setView({ scale: 1, tx: 0, ty: 0 })}>
               <Icon name="Fit" size={19} />
+            </button>
+          ) : null}
+          {fullscreenSupported ? (
+            <button type="button" className={styles.iconButton} title={fullscreen ? "Выйти из полноэкранного режима" : "На весь экран"} aria-label={fullscreen ? "Выйти из полноэкранного режима" : "На весь экран"} onClick={() => void toggleFullscreen()}>
+              <Icon name="Fullscreen" size={19} />
             </button>
           ) : null}
           <button type="button" className={styles.iconButton} title="Закрыть" aria-label="Закрыть просмотрщик" onClick={onClose}>

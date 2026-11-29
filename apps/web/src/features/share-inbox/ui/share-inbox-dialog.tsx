@@ -10,7 +10,7 @@ import { Button, Dialog, Icon, TextField, toast } from "@/shared/ui";
 
 import { sendShared, type SharePayload } from "../api/share";
 import { base64ToFile, formatSize, kindFor } from "../lib/share-file";
-import { closeShare, openShareFromToken, takePendingShare, useShare } from "../model/share-store";
+import { closeShare, openShareFromToken, openSharePayload, takePendingShare, useShare } from "../model/share-store";
 
 import styles from "./share-inbox.module.css";
 
@@ -24,8 +24,14 @@ function chatTitleOf(chat: ChatSummary) {
 export function ShareInboxHost() {
   const share = useShare();
   useEffect(() => {
+    const onRequest = (event: Event) => {
+      const detail = (event as CustomEvent<SharePayload>).detail;
+      if (detail) openSharePayload(detail);
+    };
+    window.addEventListener("shalter:share", onRequest);
     const pending = takePendingShare();
     if (pending) void openShareFromToken(pending);
+    return () => window.removeEventListener("shalter:share", onRequest);
   }, []);
   return share ? <ShareInboxDialog key={share.id} share={share.share} onClose={closeShare} /> : null;
 }

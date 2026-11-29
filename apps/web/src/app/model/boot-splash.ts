@@ -18,11 +18,13 @@ export function hideBootSplash() {
   }
   const w = window as SplashWindow;
   const reduced = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const wait = first && !reduced ? Math.max(0, 600 - (Date.now() - (w.__splashStart ?? Date.now()))) : 0;
+  // Короткая защита от белого кадра на холодном старте, но без долгой заставки
+  // поверх уже готового интерфейса (особенно заметно на мобильном WebView).
+  const wait = first && !reduced ? Math.max(0, 250 - (Date.now() - (w.__splashStart ?? Date.now()))) : 0;
   const hide = () => {
     splash.style.opacity = "0";
     splash.style.visibility = "hidden";
-    setTimeout(() => splash.remove(), 300);
+    setTimeout(() => splash.remove(), 60);
   };
   setTimeout(() => (first && w.__splashExit ? w.__splashExit(hide) : hide()), wait);
 }

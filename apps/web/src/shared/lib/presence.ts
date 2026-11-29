@@ -36,7 +36,7 @@ type Presence = { isBot?: boolean; online?: boolean; lastSeen?: string | null };
 export function statusLabel(user: Presence, now = new Date()) {
   if (user.isBot) return "бот";
   // Сами без сети — «в сети» у собеседника устаревшее: показываем, когда видели.
-  if (user.online && navigator.onLine !== false) return "в сети";
+  if (user.online && (typeof navigator === "undefined" || navigator.onLine !== false)) return "в сети";
   if (!user.lastSeen) return null;
   const ago = timeAgo(user.lastSeen, now);
   return ago ? `был(а) ${ago}` : null;

@@ -12,6 +12,7 @@ import { publicUser } from "../users/lib/user.presenter.js";
 import type { User } from "../users/model/domain.js";
 import { UserPrivacyService } from "../users/user-privacy.service.js";
 import { UsersRepository } from "../users/users.repository.js";
+import { UserSettingsService } from "../users/user-settings.service.js";
 import { STORY_TTL_MS } from "./lib/story.mapper.js";
 import type { Story, StoryComment, StoryItem } from "./model/domain.js";
 import type { CreateChannelStoryDto, CreateStoryDto, EditStoryCommentDto, StoryAttachmentActionDto, StoryCommentDto } from "./model/schemas/story.schema.js";
@@ -90,7 +91,14 @@ export class StoriesService {
     private readonly users: UsersRepository,
     private readonly privacy: UserPrivacyService,
     private readonly realtime: RealtimeService
+    , private readonly settings: UserSettingsService
   ) {}
+
+  public highlights(uid: string, userId: string) { if (uid !== userId && !this.users.findById(userId)) return { highlights: [] }; return { highlights: this.stories.highlights(userId).map((highlight) => ({ ...highlight, items: this.stories.highlightItems(userId, highlight.id).map((story) => storyFor(story, uid, null)) })) }; }
+  public createHighlight(uid: string, title: string, coverUrl?: string | null) { const clean = title.trim().slice(0, 80); if (!clean) throw new ApiError(400, "Название Highlights обязательно"); return { highlight: this.stories.createHighlight(uid, clean, coverUrl ?? null, new Date().toISOString()) }; }
+  public setHighlightItem(uid: string, highlightId: string, storyId: string, present: boolean) { if (!this.stories.findById(storyId)) throw new ApiError(404, "История не найдена"); if (!this.stories.setHighlightItem(uid, highlightId, storyId, present, new Date().toISOString())) throw new ApiError(404, "Highlights не найден"); return { ok: true }; }
+  public closeFriends(uid: string) { return { userIds: Array.isArray(this.settings.get(uid).storyCloseFriends) ? this.settings.get(uid).storyCloseFriends : [] }; }
+  public setCloseFriends(uid: string, userIds: string[]) { const valid = this.users.findByIds(userIds).map((user) => user.id).filter((id) => id !== uid); this.settings.update(uid, { storyCloseFriends: [...new Set(valid)].slice(0, 500) }); return { userIds: [...new Set(valid)].slice(0, 500) }; }
 
   public feed(uid: string) {
     const list = this.stories.listActiveFor(this.audience.visibleAuthorIds(uid));
@@ -267,6 +275,7 @@ export class StoriesService {
       storyId: id,
       commentId: comment.id,
       likeCount: comment.likeCount,
+      likedByIds: [...comment.likedByIds],
     });
     return { comment: this.commentFor(comment, uid), liked: comment.likedByIds.includes(uid), likeCount: comment.likeCount };
   }
@@ -415,12 +424,12 @@ export class StoriesService {
     return storyFor(st, uid, author);
   }
 
-  /** В ответе комментария оставляем только состояние лайка текущего пользователя. */
-  private commentFor(comment: StoryComment, uid: string) {
-    const { likedByIds, ...safe } = comment;
+  /** Комментарий содержит список лайкнувших: клиент вычисляет active-состояние локально. */
+  private commentFor(comment: StoryComment, _uid: string) {
     return {
-      ...safe,
-      liked: likedByIds.includes(uid),
+      ...comment,
+      likedByIds: [...comment.likedByIds],
+      likeCount: comment.likedByIds.length,
     };
   }
 

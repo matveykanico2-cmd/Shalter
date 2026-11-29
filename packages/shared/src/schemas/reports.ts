@@ -9,7 +9,7 @@ export const reportReason = z.enum(["spam", "scam", "fake", "violence", "terrori
 export const report = z.strictObject({
   id: genId("rp"),
   reporterId: z.string(),
-  targetType: z.enum(["user", "chat", "message"]),
+  targetType: z.enum(["user", "chat", "message", "social_post"]),
   targetId: z.string(),
   subjectUserId: z.string().nullable(),
   reason: reportReason,
@@ -27,7 +27,7 @@ export const reportCard = z.strictObject({
   reportId: genId("rp"),
   reason: reportReason,
   reporterName: z.string(),
-  targetType: z.enum(["user", "chat", "message"]),
+  targetType: z.enum(["user", "chat", "message", "social_post"]),
   targetSummary: z.string(),
   status: reportStatus,
   canBan: z.boolean(),

@@ -14,6 +14,7 @@ import { switchAccount } from "./switch-account";
 type Options = {
   me: SelfUser;
   onOpenProfile: () => void;
+  onOpenAi?: () => void;
   /** Пункты разделов, у которых своё окно (игры, загрузки), — после «Звонков». */
   extra?: readonly MenuItem[];
 };
@@ -24,7 +25,7 @@ const prefersDark = () => typeof window.matchMedia === "function" && window.matc
  * Пункты главного меню — как openSidebarMenu (public/js/components/sidebarMenu.js):
  * аккаунты, «Мой профиль», Shalter AI, Избранное, разделы, «Настройки» и то, что было в «Ещё».
  */
-export function useMainMenu({ me, onOpenProfile, extra = [] }: Options): MenuItem[] {
+export function useMainMenu({ me, onOpenProfile, onOpenAi, extra = [] }: Options): MenuItem[] {
   const navigate = useNavigate();
   const client = useQueryClient();
   const accounts = useSession().data?.accounts ?? [];
@@ -48,13 +49,6 @@ export function useMainMenu({ me, onOpenProfile, extra = [] }: Options): MenuIte
     // маршрут SPA: navigate() показывал домашний экран с «Выберите чат».
     window.location.assign(url);
   };
-  // Bestgram остаётся отдельным лёгким приложением, но доступен из главного меню
-  // Shalter. URL можно переопределить на production-домене без пересборки кода.
-  const openBestgram = () => {
-    const url = (import.meta.env.VITE_BESTGRAM_URL || "/bestgram").trim();
-    openExternally(url);
-  };
-
   return [
     { label: me.name || me.phone || "Аккаунт" },
     ...accounts
@@ -62,12 +56,11 @@ export function useMainMenu({ me, onOpenProfile, extra = [] }: Options): MenuIte
       .map((a): MenuItem => ({ icon: "Accounts", label: a.name || a.phone || a.email || "Аккаунт", onClick: () => void switchAccount(a.id) })),
     { icon: "Plus", label: "Добавить аккаунт", onClick: () => void navigate("/login?add=1") },
     { icon: "User", label: "Мой профиль", onClick: onOpenProfile },
-    { icon: "Zap", label: "Shalter AI", onClick: () => void openChat(() => openServiceChat("ai"), "Не удалось открыть Shalter AI") },
+    { icon: "Zap", label: "Shalter AI", onClick: onOpenAi ?? (() => void openChat(() => openServiceChat("ai"), "Не удалось открыть Shalter AI")) },
     { icon: "Bookmark", label: "Избранное", onClick: () => void openSavedMessages(me, client, navigate) },
     { icon: "Archive", label: "Архив", onClick: () => void navigate("/archive") },
     { icon: "Users", label: "Контакты", onClick: () => void navigate("/contacts") },
     { icon: "Phone", label: "Звонки", onClick: () => void navigate("/calls") },
-    { icon: "Globe", label: "Bestgram", onClick: openBestgram },
     ...extra,
     { icon: "Settings", label: "Настройки", onClick: () => void navigate("/settings") },
     {

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { chatQueries, type ChatSummary } from "@/entities/chat";
 import { sessionQueries } from "@/entities/session";
-import { closeUserProfile, useOpenedProfile } from "@/entities/user";
+import { useOpenedProfile } from "@/entities/user";
 
 import { fakeApi } from "@/shared/lib/test";
 import { Toaster } from "@/shared/ui";
@@ -22,6 +22,11 @@ function ChatStub() {
   return <p>{`чат ${location.pathname}${location.search}`}</p>;
 }
 
+function SocialProfileStub() {
+  const location = useLocation();
+  return <p>{`социальный профиль ${location.pathname}`}</p>;
+}
+
 /** Открытый профиль (панель рисует widgets/user-profile в оболочке). */
 function OpenedProfile() {
   const id = useOpenedProfile();
@@ -36,6 +41,7 @@ function renderAt(path: string, chats: ChatSummary[] = []) {
     [
       { path: "/u/:username", element: <UsernameView /> },
       { path: "/chat/:chatId", element: <ChatStub /> },
+      { path: "/social-profile/:userId", element: <SocialProfileStub /> },
       { path: "/", element: <p>Список чатов</p> },
     ],
     { initialEntries: [path] }
@@ -50,8 +56,6 @@ function renderAt(path: string, chats: ChatSummary[] = []) {
   return router;
 }
 
-const profile = { user: LENA, isContact: false, inContacts: false, contactName: null, contactNote: null, commonGroupsCount: 0, pinnedChannels: [] };
-
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -64,18 +68,14 @@ describe("ссылка /u/имя", () => {
     expect(await screen.findByText("чат /chat/c_saved")).toBeTruthy();
   });
 
-  it("человек с личкой — личка с профилем; без лички — профиль поверх", async () => {
-    fakeApi({ "GET /api/users/by-username/lena": { body: { user: LENA } }, "GET /api/users/u_lena00000": { body: profile } });
+  it("человек с личкой и без лички открывает единый социальный профиль", async () => {
+    fakeApi({ "GET /api/users/by-username/lena": { body: { user: LENA } } });
     renderAt("/u/lena", [chat({ id: "c_dm", type: "dm", otherUser: LENA as ChatSummary["otherUser"] })]);
-    expect(await screen.findByText("чат /chat/c_dm")).toBeTruthy();
-    expect(screen.getByText(`профиль ${LENA.id}`)).toBeTruthy();
-    closeUserProfile();
+    expect(await screen.findByText(`социальный профиль /social-profile/${LENA.id}`)).toBeTruthy();
     cleanup();
 
     renderAt("/u/lena");
-    expect(await screen.findByText(`профиль ${LENA.id}`)).toBeTruthy();
-    expect(screen.queryByText(/^чат /)).toBeNull();
-    closeUserProfile();
+    expect(await screen.findByText(`социальный профиль /social-profile/${LENA.id}`)).toBeTruthy();
   });
 
   it("бот по ссылке ?start= — чат с ним и /start с параметром", async () => {

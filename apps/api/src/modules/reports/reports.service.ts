@@ -13,6 +13,7 @@ import { UsersRepository } from "../users/users.repository.js";
 import { REASON_LABELS, REASON_TO_LABEL, responsibleUserId, targetSummary } from "./lib/report-reasons.js";
 import type { CreateReportDto, ResolveReportDto } from "./model/schemas/report.schema.js";
 import { ReportsRepository } from "./reports.repository.js";
+import { SocialRepository } from "../social/social.repository.js";
 
 // Жалобы: отправка и решение модератором прямо из сообщения-жалобы — как server/routes/reports.js.
 @Injectable()
@@ -22,7 +23,8 @@ export class ReportsService {
     private readonly users: UsersRepository,
     private readonly chats: ChatsRepository,
     private readonly messages: MessagesRepository,
-    private readonly realtime: RealtimeService
+    private readonly realtime: RealtimeService,
+    private readonly social: SocialRepository
   ) {}
 
   public async create(uid: string, { targetType, targetId, reason, details }: CreateReportDto) {
@@ -34,6 +36,9 @@ export class ReportsService {
       // что такой чат существует. Публичный можно — его видно и без вступления.
       target = this.chats.findById(targetId);
       if (target && !target.memberIds.includes(uid) && !target.isPublic) target = null;
+    } else if (targetType === "social_post") {
+      target = this.social.findPost(targetId);
+      if (target && target.authorId === uid) target = null;
     } else {
       target = this.messages.findById(targetId);
       if (target) {
@@ -46,7 +51,7 @@ export class ReportsService {
     if (targetType === "message" && target.senderId === uid) throw new ApiError(400, "Нельзя пожаловаться на своё сообщение");
 
     const reporter = this.users.findById(uid)!;
-    const subjectUserId = responsibleUserId(targetType, target);
+    const subjectUserId = targetType === "social_post" ? target.authorId : responsibleUserId(targetType, target);
     const report = this.reports.create({
       id: genId("rp"),
       reporterId: uid,
@@ -92,6 +97,7 @@ export class ReportsService {
     let target: any;
     if (report.targetType === "user") target = this.users.findById(report.targetId);
     else if (report.targetType === "chat") target = this.chats.findById(report.targetId);
+    else if (report.targetType === "social_post") target = this.social.findPost(report.targetId);
     else target = this.messages.findById(report.targetId);
 
     let nextStatus = "dismissed";
@@ -115,6 +121,9 @@ export class ReportsService {
         // Как при «Удалить у всех»: у участников с открытым чатом сообщение исчезает сразу.
         const chatOfMessage = this.chats.findById(target.chatId);
         if (chatOfMessage) this.realtime.broadcastToUsers(chatOfMessage.memberIds, { type: "message:deleted", chatId: chatOfMessage.id, id: target.id });
+        nextStatus = "resolved_deleted";
+      } else if (report.targetType === "social_post") {
+        this.social.deletePost(report.targetId, report.subjectUserId ?? "");
         nextStatus = "resolved_deleted";
       } else {
         throw new ApiError(400, "Пользователя нельзя удалить — только заблокировать");

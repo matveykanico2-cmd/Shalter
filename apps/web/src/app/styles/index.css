@@ -15,11 +15,18 @@ body {
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 1.35;
+  font-size: 14px;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
+
+/* Базовые правила из social-design.css, адаптированные к React-компонентам. */
+button { border: 0; background: none; color: inherit; cursor: pointer; transition: background-color var(--design-speed), transform var(--design-speed); }
+button:disabled { cursor: not-allowed; }
+a { color: inherit; text-decoration: none; }
+img, video { display: block; max-width: 100%; }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
 
 body {
   /* Фиксированный градиент заставляет браузер перекрашивать весь viewport при

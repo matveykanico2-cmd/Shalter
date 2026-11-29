@@ -4,11 +4,18 @@ import type { User } from "../../users/model/domain.js";
 
 const FREE_SLOTS = 5;
 const PREMIUM_SLOTS = 10;
+const FREE_STATUS_SLOTS = 1;
+const PREMIUM_STATUS_SLOTS = 5;
 const MAX_IMAGE_BYTES = 80 * 1024;
 const IMAGE_RE = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
 
 export function slotsFor(user: Pick<User, "isPremium"> | undefined): number {
   return user?.isPremium ? PREMIUM_SLOTS : FREE_SLOTS;
+}
+
+/** Лимит именно иконок статуса: один бесплатно, пять с Premium. */
+export function statusSlotsFor(user: Pick<User, "isPremium"> | undefined): number {
+  return user?.isPremium ? PREMIUM_STATUS_SLOTS : FREE_STATUS_SLOTS;
 }
 
 export function validateImage(raw: unknown): { image: string; error?: undefined } | { error: string } {

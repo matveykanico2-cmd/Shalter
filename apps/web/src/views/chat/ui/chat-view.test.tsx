@@ -96,6 +96,7 @@ function renderChat(c: ChatSummary = chat(), cacheList = true) {
         children: [
           { path: "/chat/:chatId", element: <ChatView /> },
           { path: "/call/:callId", element: <p>Экран звонка</p> },
+          { path: "/social-profile/:userId", element: <p>Социальный профиль</p> },
           { path: "/", element: <p>Список чатов</p> },
         ],
       },
@@ -1227,7 +1228,7 @@ describe("особые сообщения и автор", () => {
       "GET /api/users/u_lena00000": { body: { user: { ...lena, username: "lena" }, isContact: false, inContacts: false, contactName: null, contactNote: null, commonGroupsCount: 0, pinnedChannels: [] } },
       "GET /api/users/u_olya000000": { body: { user: { id: "u_olya000000", name: "Оля", username: "olya" }, isContact: false, inContacts: false, contactName: null, contactNote: null, commonGroupsCount: 0, pinnedChannels: [] } },
     });
-    const { client } = renderChat(chat({ memberTitles: { [LENA.id]: "дизайнер" } }));
+    const { client, router } = renderChat(chat({ memberTitles: { [LENA.id]: "дизайнер" } }));
     client.setQueryData(settingsQueries.current().queryKey, { autoDownload: false } as never);
     fireEvent.click(await screen.findByRole("button", { name: "Нажмите, чтобы посмотреть фото" }));
     expect(bubble(photo.id).querySelector("img[src='/uploads/a_0000000000000001.jpg']")).toBeTruthy();
@@ -1236,12 +1237,11 @@ describe("особые сообщения и автор", () => {
     expect(within(name).getByText("дизайнер")).toBeTruthy();
     expect(within(name).getByTitle("Shalter Premium")).toBeTruthy();
     fireEvent.click(name);
-    expect(await screen.findByRole("complementary", { name: "Профиль" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Закрыть профиль" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/social-profile/${LENA.id}`));
+    expect(await screen.findByText("Социальный профиль")).toBeTruthy();
 
     fireEvent.click(within(bubble(fwd.id)).getByRole("button", { name: "Оля" }));
-    const dialog = await screen.findByRole("complementary", { name: "Профиль" });
-    expect(await within(dialog).findByText("@olya")).toBeTruthy();
+    await waitFor(() => expect(router.state.location.pathname).toBe("/social-profile/u_olya000000"));
   });
 });
 

@@ -55,6 +55,9 @@ export function ChatInfoPanel({ chat, members, me, hideMembers = false, communit
   const status = other ? statusLabel(other) : null;
   const level = chat.type === "group" ? levelForPoints(chat.points) : 0;
   const isChannelAdmin = chat.type === "channel" && isAdmin;
+  const openSocialProfile = () => {
+    if (other) void navigate(`/social-profile/${encodeURIComponent(other.id)}`);
+  };
   // Esc закрывает статистику и саму панель; правка ловит Esc сама.
   useEscape(screen === "stats" ? () => setScreen("info") : onClose, screen !== "edit");
 
@@ -98,7 +101,7 @@ export function ChatInfoPanel({ chat, members, me, hideMembers = false, communit
           </ChannelStoryButton>
         ) : null}
         {/* В личке аватар с именем открывает полный профиль (как info-panel-avatar-row в infoPanel.js). */}
-        <HeroBox className={styles.hero} onClick={other ? () => openUserProfile(other.id) : undefined}>
+        <HeroBox className={styles.hero} onClick={other ? openSocialProfile : undefined}>
           {chat.isSaved ? (
             <span className={styles.savedHero} aria-label="Избранное">
               <Icon name="Bookmark" size={52} />
@@ -173,7 +176,7 @@ export function ChatInfoPanel({ chat, members, me, hideMembers = false, communit
           ) : null}
           {/* Заметка, контакт, «поделиться», секретный чат — в полном профиле; раньше туда вёл только клик по аватару. */}
           {other && other.id !== me.id ? (
-            <Row icon="User" onClick={() => openUserProfile(other.id)}>
+            <Row icon="User" onClick={openSocialProfile}>
               Открыть профиль
             </Row>
           ) : null}

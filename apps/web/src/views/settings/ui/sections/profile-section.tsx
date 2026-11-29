@@ -39,7 +39,7 @@ export function ProfileSection() {
   return me ? <Profile me={me} /> : null;
 }
 
-type Fields = { name: string; lastName: string; username: string; phone: string; bio: string; birthday: string; greetingStickerId?: string };
+type Fields = { name: string; lastName: string; username: string; phone: string; bio: string; birthday: string; relationshipStatus: SelfUser["relationshipStatus"]; greetingStickerId?: string };
 
 function Profile({ me }: { me: SelfUser }) {
   const navigate = useNavigate();
@@ -50,6 +50,7 @@ function Profile({ me }: { me: SelfUser }) {
   const [username, setUsername] = useState(me.username ?? "");
   const [phone, setPhone] = useState(me.phone ?? "");
   const [bio, setBio] = useState(me.bio ?? "");
+  const [relationshipStatus, setRelationshipStatus] = useState<SelfUser["relationshipStatus"]>(me.relationshipStatus);
   const [birthday, setBirthday] = useState<{ iso: string | null; error: string | null }>({ iso: me.birthday ?? "", error: null });
   const [saved, setSaved] = useState(false);
   const [profileError, setProfileError] = useState<string | null>(null);
@@ -87,9 +88,10 @@ function Profile({ me }: { me: SelfUser }) {
   };
 
   const applySaved = (user: SelfUser) => {
-    updateSelf({ name: user.name, lastName: user.lastName ?? "", username: user.username, phone: user.phone, bio: user.bio ?? "", birthday: user.birthday ?? "" });
+    updateSelf({ name: user.name, lastName: user.lastName ?? "", username: user.username, phone: user.phone, bio: user.bio ?? "", birthday: user.birthday ?? "", relationshipStatus: user.relationshipStatus });
     setUsername(user.username ?? "");
     setBio(user.bio ?? "");
+    setRelationshipStatus(user.relationshipStatus);
     setSaved(true);
   };
 
@@ -99,7 +101,7 @@ function Profile({ me }: { me: SelfUser }) {
       setProfileError(`Дата рождения: ${(birthday.error ?? "неверная дата").toLowerCase()}`);
       return;
     }
-    const fields: Fields = { name: [firstName.trim(), lastName.trim()].filter(Boolean).join(" "), lastName: lastName.trim(), username, phone, bio, birthday: birthday.iso, greetingStickerId: me.greetingStickerId ?? "" };
+    const fields: Fields = { name: [firstName.trim(), lastName.trim()].filter(Boolean).join(" "), lastName: lastName.trim(), username, phone, bio, birthday: birthday.iso, relationshipStatus, greetingStickerId: me.greetingStickerId ?? "" };
     try {
       applySaved(await updateProfile(me.id, fields));
     } catch (err) {
@@ -237,6 +239,12 @@ function Profile({ me }: { me: SelfUser }) {
           <span className={styles.fieldLabel}>Дата рождения</span>
           <BirthdayField value={me.birthday ?? ""} onChange={(iso, error) => setBirthday({ iso, error })} />
           {birthday.error ? <span className={styles.error}>{birthday.error}</span> : <span className={styles.hint}>Друзья смогут поздравить вас, отправить подарок, звёзды или Premium.</span>}
+        </label>
+        <label className={styles.field}>
+          <span className={styles.fieldLabel}>Статус отношений</span>
+          <select className={styles.select} value={relationshipStatus ?? ""} onChange={(event) => setRelationshipStatus((event.target.value || undefined) as SelfUser["relationshipStatus"])}>
+            <option value="">Не указан</option><option value="single">Свободен(а)</option><option value="dating">В отношениях</option><option value="interested">Интересуюсь знакомствами</option><option value="married">Женат / замужем</option><option value="complicated">Всё сложно</option><option value="searching">В поиске</option>
+          </select>
         </label>
       </SettingsSection>
 

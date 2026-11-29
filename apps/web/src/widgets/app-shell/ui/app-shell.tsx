@@ -2,12 +2,14 @@ import { lazy, type ReactNode, Suspense, useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router";
 
 import { MainMenuHost, openMainMenu } from "@/features/accounts";
+import { AiMenuDialog, AiSettingsDialog } from "@/features/ai-settings";
 import { CallDock, IncomingCall } from "@/features/call";
 import { LiveHost } from "@/features/live";
 import { openPwaInstallDialog, PwaInstallDialog } from "@/features/pwa-install";
 import { UploadTasksHost } from "@/features/send-message";
 import { StoryViewerHost } from "@/features/stories";
 
+import { hasUnread, useChats } from "@/entities/chat";
 import type { SelfUser } from "@/entities/session";
 
 import { useAppUpdate } from "@/shared/lib/app-update";
@@ -33,6 +35,8 @@ type Props = {
   main: ReactNode;
   /** На телефоне виден экран справа, а не список. */
   mainOpen: boolean;
+  /** Социальные экраны используют отдельную полноэкранную Instagram-подобную оболочку. */
+  socialMode?: boolean;
 };
 
 /** Поле, у которого открывается экранная клавиатура. */
@@ -127,19 +131,27 @@ function useKeyboardViewport() {
 
 const LINKS: { to: string; icon: IconName; label: string; active: (path: string) => boolean }[] = [
   { to: "/feed", icon: "Globe", label: "Лента", active: (p) => p === "/feed" },
+  { to: "/reels", icon: "Play", label: "Reels", active: (p) => p === "/reels" },
+  { to: "/explore", icon: "Search", label: "Обзор", active: (p) => p === "/explore" },
+  { to: "/notifications", icon: "Bell", label: "Уведомления", active: (p) => p === "/notifications" },
   { to: "/", icon: "Send", label: "Чаты", active: (p) => p === "/" || p.startsWith("/chat") },
   { to: "/contacts", icon: "Users", label: "Контакты", active: (p) => p === "/contacts" },
   { to: "/calls", icon: "Phone", label: "Звонки", active: (p) => p === "/calls" },
   { to: "/archive", icon: "Archive", label: "Архив", active: (p) => p === "/archive" },
+  { to: "/settings", icon: "Settings", label: "Настройки", active: (p) => p === "/settings" || p.startsWith("/settings/") },
 ];
 
 /**
  * Оболочка как в public/js/app.js: «список | экран», снизу — панель навигации (аккаунт, Чаты,
  * Контакты, Звонки, Архив, Настройки). Остаётся смонтированной при переходах.
  */
-export function AppShell({ user, sidebar, side, main, mainOpen }: Props) {
+export function AppShell({ user, sidebar, side, main, mainOpen, socialMode = false }: Props) {
   const { pathname } = useLocation();
+  const chatsQuery = useChats();
+  const unreadChats = (chatsQuery.data ?? []).filter(hasUnread).length;
   const [downloadsOpen, setDownloadsOpen] = useState(false);
+  const [aiDialog, setAiDialog] = useState<"menu" | "settings" | null>(null);
+  const [railExpanded, setRailExpanded] = useState(false);
   const [optionalHostsReady, setOptionalHostsReady] = useState(false);
   const appUpdate = useAppUpdate();
   const linkClass = (active: boolean) => (active ? `${styles.railButton} ${styles.railActive}` : styles.railButton);
@@ -167,7 +179,7 @@ export function AppShell({ user, sidebar, side, main, mainOpen }: Props) {
   }, [pathname]);
 
   return (
-    <div className={mainOpen ? `${styles.shell} ${styles.mainOpen}` : styles.shell}>
+    <div className={`${mainOpen ? `${styles.shell} ${styles.mainOpen}` : styles.shell}${socialMode ? ` ${styles.socialMode}` : ""}${railExpanded ? ` ${styles.railExpanded}` : ""}`}>
       {/* «Сейчас играет» — над всем приложением, как в ВК и Telegram: звук не прерывается при переходах. */}
       <div className={styles.media}>
         <NowPlayingBar />
@@ -178,6 +190,16 @@ export function AppShell({ user, sidebar, side, main, mainOpen }: Props) {
       </aside>
       <main className={styles.main}>{main}</main>
       <nav className={styles.rail} aria-label="Навигация">
+        <button
+          type="button"
+          className={styles.menuToggle}
+          aria-label={railExpanded ? "Свернуть меню" : "Развернуть меню"}
+          title={railExpanded ? "Свернуть меню" : "Развернуть меню"}
+          aria-pressed={railExpanded}
+          onClick={() => setRailExpanded((open) => !open)}
+        >
+          <Icon name="Menu" size={22} />
+        </button>
         <button
           type="button"
           className={styles.account}
@@ -197,6 +219,7 @@ export function AppShell({ user, sidebar, side, main, mainOpen }: Props) {
               {l.label}
               {l.label === "Чаты" && user.isPremium ? <Icon name="Star" size={12} className={styles.premiumChatStar} aria-hidden="true" /> : null}
             </span>
+            {l.label === "Чаты" && unreadChats > 0 ? <span className={styles.railBadge} aria-label={`${unreadChats} непрочитанных чатов`}>{unreadChats > 99 ? "99+" : unreadChats}</span> : null}
           </NavLink>
         ))}
         <span className={styles.spacer} />
@@ -206,11 +229,13 @@ export function AppShell({ user, sidebar, side, main, mainOpen }: Props) {
         </NavLink>
       </nav>
       {/* Главное меню: аватар здесь и «Меню» в шапке списка; extra — разделы со своим окном. */}
-      <MainMenuHost me={user} extra={[
+      <MainMenuHost me={user} onOpenAi={() => setAiDialog("menu")} extra={[
           { icon: "Smile", label: "Игры", onClick: () => void import("@/entities/game").then(({ openGamesCatalog }) => openGamesCatalog()) },
           { icon: "Download", label: "Загрузки", onClick: () => setDownloadsOpen(true) },
           { icon: "Download", label: "Установить Shalter", onClick: openPwaInstallDialog },
         ]} />
+      {aiDialog === "menu" ? <AiMenuDialog onClose={() => setAiDialog(null)} onSettings={() => setAiDialog("settings")} /> : null}
+      {aiDialog === "settings" ? <AiSettingsDialog onClose={() => setAiDialog(null)} /> : null}
       <Suspense fallback={null}>
         {downloadsOpen ? <DownloadsDialog onClose={() => setDownloadsOpen(false)} /> : null}
       </Suspense>

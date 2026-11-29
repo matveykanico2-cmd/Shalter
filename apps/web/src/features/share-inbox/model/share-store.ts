@@ -19,6 +19,13 @@ export function closeShare() {
   emit();
 }
 
+/** Открывает тот же выбор чата для внутренних публикаций социальной сети. */
+export function openSharePayload(share: SharePayload) {
+  if (!share.text && !share.url && !share.file) return toast("Нечего отправить");
+  current = { id: ++seq, share };
+  emit();
+}
+
 /** Точка входа /share/:token — содержимое забираем одноразово (openShareFromToken). */
 export async function openShareFromToken(token: string) {
   if (opened.has(token)) return;

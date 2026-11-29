@@ -74,9 +74,9 @@ export class PostsService {
       readByIds: [uid],
       views: 0,
       commentCount: 0,
-      // Для ленты сохраняем выбранный способ публикации: старые посты без
-      // подписи считаются постами канала, новые можно отправить от пользователя.
-      signedBy: body.asChannel === false ? (this.users.findById(uid)?.name ?? null) : (chat.title ?? null),
+      // Подпись появляется только при включённой настройке канала и публикации
+      // от имени пользователя. Без неё поле не сериализуется, как в legacy API.
+      signedBy: chat.signMessages && body.asChannel !== true ? (this.users.findById(uid)?.name ?? null) : null,
     });
 
     // Комментарии выключены — пост не копируем в группу обсуждения: под ним их не будет.

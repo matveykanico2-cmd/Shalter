@@ -55,3 +55,5 @@ export const newDeviceLogin = z.strictObject({
   location: z.string(),
   at: isoDate,
 });
+
+export const socialNotificationCreated = z.strictObject({ type: z.literal("social:notification"), notification: z.object({ id: z.string(), type: z.string(), actorId: z.string(), postId: z.string().nullable(), storyId: z.string().nullable(), text: z.string(), createdAt: isoDate }) });

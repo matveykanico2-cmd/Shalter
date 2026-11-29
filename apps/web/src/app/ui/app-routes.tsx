@@ -36,6 +36,10 @@ const ChatView = lazyLoadedView(() => loadChat().then((m) => m.ChatView));
 const CallView = lazyLoadedView(() => import("@/views/call").then((m) => m.CallView));
 const CallJoinView = lazyLoadedView(() => import("@/views/call").then((m) => m.CallJoinView));
 const FeedView = lazyLoadedView(() => import("@/views/feed").then((m) => m.FeedView));
+const ReelsView = lazyLoadedView(() => import("@/views/reels").then((m) => m.ReelsView));
+const NotificationsView = lazyLoadedView(() => import("@/views/notifications").then((m) => m.NotificationsView));
+const ExploreView = lazyLoadedView(() => import("@/views/explore").then((m) => m.ExploreView));
+const SocialProfileView = lazyLoadedView(() => import("@/views/social-profile").then((m) => m.SocialProfileView));
 const CallsView = lazyLoadedView(() => import("@/views/calls").then((m) => m.CallsView));
 const UsernameView = lazyLoadedView(() => import("@/views/username").then((m) => m.UsernameView));
 const JoinView = lazyLoadedView(() => import("@/views/join").then((m) => m.JoinView));
@@ -71,6 +75,10 @@ const sideRoutes = () => [
 const mainRoutes = (user: SelfUser) => [
   <Route key="home" index element={<HomeView />} />,
   <Route key="feed" path="feed" element={lazyView(<FeedView me={user} />)} />,
+  <Route key="reels" path="reels" element={lazyView(<ReelsView />)} />,
+  <Route key="notifications" path="notifications" element={lazyView(<NotificationsView />)} />,
+  <Route key="explore" path="explore" element={lazyView(<ExploreView />)} />,
+  <Route key="social-profile" path="social-profile/:userId" element={lazyView(<SocialProfileView />)} />,
   <Route key="chat" path="chat/:chatId" element={lazyView(<ChatView />)} />,
   <Route key="call" path="call/:callId" element={lazyView(<CallView />)} />,
   <Route key="call-join" path="call-join/:token" element={lazyView(<CallJoinView />)} />,
@@ -123,6 +131,7 @@ export function AppRoutes({ user }: { user: SelfUser }) {
     };
   }, []);
   const side = desktop && isSidePath(location.pathname);
+  const socialMode = /^\/(feed|reels|explore|notifications|social-profile)(\/|$)/.test(location.pathname);
   // Пока слева открыт боковой раздел, справа остаётся прежний экран.
   const [mainLocation, setMainLocation] = useState(location);
   useEffect(() => {
@@ -141,6 +150,7 @@ export function AppRoutes({ user }: { user: SelfUser }) {
         user={user}
         mainOpen={!side && location.pathname !== "/"}
         sidebar={<ChatList meId={user.id} />}
+        socialMode={socialMode}
         side={side ? <Routes>{sideRoutes()}</Routes> : null}
         main={<Routes location={side ? shownMain : location}>{mainRoutes(user)}</Routes>}
       />

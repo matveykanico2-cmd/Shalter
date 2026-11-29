@@ -127,6 +127,7 @@ export function toUser(row: UserRow) {
     profileBanner: safeParse<unknown>(row.profileBanner, undefined),
     adAttachments: safeParse<unknown[]>(row.adAttachments, []),
     birthday: row.birthday ?? undefined,
+    relationshipStatus: row.relationshipStatus ?? undefined,
     giftsReceived: safeParse<GiftEntry[]>(row.giftsReceived, []),
     isBanned: banned,
     stars: row.stars ?? 0,

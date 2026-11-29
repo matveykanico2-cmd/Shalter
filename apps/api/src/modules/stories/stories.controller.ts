@@ -36,12 +36,17 @@ export class StoriesController {
   public archive(@Req() req: Request, @Param("userId") userId: string) {
     return this.stories.archive(req.uid!, userId);
   }
+  @Get("user/:userId/highlights") public highlights(@Req() req: Request, @Param("userId") userId: string) { return this.stories.highlights(req.uid!, userId); }
+  @Get("close-friends") public closeFriends(@Req() req: Request) { return this.stories.closeFriends(req.uid!); }
+  @Patch("close-friends") public setCloseFriends(@Req() req: Request, @Body() body: { userIds?: string[] }) { return this.stories.setCloseFriends(req.uid!, Array.isArray(body.userIds) ? body.userIds : []); }
 
   @Post()
   @HttpCode(200)
   public create(@Req() req: Request, @Body(new ZodValidationPipe(createStorySchema)) dto: CreateStoryDto) {
     return this.stories.create(req.uid!, dto);
   }
+  @Post("highlights") @HttpCode(200) public createHighlight(@Req() req: Request, @Body() body: { title?: string; coverUrl?: string | null }) { return this.stories.createHighlight(req.uid!, body.title ?? "", body.coverUrl); }
+  @Post("highlights/:id/items/:storyId") @HttpCode(200) public setHighlightItem(@Req() req: Request, @Param("id") id: string, @Param("storyId") storyId: string, @Body() body: { present?: boolean }) { return this.stories.setHighlightItem(req.uid!, id, storyId, body.present !== false); }
 
   @Post("official")
   @HttpCode(200)

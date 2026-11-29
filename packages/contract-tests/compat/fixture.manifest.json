@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16T08:46:11.359Z",
+  "generatedAt": "2026-11-29T07:22:16.237Z",
   "note": "Сгенерировано packages/contract-tests/compat/build-fixture.test.ts — не править вручную, см. packages/contract-tests/compat/README.md",
   "env": {
     "MESSAGES_KEY": "6d657373616765732d6b65792d666f722d636f6e74726163742d74657374732d",
@@ -14,8 +14,8 @@
       "password": "alice-pass-1",
       "phone": "+79001110001",
       "username": "compat_alice",
-      "id": "u_mwj0qqohc1d52d996b",
-      "deviceId": "22329eae0b7754d1629b9b72"
+      "id": "u_mx1igvl9856742aadd",
+      "deviceId": "da99d1e16993a44816464b87"
     },
     {
       "key": "bob",
@@ -24,8 +24,8 @@
       "password": "bob-pass-2",
       "phone": "+79001110002",
       "username": "compat_bob",
-      "id": "u_mwj0qqpob3df918e50",
-      "deviceId": "d6ff83e24ff9b8e1ada5fe8c"
+      "id": "u_mx1igvo9fbf476888b",
+      "deviceId": "3b3dd892d10edac77e37d594"
     },
     {
       "key": "carol",
@@ -34,13 +34,13 @@
       "password": "carol-pass-3",
       "phone": "+79001110003",
       "username": "compat_carol",
-      "id": "u_mwj0qqqr7f0e4af528",
-      "deviceId": "79762a8e3dac592e1b878715"
+      "id": "u_mx1igvqr1ead8d03a5",
+      "deviceId": "e201a82405734209ce03943f"
     }
   ],
   "chats": {
     "dm": {
-      "id": "c_mwj0qqqz5412479673",
+      "id": "c_mx1igvra364cbd6e3e",
       "type": "dm",
       "members": [
         "alice",
@@ -48,7 +48,7 @@
       ]
     },
     "group": {
-      "id": "c_mwj0qqr54f39b7d4c2",
+      "id": "c_mx1igvrr5c90a73771",
       "type": "group",
       "members": [
         "alice",
@@ -57,7 +57,7 @@
       ]
     },
     "channel": {
-      "id": "c_mwj0qqrg476fed52fb",
+      "id": "c_mx1igvslfd0c6fdd27",
       "type": "channel",
       "members": [
         "alice",
@@ -66,14 +66,14 @@
       ]
     },
     "discussion": {
-      "id": "c_mwj0qqrfacb83e5d06",
+      "id": "c_mx1igvsj6e17864724",
       "type": "group",
       "members": [
         "alice"
       ]
     },
     "secret": {
-      "id": "c_mwj0qqvva07226f55d",
+      "id": "c_mx1igw4lf1a898e64f",
       "type": "dm",
       "members": [
         "alice",
@@ -83,7 +83,7 @@
   },
   "messages": {
     "dmHello": {
-      "id": "m_mwj0qqrpaf993f6041",
+      "id": "m_mx1igvtfa4cf030cce",
       "chat": "dm",
       "sender": "alice",
       "text": "Привет, Боб! 👋",
@@ -97,20 +97,20 @@
       ]
     },
     "dmReply": {
-      "id": "m_mwj0qqt8c860942d57",
+      "id": "m_mx1igvxt12545a6aeb",
       "chat": "dm",
       "sender": "bob",
       "text": "Привет! Как дела? 😊",
       "replyTo": "dmHello"
     },
     "dmLong": {
-      "id": "m_mwj0qqtfcba7b10ac1",
+      "id": "m_mx1igvya47b46cb82d",
       "chat": "dm",
       "sender": "alice",
       "text": "1. Длинное сообщение — строка номер 1, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n2. Длинное сообщение — строка номер 2, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n3. Длинное сообщение — строка номер 3, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n4. Длинное сообщение — строка номер 4, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n5. Длинное сообщение — строка номер 5, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n6. Длинное сообщение — строка номер 6, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n7. Длинное сообщение — строка номер 7, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n8. Длинное сообщение — строка номер 8, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n9. Длинное сообщение — строка номер 9, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n10. Длинное сообщение — строка номер 10, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n11. Длинное сообщение — строка номер 11, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n12. Длинное сообщение — строка номер 12, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n13. Длинное сообщение — строка номер 13, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n14. Длинное сообщение — строка номер 14, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n15. Длинное сообщение — строка номер 15, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n16. Длинное сообщение — строка номер 16, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n17. Длинное сообщение — строка номер 17, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n18. Длинное сообщение — строка номер 18, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n19. Длинное сообщение — строка номер 19, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n20. Длинное сообщение — строка номер 20, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n21. Длинное сообщение — строка номер 21, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n22. Длинное сообщение — строка номер 22, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n23. Длинное сообщение — строка номер 23, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n24. Длинное сообщение — строка номер 24, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n25. Длинное сообщение — строка номер 25, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n26. Длинное сообщение — строка номер 26, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n27. Длинное сообщение — строка номер 27, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n28. Длинное сообщение — строка номер 28, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n29. Длинное сообщение — строка номер 29, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n30. Длинное сообщение — строка номер 30, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n31. Длинное сообщение — строка номер 31, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n32. Длинное сообщение — строка номер 32, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n33. Длинное сообщение — строка номер 33, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n34. Длинное сообщение — строка номер 34, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n35. Длинное сообщение — строка номер 35, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n36. Длинное сообщение — строка номер 36, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n37. Длинное сообщение — строка номер 37, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n38. Длинное сообщение — строка номер 38, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n39. Длинное сообщение — строка номер 39, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n40. Длинное сообщение — строка номер 40, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n41. Длинное сообщение — строка номер 41, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n42. Длинное сообщение — строка номер 42, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n43. Длинное сообщение — строка номер 43, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet."
     },
     "dmUnicode": {
-      "id": "m_mwj0qqtr42393eb2f2",
+      "id": "m_mx1igvz99b75b464c5",
       "chat": "dm",
       "sender": "bob",
       "text": "Семья 👨‍👩‍👧‍👦, флаг 🏳️‍🌈, кожа 👍🏽, עברית, العربية, 中文, 日本語, 한국어, комбинированные é и й, математика 𝔘𝔫𝔦𝔠𝔬𝔡𝔢 ∑∫√, кавычки «»„“, неразрывный пробел, табуляция\tи\nперенос",
@@ -124,14 +124,14 @@
       ]
     },
     "dmToEdit": {
-      "id": "m_mwj0qqtx884fd88485",
+      "id": "m_mx1igvzqfa54d69649",
       "chat": "dm",
       "sender": "alice",
       "text": "Это сообщение изменено ✏️ во второй фазе",
       "originalText": "Это сообщение будет изменено"
     },
     "dmImage": {
-      "id": "m_mwj0qquf411a3468ce",
+      "id": "m_mx1igw17f057578612",
       "chat": "dm",
       "sender": "alice",
       "text": "Картинка 🖼️",
@@ -140,7 +140,7 @@
       ]
     },
     "groupText": {
-      "id": "m_mwj0qqup9ac314a536",
+      "id": "m_mx1igw1xd309a5f97e",
       "chat": "group",
       "sender": "bob",
       "text": "Файл с заметками",
@@ -149,7 +149,7 @@
       ]
     },
     "groupPoll": {
-      "id": "m_mwj0qquub05e68c569",
+      "id": "m_mx1igw2a7a780a9d17",
       "chat": "group",
       "sender": "alice",
       "text": "Куда идём в пятницу?",
@@ -177,7 +177,7 @@
       }
     },
     "groupBobToEdit": {
-      "id": "m_mwj0qqvf2ff828dc5e",
+      "id": "m_mx1igw3c14e24e0f98",
       "chat": "group",
       "sender": "bob",
       "text": "Опечатка в слове — исправлено в третьей фазе",
@@ -192,7 +192,7 @@
       ]
     },
     "channelPost": {
-      "id": "m_mwj0qqvm16b260f5ac",
+      "id": "m_mx1igw3z3fbbe02ae5",
       "chat": "channel",
       "sender": "alice",
       "text": "Первый пост канала 📣\nс переносом строки",
@@ -206,13 +206,13 @@
       ]
     },
     "secretHello": {
-      "id": "m_mwj0qqw8ed1bfc5ee9",
+      "id": "m_mx1igw5m8a7fa7c7f7",
       "chat": "secret",
       "sender": "alice",
       "text": "Секретное сообщение 🤫"
     },
     "groupBinary": {
-      "id": "m_mwj0qz0yaaff9d5934",
+      "id": "m_mx1ih4bp44d73c9337",
       "chat": "group",
       "sender": "carol",
       "text": "Бинарник на 300 КБ",
@@ -221,14 +221,14 @@
       ]
     },
     "secretReply": {
-      "id": "m_mwj0qz1b01ee984730",
+      "id": "m_mx1ih4c3b0c96ff45a",
       "chat": "secret",
       "sender": "bob",
       "text": "Ответ в секретном чате 🔐",
       "replyTo": "secretHello"
     },
     "dmTextAgain": {
-      "id": "m_mwj0qz1l9eca0fd93d",
+      "id": "m_mx1ih4cxbf9a6c63e1",
       "chat": "dm",
       "sender": "alice",
       "text": "Тот же файл ещё раз",
@@ -237,7 +237,7 @@
       ]
     },
     "dmVoice": {
-      "id": "m_mwj0r75z959541d058",
+      "id": "m_mx1ihci034fb9aacb8",
       "chat": "dm",
       "sender": "bob",
       "text": "",
@@ -246,7 +246,7 @@
       ]
     },
     "dmZip": {
-      "id": "m_mwj0r7648519f4a25b",
+      "id": "m_mx1ihcie2f37590d2d",
       "chat": "dm",
       "sender": "bob",
       "text": "Архив",
@@ -255,13 +255,13 @@
       ]
     },
     "groupThird": {
-      "id": "m_mwj0r76da21c555077",
+      "id": "m_mx1ihcj06cf3d31b0f",
       "chat": "group",
       "sender": "alice",
       "text": "Третья фаза 🥉"
     },
     "secretThird": {
-      "id": "m_mwj0r76i36fe8f7e24",
+      "id": "m_mx1ihcjc03a15ffb55",
       "chat": "secret",
       "sender": "alice",
       "text": "Третье секретное"
@@ -345,216 +345,216 @@
     "chatLists": {
       "alice": [
         {
-          "id": "c_mwj0qqqz5412479673",
+          "id": "c_mx1igvra364cbd6e3e",
           "type": "dm",
           "title": "",
           "ownerId": null,
           "ownerIds": [],
           "adminIds": [],
           "memberIds": [
-            "u_mwj0qqohc1d52d996b",
-            "u_mwj0qqpob3df918e50"
+            "u_mx1igvl9856742aadd",
+            "u_mx1igvo9fbf476888b"
           ],
-          "createdAt": "2026-11-16T08:45:49.931Z",
+          "createdAt": "2026-11-29T07:21:54.118Z",
           "linkedDiscussionChatId": null,
           "secret": false
         },
         {
-          "id": "c_mwj0qqr54f39b7d4c2",
+          "id": "c_mx1igvrr5c90a73771",
           "type": "group",
           "title": "Компания 🎉",
-          "ownerId": "u_mwj0qqohc1d52d996b",
+          "ownerId": "u_mx1igvl9856742aadd",
           "ownerIds": [
-            "u_mwj0qqohc1d52d996b"
+            "u_mx1igvl9856742aadd"
           ],
           "adminIds": [
-            "u_mwj0qqohc1d52d996b"
+            "u_mx1igvl9856742aadd"
           ],
           "memberIds": [
-            "u_mwj0qqohc1d52d996b",
-            "u_mwj0qqpob3df918e50",
-            "u_mwj0qqqr7f0e4af528"
+            "u_mx1igvl9856742aadd",
+            "u_mx1igvo9fbf476888b",
+            "u_mx1igvqr1ead8d03a5"
           ],
-          "createdAt": "2026-11-16T08:45:49.937Z",
+          "createdAt": "2026-11-29T07:21:54.135Z",
           "linkedDiscussionChatId": null,
           "secret": false
         },
         {
-          "id": "c_mwj0qqrfacb83e5d06",
+          "id": "c_mx1igvsj6e17864724",
           "type": "group",
           "title": "Новости «Shalter» · Обсуждение",
-          "ownerId": "u_mwj0qqohc1d52d996b",
+          "ownerId": "u_mx1igvl9856742aadd",
           "ownerIds": [
-            "u_mwj0qqohc1d52d996b"
+            "u_mx1igvl9856742aadd"
           ],
           "adminIds": [
-            "u_mwj0qqohc1d52d996b"
+            "u_mx1igvl9856742aadd"
           ],
           "memberIds": [
-            "u_mwj0qqohc1d52d996b"
+            "u_mx1igvl9856742aadd"
           ],
-          "createdAt": "2026-11-16T08:45:49.946Z",
+          "createdAt": "2026-11-29T07:21:54.160Z",
           "linkedDiscussionChatId": null,
           "secret": false
         },
         {
-          "id": "c_mwj0qqrg476fed52fb",
+          "id": "c_mx1igvslfd0c6fdd27",
           "type": "channel",
           "title": "Новости «Shalter»",
-          "ownerId": "u_mwj0qqohc1d52d996b",
+          "ownerId": "u_mx1igvl9856742aadd",
           "ownerIds": [
-            "u_mwj0qqohc1d52d996b"
+            "u_mx1igvl9856742aadd"
           ],
           "adminIds": [
-            "u_mwj0qqohc1d52d996b"
+            "u_mx1igvl9856742aadd"
           ],
           "memberIds": [
-            "u_mwj0qqohc1d52d996b",
-            "u_mwj0qqpob3df918e50",
-            "u_mwj0qqqr7f0e4af528"
+            "u_mx1igvl9856742aadd",
+            "u_mx1igvo9fbf476888b",
+            "u_mx1igvqr1ead8d03a5"
           ],
-          "createdAt": "2026-11-16T08:45:49.946Z",
-          "linkedDiscussionChatId": "c_mwj0qqrfacb83e5d06",
+          "createdAt": "2026-11-29T07:21:54.160Z",
+          "linkedDiscussionChatId": "c_mx1igvsj6e17864724",
           "secret": false
         },
         {
-          "id": "c_mwj0qqvva07226f55d",
+          "id": "c_mx1igw4lf1a898e64f",
           "type": "dm",
           "title": "",
           "ownerId": null,
           "ownerIds": [],
           "adminIds": [],
           "memberIds": [
-            "u_mwj0qqohc1d52d996b",
-            "u_mwj0qqpob3df918e50"
+            "u_mx1igvl9856742aadd",
+            "u_mx1igvo9fbf476888b"
           ],
-          "createdAt": "2026-11-16T08:45:50.107Z",
+          "createdAt": "2026-11-29T07:21:54.597Z",
           "linkedDiscussionChatId": null,
           "secret": true
         }
       ],
       "bob": [
         {
-          "id": "c_mwj0qqqz5412479673",
+          "id": "c_mx1igvra364cbd6e3e",
           "type": "dm",
           "title": "",
           "ownerId": null,
           "ownerIds": [],
           "adminIds": [],
           "memberIds": [
-            "u_mwj0qqohc1d52d996b",
-            "u_mwj0qqpob3df918e50"
+            "u_mx1igvl9856742aadd",
+            "u_mx1igvo9fbf476888b"
           ],
-          "createdAt": "2026-11-16T08:45:49.931Z",
+          "createdAt": "2026-11-29T07:21:54.118Z",
           "linkedDiscussionChatId": null,
           "secret": false
         },
         {
-          "id": "c_mwj0qqr54f39b7d4c2",
+          "id": "c_mx1igvrr5c90a73771",
           "type": "group",
           "title": "Компания 🎉",
-          "ownerId": "u_mwj0qqohc1d52d996b",
+          "ownerId": "u_mx1igvl9856742aadd",
           "ownerIds": [
-            "u_mwj0qqohc1d52d996b"
+            "u_mx1igvl9856742aadd"
           ],
           "adminIds": [
-            "u_mwj0qqohc1d52d996b"
+            "u_mx1igvl9856742aadd"
           ],
           "memberIds": [
-            "u_mwj0qqohc1d52d996b",
-            "u_mwj0qqpob3df918e50",
-            "u_mwj0qqqr7f0e4af528"
+            "u_mx1igvl9856742aadd",
+            "u_mx1igvo9fbf476888b",
+            "u_mx1igvqr1ead8d03a5"
           ],
-          "createdAt": "2026-11-16T08:45:49.937Z",
+          "createdAt": "2026-11-29T07:21:54.135Z",
           "linkedDiscussionChatId": null,
           "secret": false
         },
         {
-          "id": "c_mwj0qqrg476fed52fb",
+          "id": "c_mx1igvslfd0c6fdd27",
           "type": "channel",
           "title": "Новости «Shalter»",
-          "ownerId": "u_mwj0qqohc1d52d996b",
+          "ownerId": "u_mx1igvl9856742aadd",
           "ownerIds": [
-            "u_mwj0qqohc1d52d996b"
+            "u_mx1igvl9856742aadd"
           ],
           "adminIds": [
-            "u_mwj0qqohc1d52d996b"
+            "u_mx1igvl9856742aadd"
           ],
           "memberIds": [
-            "u_mwj0qqpob3df918e50"
+            "u_mx1igvo9fbf476888b"
           ],
-          "createdAt": "2026-11-16T08:45:49.946Z",
-          "linkedDiscussionChatId": "c_mwj0qqrfacb83e5d06",
+          "createdAt": "2026-11-29T07:21:54.160Z",
+          "linkedDiscussionChatId": "c_mx1igvsj6e17864724",
           "secret": false
         },
         {
-          "id": "c_mwj0qqvva07226f55d",
+          "id": "c_mx1igw4lf1a898e64f",
           "type": "dm",
           "title": "",
           "ownerId": null,
           "ownerIds": [],
           "adminIds": [],
           "memberIds": [
-            "u_mwj0qqohc1d52d996b",
-            "u_mwj0qqpob3df918e50"
+            "u_mx1igvl9856742aadd",
+            "u_mx1igvo9fbf476888b"
           ],
-          "createdAt": "2026-11-16T08:45:50.107Z",
+          "createdAt": "2026-11-29T07:21:54.597Z",
           "linkedDiscussionChatId": null,
           "secret": true
         }
       ],
       "carol": [
         {
-          "id": "c_mwj0qqr54f39b7d4c2",
+          "id": "c_mx1igvrr5c90a73771",
           "type": "group",
           "title": "Компания 🎉",
-          "ownerId": "u_mwj0qqohc1d52d996b",
+          "ownerId": "u_mx1igvl9856742aadd",
           "ownerIds": [
-            "u_mwj0qqohc1d52d996b"
+            "u_mx1igvl9856742aadd"
           ],
           "adminIds": [
-            "u_mwj0qqohc1d52d996b"
+            "u_mx1igvl9856742aadd"
           ],
           "memberIds": [
-            "u_mwj0qqohc1d52d996b",
-            "u_mwj0qqpob3df918e50",
-            "u_mwj0qqqr7f0e4af528"
+            "u_mx1igvl9856742aadd",
+            "u_mx1igvo9fbf476888b",
+            "u_mx1igvqr1ead8d03a5"
           ],
-          "createdAt": "2026-11-16T08:45:49.937Z",
+          "createdAt": "2026-11-29T07:21:54.135Z",
           "linkedDiscussionChatId": null,
           "secret": false
         },
         {
-          "id": "c_mwj0qqrg476fed52fb",
+          "id": "c_mx1igvslfd0c6fdd27",
           "type": "channel",
           "title": "Новости «Shalter»",
-          "ownerId": "u_mwj0qqohc1d52d996b",
+          "ownerId": "u_mx1igvl9856742aadd",
           "ownerIds": [
-            "u_mwj0qqohc1d52d996b"
+            "u_mx1igvl9856742aadd"
           ],
           "adminIds": [
-            "u_mwj0qqohc1d52d996b"
+            "u_mx1igvl9856742aadd"
           ],
           "memberIds": [
-            "u_mwj0qqqr7f0e4af528"
+            "u_mx1igvqr1ead8d03a5"
           ],
-          "createdAt": "2026-11-16T08:45:49.946Z",
-          "linkedDiscussionChatId": "c_mwj0qqrfacb83e5d06",
+          "createdAt": "2026-11-29T07:21:54.160Z",
+          "linkedDiscussionChatId": "c_mx1igvsj6e17864724",
           "secret": false
         }
       ]
     },
     "chatMessages": {
-      "c_mwj0qqqz5412479673": {
+      "c_mx1igvra364cbd6e3e": {
         "viewer": "alice",
         "messages": [
           {
-            "id": "m_mwj0qqrpaf993f6041",
-            "chatId": "c_mwj0qqqz5412479673",
-            "senderId": "u_mwj0qqohc1d52d996b",
+            "id": "m_mx1igvtfa4cf030cce",
+            "chatId": "c_mx1igvra364cbd6e3e",
+            "senderId": "u_mx1igvl9856742aadd",
             "type": "text",
             "text": "Привет, Боб! 👋",
-            "createdAt": "2026-11-16T08:45:49.957Z",
+            "createdAt": "2026-11-29T07:21:54.195Z",
             "editedAt": null,
             "pinned": false,
             "replyToId": null,
@@ -567,7 +567,7 @@
               {
                 "emoji": "🎉",
                 "userIds": [
-                  "u_mwj0qqpob3df918e50"
+                  "u_mx1igvo9fbf476888b"
                 ]
               }
             ],
@@ -575,15 +575,15 @@
             "deletedForIds": []
           },
           {
-            "id": "m_mwj0qqt8c860942d57",
-            "chatId": "c_mwj0qqqz5412479673",
-            "senderId": "u_mwj0qqpob3df918e50",
+            "id": "m_mx1igvxt12545a6aeb",
+            "chatId": "c_mx1igvra364cbd6e3e",
+            "senderId": "u_mx1igvo9fbf476888b",
             "type": "text",
             "text": "Привет! Как дела? 😊",
-            "createdAt": "2026-11-16T08:45:50.012Z",
+            "createdAt": "2026-11-29T07:21:54.353Z",
             "editedAt": null,
             "pinned": false,
-            "replyToId": "m_mwj0qqrpaf993f6041",
+            "replyToId": "m_mx1igvtfa4cf030cce",
             "threadRootId": null,
             "anchorForPostId": null,
             "discussionAnchorId": null,
@@ -594,12 +594,12 @@
             "deletedForIds": []
           },
           {
-            "id": "m_mwj0qqtfcba7b10ac1",
-            "chatId": "c_mwj0qqqz5412479673",
-            "senderId": "u_mwj0qqohc1d52d996b",
+            "id": "m_mx1igvya47b46cb82d",
+            "chatId": "c_mx1igvra364cbd6e3e",
+            "senderId": "u_mx1igvl9856742aadd",
             "type": "text",
             "text": "1. Длинное сообщение — строка номер 1, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n2. Длинное сообщение — строка номер 2, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n3. Длинное сообщение — строка номер 3, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n4. Длинное сообщение — строка номер 4, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n5. Длинное сообщение — строка номер 5, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n6. Длинное сообщение — строка номер 6, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n7. Длинное сообщение — строка номер 7, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n8. Длинное сообщение — строка номер 8, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n9. Длинное сообщение — строка номер 9, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n10. Длинное сообщение — строка номер 10, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n11. Длинное сообщение — строка номер 11, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n12. Длинное сообщение — строка номер 12, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n13. Длинное сообщение — строка номер 13, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n14. Длинное сообщение — строка номер 14, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n15. Длинное сообщение — строка номер 15, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n16. Длинное сообщение — строка номер 16, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n17. Длинное сообщение — строка номер 17, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n18. Длинное сообщение — строка номер 18, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n19. Длинное сообщение — строка номер 19, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n20. Длинное сообщение — строка номер 20, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n21. Длинное сообщение — строка номер 21, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n22. Длинное сообщение — строка номер 22, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n23. Длинное сообщение — строка номер 23, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n24. Длинное сообщение — строка номер 24, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n25. Длинное сообщение — строка номер 25, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n26. Длинное сообщение — строка номер 26, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n27. Длинное сообщение — строка номер 27, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n28. Длинное сообщение — строка номер 28, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n29. Длинное сообщение — строка номер 29, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n30. Длинное сообщение — строка номер 30, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n31. Длинное сообщение — строка номер 31, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n32. Длинное сообщение — строка номер 32, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n33. Длинное сообщение — строка номер 33, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n34. Длинное сообщение — строка номер 34, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n35. Длинное сообщение — строка номер 35, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n36. Длинное сообщение — строка номер 36, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n37. Длинное сообщение — строка номер 37, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n38. Длинное сообщение — строка номер 38, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n39. Длинное сообщение — строка номер 39, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n40. Длинное сообщение — строка номер 40, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n41. Длинное сообщение — строка номер 41, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n42. Длинное сообщение — строка номер 42, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.\n43. Длинное сообщение — строка номер 43, с эмодзи 🚀 и латиницей Lorem ipsum dolor sit amet.",
-            "createdAt": "2026-11-16T08:45:50.019Z",
+            "createdAt": "2026-11-29T07:21:54.370Z",
             "editedAt": null,
             "pinned": false,
             "replyToId": null,
@@ -613,12 +613,12 @@
             "deletedForIds": []
           },
           {
-            "id": "m_mwj0qqtr42393eb2f2",
-            "chatId": "c_mwj0qqqz5412479673",
-            "senderId": "u_mwj0qqpob3df918e50",
+            "id": "m_mx1igvz99b75b464c5",
+            "chatId": "c_mx1igvra364cbd6e3e",
+            "senderId": "u_mx1igvo9fbf476888b",
             "type": "text",
             "text": "Семья 👨‍👩‍👧‍👦, флаг 🏳️‍🌈, кожа 👍🏽, עברית, العربية, 中文, 日本語, 한국어, комбинированные é и й, математика 𝔘𝔫𝔦𝔠𝔬𝔡𝔢 ∑∫√, кавычки «»„“, неразрывный пробел, табуляция\tи\nперенос",
-            "createdAt": "2026-11-16T08:45:50.031Z",
+            "createdAt": "2026-11-29T07:21:54.405Z",
             "editedAt": null,
             "pinned": false,
             "replyToId": null,
@@ -631,7 +631,7 @@
               {
                 "emoji": "😂",
                 "userIds": [
-                  "u_mwj0qqohc1d52d996b"
+                  "u_mx1igvl9856742aadd"
                 ]
               }
             ],
@@ -639,13 +639,13 @@
             "deletedForIds": []
           },
           {
-            "id": "m_mwj0qqtx884fd88485",
-            "chatId": "c_mwj0qqqz5412479673",
-            "senderId": "u_mwj0qqohc1d52d996b",
+            "id": "m_mx1igvzqfa54d69649",
+            "chatId": "c_mx1igvra364cbd6e3e",
+            "senderId": "u_mx1igvl9856742aadd",
             "type": "text",
             "text": "Это сообщение изменено ✏️ во второй фазе",
-            "createdAt": "2026-11-16T08:45:50.037Z",
-            "editedAt": "2026-11-16T08:46:00.629Z",
+            "createdAt": "2026-11-29T07:21:54.422Z",
+            "editedAt": "2026-11-29T07:22:05.159Z",
             "pinned": false,
             "replyToId": null,
             "threadRootId": null,
@@ -658,12 +658,12 @@
             "deletedForIds": []
           },
           {
-            "id": "m_mwj0qquf411a3468ce",
-            "chatId": "c_mwj0qqqz5412479673",
-            "senderId": "u_mwj0qqohc1d52d996b",
+            "id": "m_mx1igw17f057578612",
+            "chatId": "c_mx1igvra364cbd6e3e",
+            "senderId": "u_mx1igvl9856742aadd",
             "type": "text",
             "text": "Картинка 🖼️",
-            "createdAt": "2026-11-16T08:45:50.055Z",
+            "createdAt": "2026-11-29T07:21:54.475Z",
             "editedAt": null,
             "pinned": false,
             "replyToId": null,
@@ -687,12 +687,12 @@
             "deletedForIds": []
           },
           {
-            "id": "m_mwj0qz1l9eca0fd93d",
-            "chatId": "c_mwj0qqqz5412479673",
-            "senderId": "u_mwj0qqohc1d52d996b",
+            "id": "m_mx1ih4cxbf9a6c63e1",
+            "chatId": "c_mx1igvra364cbd6e3e",
+            "senderId": "u_mx1igvl9856742aadd",
             "type": "text",
             "text": "Тот же файл ещё раз",
-            "createdAt": "2026-11-16T08:46:00.681Z",
+            "createdAt": "2026-11-29T07:22:05.265Z",
             "editedAt": null,
             "pinned": false,
             "replyToId": null,
@@ -714,12 +714,12 @@
             "deletedForIds": []
           },
           {
-            "id": "m_mwj0r75z959541d058",
-            "chatId": "c_mwj0qqqz5412479673",
-            "senderId": "u_mwj0qqpob3df918e50",
+            "id": "m_mx1ihci034fb9aacb8",
+            "chatId": "c_mx1igvra364cbd6e3e",
+            "senderId": "u_mx1igvo9fbf476888b",
             "type": "text",
             "text": "",
-            "createdAt": "2026-11-16T08:46:11.207Z",
+            "createdAt": "2026-11-29T07:22:15.816Z",
             "editedAt": null,
             "pinned": false,
             "replyToId": null,
@@ -751,12 +751,12 @@
             "deletedForIds": []
           },
           {
-            "id": "m_mwj0r7648519f4a25b",
-            "chatId": "c_mwj0qqqz5412479673",
-            "senderId": "u_mwj0qqpob3df918e50",
+            "id": "m_mx1ihcie2f37590d2d",
+            "chatId": "c_mx1igvra364cbd6e3e",
+            "senderId": "u_mx1igvo9fbf476888b",
             "type": "text",
             "text": "Архив",
-            "createdAt": "2026-11-16T08:46:11.212Z",
+            "createdAt": "2026-11-29T07:22:15.830Z",
             "editedAt": null,
             "pinned": false,
             "replyToId": null,
@@ -779,16 +779,16 @@
           }
         ]
       },
-      "c_mwj0qqr54f39b7d4c2": {
+      "c_mx1igvrr5c90a73771": {
         "viewer": "alice",
         "messages": [
           {
-            "id": "m_1794818749940_ap1cn",
-            "chatId": "c_mwj0qqr54f39b7d4c2",
+            "id": "m_1795936914144_n7s24",
+            "chatId": "c_mx1igvrr5c90a73771",
             "senderId": "bot_shalter",
             "type": "system",
             "text": "Алиса Тестова создал(а) группу «Компания 🎉»",
-            "createdAt": "2026-11-16T08:45:49.940Z",
+            "createdAt": "2026-11-29T07:21:54.144Z",
             "editedAt": null,
             "pinned": false,
             "replyToId": null,
@@ -802,12 +802,12 @@
             "deletedForIds": []
           },
           {
-            "id": "m_mwj0qqup9ac314a536",
-            "chatId": "c_mwj0qqr54f39b7d4c2",
-            "senderId": "u_mwj0qqpob3df918e50",
+            "id": "m_mx1igw1xd309a5f97e",
+            "chatId": "c_mx1igvrr5c90a73771",
+            "senderId": "u_mx1igvo9fbf476888b",
             "type": "text",
             "text": "Файл с заметками",
-            "createdAt": "2026-11-16T08:45:50.065Z",
+            "createdAt": "2026-11-29T07:21:54.501Z",
             "editedAt": null,
             "pinned": false,
             "replyToId": null,
@@ -829,12 +829,12 @@
             "deletedForIds": []
           },
           {
-            "id": "m_mwj0qquub05e68c569",
-            "chatId": "c_mwj0qqr54f39b7d4c2",
-            "senderId": "u_mwj0qqohc1d52d996b",
+            "id": "m_mx1igw2a7a780a9d17",
+            "chatId": "c_mx1igvrr5c90a73771",
+            "senderId": "u_mx1igvl9856742aadd",
             "type": "text",
             "text": "Куда идём в пятницу?",
-            "createdAt": "2026-11-16T08:45:50.070Z",
+            "createdAt": "2026-11-29T07:21:54.514Z",
             "editedAt": null,
             "pinned": false,
             "replyToId": null,
@@ -853,11 +853,11 @@
                   ],
                   "voterIds": [
                     [
-                      "u_mwj0qqpob3df918e50",
-                      "u_mwj0qqohc1d52d996b"
+                      "u_mx1igvo9fbf476888b",
+                      "u_mx1igvl9856742aadd"
                     ],
                     [
-                      "u_mwj0qqqr7f0e4af528"
+                      "u_mx1igvqr1ead8d03a5"
                     ],
                     []
                   ],
@@ -879,13 +879,13 @@
             "deletedForIds": []
           },
           {
-            "id": "m_mwj0qqvf2ff828dc5e",
-            "chatId": "c_mwj0qqr54f39b7d4c2",
-            "senderId": "u_mwj0qqpob3df918e50",
+            "id": "m_mx1igw3c14e24e0f98",
+            "chatId": "c_mx1igvrr5c90a73771",
+            "senderId": "u_mx1igvo9fbf476888b",
             "type": "text",
             "text": "Опечатка в слове — исправлено в третьей фазе",
-            "createdAt": "2026-11-16T08:45:50.091Z",
-            "editedAt": "2026-11-16T08:46:11.217Z",
+            "createdAt": "2026-11-29T07:21:54.553Z",
+            "editedAt": "2026-11-29T07:22:15.844Z",
             "pinned": false,
             "replyToId": null,
             "threadRootId": null,
@@ -897,7 +897,7 @@
               {
                 "emoji": "❤️",
                 "userIds": [
-                  "u_mwj0qqqr7f0e4af528"
+                  "u_mx1igvqr1ead8d03a5"
                 ]
               }
             ],
@@ -905,12 +905,12 @@
             "deletedForIds": []
           },
           {
-            "id": "m_mwj0qz0yaaff9d5934",
-            "chatId": "c_mwj0qqr54f39b7d4c2",
-            "senderId": "u_mwj0qqqr7f0e4af528",
+            "id": "m_mx1ih4bp44d73c9337",
+            "chatId": "c_mx1igvrr5c90a73771",
+            "senderId": "u_mx1igvqr1ead8d03a5",
             "type": "text",
             "text": "Бинарник на 300 КБ",
-            "createdAt": "2026-11-16T08:46:00.658Z",
+            "createdAt": "2026-11-29T07:22:05.221Z",
             "editedAt": null,
             "pinned": false,
             "replyToId": null,
@@ -932,12 +932,12 @@
             "deletedForIds": []
           },
           {
-            "id": "m_mwj0r76da21c555077",
-            "chatId": "c_mwj0qqr54f39b7d4c2",
-            "senderId": "u_mwj0qqohc1d52d996b",
+            "id": "m_mx1ihcj06cf3d31b0f",
+            "chatId": "c_mx1igvrr5c90a73771",
+            "senderId": "u_mx1igvl9856742aadd",
             "type": "text",
             "text": "Третья фаза 🥉",
-            "createdAt": "2026-11-16T08:46:11.221Z",
+            "createdAt": "2026-11-29T07:22:15.852Z",
             "editedAt": null,
             "pinned": false,
             "replyToId": null,
@@ -952,16 +952,16 @@
           }
         ]
       },
-      "c_mwj0qqrfacb83e5d06": {
+      "c_mx1igvsj6e17864724": {
         "viewer": "alice",
         "messages": [
           {
-            "id": "m_1794818749950_s3oo1",
-            "chatId": "c_mwj0qqrfacb83e5d06",
+            "id": "m_1795936914170_vnjuk",
+            "chatId": "c_mx1igvsj6e17864724",
             "senderId": "bot_shalter",
             "type": "system",
             "text": "Группа обсуждения канала «Новости «Shalter»» создана",
-            "createdAt": "2026-11-16T08:45:49.950Z",
+            "createdAt": "2026-11-29T07:21:54.170Z",
             "editedAt": null,
             "pinned": false,
             "replyToId": null,
@@ -976,16 +976,16 @@
           }
         ]
       },
-      "c_mwj0qqrg476fed52fb": {
+      "c_mx1igvslfd0c6fdd27": {
         "viewer": "alice",
         "messages": [
           {
-            "id": "m_1794818749949_qko1z",
-            "chatId": "c_mwj0qqrg476fed52fb",
+            "id": "m_1795936914168_hdga8",
+            "chatId": "c_mx1igvslfd0c6fdd27",
             "senderId": "bot_shalter",
             "type": "system",
             "text": "Канал «Новости «Shalter»» создан",
-            "createdAt": "2026-11-16T08:45:49.949Z",
+            "createdAt": "2026-11-29T07:21:54.168Z",
             "editedAt": null,
             "pinned": false,
             "replyToId": null,
@@ -999,12 +999,12 @@
             "deletedForIds": []
           },
           {
-            "id": "m_mwj0qqvm16b260f5ac",
-            "chatId": "c_mwj0qqrg476fed52fb",
-            "senderId": "u_mwj0qqohc1d52d996b",
+            "id": "m_mx1igw3z3fbbe02ae5",
+            "chatId": "c_mx1igvslfd0c6fdd27",
+            "senderId": "u_mx1igvl9856742aadd",
             "type": "text",
             "text": "Первый пост канала 📣\nс переносом строки",
-            "createdAt": "2026-11-16T08:45:50.098Z",
+            "createdAt": "2026-11-29T07:21:54.575Z",
             "editedAt": null,
             "pinned": false,
             "replyToId": null,
@@ -1017,7 +1017,7 @@
               {
                 "emoji": "🔥",
                 "userIds": [
-                  "u_mwj0qqpob3df918e50"
+                  "u_mx1igvo9fbf476888b"
                 ]
               }
             ],
@@ -1026,16 +1026,16 @@
           }
         ]
       },
-      "c_mwj0qqvva07226f55d": {
+      "c_mx1igw4lf1a898e64f": {
         "viewer": "alice",
         "messages": [
           {
-            "id": "m_1794818750108_ks1mf",
-            "chatId": "c_mwj0qqvva07226f55d",
+            "id": "m_1795936914602_v6uyk",
+            "chatId": "c_mx1igw4lf1a898e64f",
             "senderId": "bot_shalter",
             "type": "system",
             "text": "Алиса Тестова начал(а) секретный чат. Сообщения шифруются ключом этого чата, их нельзя переслать, а сам чат доступен только на этом устройстве.",
-            "createdAt": "2026-11-16T08:45:50.108Z",
+            "createdAt": "2026-11-29T07:21:54.602Z",
             "editedAt": null,
             "pinned": false,
             "replyToId": null,
@@ -1049,12 +1049,12 @@
             "deletedForIds": []
           },
           {
-            "id": "m_mwj0qqw8ed1bfc5ee9",
-            "chatId": "c_mwj0qqvva07226f55d",
-            "senderId": "u_mwj0qqohc1d52d996b",
+            "id": "m_mx1igw5m8a7fa7c7f7",
+            "chatId": "c_mx1igw4lf1a898e64f",
+            "senderId": "u_mx1igvl9856742aadd",
             "type": "text",
             "text": "Секретное сообщение 🤫",
-            "createdAt": "2026-11-16T08:45:50.121Z",
+            "createdAt": "2026-11-29T07:21:54.634Z",
             "editedAt": null,
             "pinned": false,
             "replyToId": null,
@@ -1068,15 +1068,15 @@
             "deletedForIds": []
           },
           {
-            "id": "m_mwj0qz1b01ee984730",
-            "chatId": "c_mwj0qqvva07226f55d",
-            "senderId": "u_mwj0qqpob3df918e50",
+            "id": "m_mx1ih4c3b0c96ff45a",
+            "chatId": "c_mx1igw4lf1a898e64f",
+            "senderId": "u_mx1igvo9fbf476888b",
             "type": "text",
             "text": "Ответ в секретном чате 🔐",
-            "createdAt": "2026-11-16T08:46:00.671Z",
+            "createdAt": "2026-11-29T07:22:05.235Z",
             "editedAt": null,
             "pinned": false,
-            "replyToId": "m_mwj0qqw8ed1bfc5ee9",
+            "replyToId": "m_mx1igw5m8a7fa7c7f7",
             "threadRootId": null,
             "anchorForPostId": null,
             "discussionAnchorId": null,
@@ -1087,12 +1087,12 @@
             "deletedForIds": []
           },
           {
-            "id": "m_mwj0r76i36fe8f7e24",
-            "chatId": "c_mwj0qqvva07226f55d",
-            "senderId": "u_mwj0qqohc1d52d996b",
+            "id": "m_mx1ihcjc03a15ffb55",
+            "chatId": "c_mx1igw4lf1a898e64f",
+            "senderId": "u_mx1igvl9856742aadd",
             "type": "text",
             "text": "Третье секретное",
-            "createdAt": "2026-11-16T08:46:11.226Z",
+            "createdAt": "2026-11-29T07:22:15.864Z",
             "editedAt": null,
             "pinned": false,
             "replyToId": null,
@@ -1114,32 +1114,32 @@
       {
         "id": 1,
         "purpose": "messages",
-        "createdAt": "2026-11-16T08:45:49.940Z"
+        "createdAt": "2026-11-29T07:21:54.144Z"
       },
       {
         "id": 2,
         "purpose": "files",
-        "createdAt": "2026-11-16T08:45:50.049Z"
+        "createdAt": "2026-11-29T07:21:54.461Z"
       },
       {
         "id": 3,
         "purpose": "messages",
-        "createdAt": "2026-11-16T08:46:00.629Z"
+        "createdAt": "2026-11-29T07:22:05.159Z"
       },
       {
         "id": 4,
         "purpose": "files",
-        "createdAt": "2026-11-16T08:46:00.637Z"
+        "createdAt": "2026-11-29T07:22:05.176Z"
       },
       {
         "id": 5,
         "purpose": "files",
-        "createdAt": "2026-11-16T08:46:11.200Z"
+        "createdAt": "2026-11-29T07:22:15.796Z"
       },
       {
         "id": 6,
         "purpose": "messages",
-        "createdAt": "2026-11-16T08:46:11.207Z"
+        "createdAt": "2026-11-29T07:22:15.817Z"
       }
     ],
     "messageTextKeyIds": [
@@ -1160,7 +1160,7 @@
       "chat": "dm",
       "q": "дела",
       "expectIds": [
-        "m_mwj0qqt8c860942d57"
+        "m_mx1igvxt12545a6aeb"
       ]
     },
     {
@@ -1168,7 +1168,7 @@
       "chat": "dm",
       "q": "измен",
       "expectIds": [
-        "m_mwj0qqtx884fd88485"
+        "m_mx1igvzqfa54d69649"
       ]
     },
     {
@@ -1176,7 +1176,7 @@
       "chat": "group",
       "q": "пятниц",
       "expectIds": [
-        "m_mwj0qquub05e68c569"
+        "m_mx1igw2a7a780a9d17"
       ]
     }
   ]

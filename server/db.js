@@ -199,6 +199,20 @@ CREATE TABLE IF NOT EXISTS stories (
   viewedByIds TEXT NOT NULL DEFAULT '[]'
 );
 CREATE INDEX IF NOT EXISTS idx_stories_user ON stories(userId);
+CREATE TABLE IF NOT EXISTS story_highlights (
+  id TEXT PRIMARY KEY,
+  userId TEXT NOT NULL,
+  title TEXT NOT NULL,
+  coverUrl TEXT,
+  createdAt TEXT NOT NULL,
+  updatedAt TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS story_highlight_items (
+  highlightId TEXT NOT NULL REFERENCES story_highlights(id) ON DELETE CASCADE,
+  storyId TEXT NOT NULL REFERENCES stories(id) ON DELETE CASCADE,
+  createdAt TEXT NOT NULL,
+  PRIMARY KEY (highlightId, storyId)
+);
 
 -- A message queued to send later (composer.js's clock icon → time picker,
 -- server/lib/scheduledMessagesSweep.js's sweep). Deliberately its own table
@@ -266,6 +280,121 @@ CREATE TABLE IF NOT EXISTS post_views (
   userId TEXT NOT NULL,
   viewedAt TEXT NOT NULL,
   PRIMARY KEY (postId, userId)
+);
+
+-- Социальная лента хранится отдельно от сообщений каналов. Это позволяет
+-- добавлять Instagram-подобные публикации, не меняя контракт мессенджера.
+CREATE TABLE IF NOT EXISTS social_posts (
+  id TEXT PRIMARY KEY,
+  authorId TEXT NOT NULL,
+  caption TEXT NOT NULL DEFAULT '',
+  attachments TEXT NOT NULL DEFAULT '[]',
+  visibility TEXT NOT NULL DEFAULT 'public',
+  status TEXT NOT NULL DEFAULT 'published',
+  archived INTEGER NOT NULL DEFAULT 0,
+  pinned INTEGER NOT NULL DEFAULT 0,
+  deletedAt TEXT,
+  hashtags TEXT NOT NULL DEFAULT '[]',
+  mentions TEXT NOT NULL DEFAULT '[]',
+  location TEXT,
+  taggedUserIds TEXT NOT NULL DEFAULT '[]',
+  repostOfId TEXT,
+  createdAt TEXT NOT NULL,
+  updatedAt TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_social_posts_feed ON social_posts(status, createdAt);
+CREATE INDEX IF NOT EXISTS idx_social_posts_author ON social_posts(authorId, createdAt);
+
+CREATE TABLE IF NOT EXISTS social_collections (
+  id TEXT PRIMARY KEY,
+  userId TEXT NOT NULL,
+  name TEXT NOT NULL,
+  createdAt TEXT NOT NULL,
+  UNIQUE(userId, name)
+);
+CREATE TABLE IF NOT EXISTS social_collection_items (
+  collectionId TEXT NOT NULL REFERENCES social_collections(id) ON DELETE CASCADE,
+  postId TEXT NOT NULL REFERENCES social_posts(id) ON DELETE CASCADE,
+  createdAt TEXT NOT NULL,
+  PRIMARY KEY (collectionId, postId)
+);
+CREATE TABLE IF NOT EXISTS social_search_history (
+  userId TEXT NOT NULL,
+  query TEXT NOT NULL,
+  searchedAt TEXT NOT NULL,
+  PRIMARY KEY (userId, query)
+);
+
+CREATE TABLE IF NOT EXISTS social_reels (
+  id TEXT PRIMARY KEY,
+  authorId TEXT NOT NULL,
+  videoUrl TEXT NOT NULL,
+  coverUrl TEXT,
+  caption TEXT NOT NULL DEFAULT '',
+  audioUrl TEXT,
+  subtitles TEXT,
+  width INTEGER,
+  height INTEGER,
+  durationSec REAL,
+  status TEXT NOT NULL DEFAULT 'ready',
+  views INTEGER NOT NULL DEFAULT 0,
+  createdAt TEXT NOT NULL,
+  updatedAt TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_social_reels_feed ON social_reels(status, createdAt);
+
+CREATE TABLE IF NOT EXISTS social_notifications (
+  id TEXT PRIMARY KEY,
+  userId TEXT NOT NULL,
+  type TEXT NOT NULL,
+  actorId TEXT NOT NULL,
+  postId TEXT,
+  storyId TEXT,
+  text TEXT NOT NULL,
+  readAt TEXT,
+  createdAt TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_social_notifications_user ON social_notifications(userId, createdAt);
+
+CREATE TABLE IF NOT EXISTS social_follows (
+  followerId TEXT NOT NULL,
+  followingId TEXT NOT NULL,
+  createdAt TEXT NOT NULL,
+  PRIMARY KEY (followerId, followingId)
+);
+CREATE INDEX IF NOT EXISTS idx_social_follows_following ON social_follows(followingId);
+
+CREATE TABLE IF NOT EXISTS social_post_likes (
+  postId TEXT NOT NULL REFERENCES social_posts(id) ON DELETE CASCADE,
+  userId TEXT NOT NULL,
+  createdAt TEXT NOT NULL,
+  PRIMARY KEY (postId, userId)
+);
+
+CREATE TABLE IF NOT EXISTS social_post_saves (
+  postId TEXT NOT NULL REFERENCES social_posts(id) ON DELETE CASCADE,
+  userId TEXT NOT NULL,
+  createdAt TEXT NOT NULL,
+  PRIMARY KEY (postId, userId)
+);
+
+CREATE TABLE IF NOT EXISTS social_comments (
+  id TEXT PRIMARY KEY,
+  postId TEXT NOT NULL REFERENCES social_posts(id) ON DELETE CASCADE,
+  authorId TEXT NOT NULL,
+  parentId TEXT,
+  text TEXT NOT NULL,
+  createdAt TEXT NOT NULL,
+  updatedAt TEXT NOT NULL,
+  deletedAt TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_social_comments_post ON social_comments(postId, createdAt);
+
+CREATE TABLE IF NOT EXISTS social_comment_likes (
+  commentId TEXT NOT NULL REFERENCES social_comments(id) ON DELETE CASCADE,
+  userId TEXT NOT NULL,
+  createdAt TEXT NOT NULL,
+  PRIMARY KEY (commentId, userId)
 );
 
 CREATE TABLE IF NOT EXISTS dkim_keys (
@@ -535,6 +664,15 @@ CREATE INDEX IF NOT EXISTS idx_data_exports_created ON data_exports(createdAt);
 const existingStoryColumns = new Set(db.prepare("PRAGMA table_info(stories)").all().map((c) => c.name));
 if (!existingStoryColumns.has("items")) db.exec("ALTER TABLE stories ADD COLUMN items TEXT");
 if (!existingStoryColumns.has("likedByIds")) db.exec("ALTER TABLE stories ADD COLUMN likedByIds TEXT NOT NULL DEFAULT '[]'");
+const existingSocialPostColumns = new Set(db.prepare("PRAGMA table_info(social_posts)").all().map((c) => c.name));
+if (!existingSocialPostColumns.has("archived")) db.exec("ALTER TABLE social_posts ADD COLUMN archived INTEGER NOT NULL DEFAULT 0");
+if (!existingSocialPostColumns.has("pinned")) db.exec("ALTER TABLE social_posts ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0");
+if (!existingSocialPostColumns.has("deletedAt")) db.exec("ALTER TABLE social_posts ADD COLUMN deletedAt TEXT");
+if (!existingSocialPostColumns.has("hashtags")) db.exec("ALTER TABLE social_posts ADD COLUMN hashtags TEXT NOT NULL DEFAULT '[]'");
+if (!existingSocialPostColumns.has("mentions")) db.exec("ALTER TABLE social_posts ADD COLUMN mentions TEXT NOT NULL DEFAULT '[]'");
+if (!existingSocialPostColumns.has("location")) db.exec("ALTER TABLE social_posts ADD COLUMN location TEXT");
+if (!existingSocialPostColumns.has("taggedUserIds")) db.exec("ALTER TABLE social_posts ADD COLUMN taggedUserIds TEXT NOT NULL DEFAULT '[]'");
+if (!existingSocialPostColumns.has("repostOfId")) db.exec("ALTER TABLE social_posts ADD COLUMN repostOfId TEXT");
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS story_comments (
@@ -587,6 +725,7 @@ if (!existingUserColumns.has("stars")) db.exec("ALTER TABLE users ADD COLUMN sta
 if (!existingUserColumns.has("messagePriceStars")) db.exec("ALTER TABLE users ADD COLUMN messagePriceStars INTEGER NOT NULL DEFAULT 0");
 if (!existingUserColumns.has("statusItems")) db.exec("ALTER TABLE users ADD COLUMN statusItems TEXT NOT NULL DEFAULT '[]'");
 if (!existingUserColumns.has("activeStatusId")) db.exec("ALTER TABLE users ADD COLUMN activeStatusId TEXT");
+if (!existingUserColumns.has("relationshipStatus")) db.exec("ALTER TABLE users ADD COLUMN relationshipStatus TEXT");
 
 if (!existingUserColumns.has("totpSecret")) db.exec("ALTER TABLE users ADD COLUMN totpSecret TEXT");
 if (!existingUserColumns.has("totpEnabledAt")) db.exec("ALTER TABLE users ADD COLUMN totpEnabledAt TEXT");

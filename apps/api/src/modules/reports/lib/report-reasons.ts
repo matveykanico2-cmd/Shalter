@@ -29,6 +29,7 @@ const CHAT_KINDS: Record<string, string> = { dm: "Чат", group: "Группа"
 export function targetSummary(targetType: string, target: any): string {
   if (targetType === "user") return `Пользователь: ${target.name}${target.username ? ` (@${target.username})` : ""}`;
   if (targetType === "chat") return `${CHAT_KINDS[target.type] ?? "Чат"}: ${target.title || "(без названия)"}`;
+  if (targetType === "social_post") return `Публикация: «${(target.caption || "[медиа]").slice(0, 200)}»`;
   return `Сообщение: «${(target.text || "[вложение]").slice(0, 200)}»`;
 }
 
