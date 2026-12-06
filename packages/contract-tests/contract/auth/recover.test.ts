@@ -63,7 +63,7 @@ describe("POST /api/auth/recover/pair/check", () => {
     );
     expect(result.via).toBe("chat");
     const message = await waitSystemMessage(user.api, (text) => text.startsWith("Код для смены пароля в Shalter:"));
-    const code = message.text.match(/^Код для смены пароля в Shalter: (\\d{6})/m)?.[1];
+    const code = message.text.match(/^Код для смены пароля в Shalter: (\d{6})/m)?.[1];
     expect(code).toBeTruthy();
     const reset = expectOk(
       await device.post("/api/auth/recover/pair/reset", { email: user.email, phone: user.phone, password: "new-pass-1", code }),
