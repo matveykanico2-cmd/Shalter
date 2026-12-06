@@ -155,7 +155,6 @@ export function UserProfilePanel({ userId, me }: Props) {
   const pinnedGifts = (Array.isArray(u.giftsReceived) ? (u.giftsReceived as ReceivedGift[]) : []).filter((gift) => gift.pinned && !gift.custom).slice(0, 4);
   const sharedData = shared.data ?? null;
   const has: Record<TabId, boolean> = {
-    posts: true,
     // Пока медиа грузится, вкладка видна с «Загрузка…» — чтобы она не перескакивала.
     media: (sharedData?.media.length ?? 0) > 0 || (shared.isPending && !isSelf),
     gifts: giftsCount > 0,
@@ -165,7 +164,7 @@ export function UserProfilePanel({ userId, me }: Props) {
     groups: data.commonGroupsCount > 0,
   };
   const tabs = TABS.filter((t) => has[t.id]);
-  const activeTab = tabs.some((t) => t.id === tab) ? tab : (tabs[0]?.id ?? "posts");
+  const activeTab = tabs.some((t) => t.id === tab) ? tab : (tabs[0]?.id ?? "media");
 
   const status =
     u.isBot && typeof u.botUserCount === "number"
@@ -551,7 +550,7 @@ export function UserProfilePanel({ userId, me }: Props) {
             ))}
           </div>
           <div className={styles.tabContent}>
-            <ProfileTabContent tab={activeTab} user={{ ...u, giftsReceived: u.giftsReceived ?? [] }} isSelf={isSelf} shared={sharedData} sharedLoaded={!shared.isPending} channels={data.pinnedChannels}
+            <ProfileTabContent tab={activeTab} user={{ ...u, giftsReceived: u.giftsReceived ?? [] }} isSelf={isSelf} shared={sharedData} sharedLoaded={!shared.isPending}
               onGiftsChanged={(giftsReceived) => patchProfile((p) => ({ user: { ...p.user, giftsReceived } as UserProfile["user"] }))}
             />
           </div>
