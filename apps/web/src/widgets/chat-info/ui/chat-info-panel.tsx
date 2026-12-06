@@ -98,7 +98,7 @@ export function ChatInfoPanel({ chat, members, me, hideMembers = false, communit
           </ChannelStoryButton>
         ) : null}
         {/* В личке аватар с именем открывает полный профиль (как info-panel-avatar-row в infoPanel.js). */}
-        <HeroBox className={styles.hero} onClick={other ? () => openUserProfile(other.id) : undefined}>
+        <HeroBox className={styles.hero} accessibleName={other?.name} onClick={other ? () => openUserProfile(other.id) : undefined}>
           {chat.isSaved ? (
             <span className={styles.savedHero} aria-label="Избранное">
               <Icon name="Bookmark" size={52} />
@@ -263,9 +263,9 @@ export function ChatInfoPanel({ chat, members, me, hideMembers = false, communit
   );
 }
 
-function HeroBox({ className, onClick, children }: { className?: string; onClick?: () => void; children: ReactNode }) {
+function HeroBox({ className, accessibleName, onClick, children }: { className?: string; accessibleName?: string; onClick?: () => void; children: ReactNode }) {
   return onClick ? (
-    <button type="button" className={`${className} ${styles.heroButton}`} onClick={onClick}>
+    <button type="button" className={`${className} ${styles.heroButton}`} aria-label={accessibleName} onClick={onClick}>
       {children}
     </button>
   ) : (
