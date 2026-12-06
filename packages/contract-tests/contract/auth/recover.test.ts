@@ -89,8 +89,8 @@ describe("POST /api/auth/recover/pair/reset", () => {
     // Длина пароля проверяется первой.
     expectError(await api.post("/api/auth/recover/pair/reset", { email: "bad", phone: "1", password: "123" }), 400, "Пароль — не короче 6 символов");
     expectError(await api.post("/api/auth/recover/pair/reset", { email: user.email, phone: "+70000000000", password: "new-pass-1" }), 400, "Почта и телефон не совпадают ни с одним аккаунтом");
-    // Без кода из письма (или с неверным) пароль не меняется.
-    const NO_CODE = "Неверный или устаревший код из письма";
+    // Без одноразового кода (или с неверным) пароль не меняется.
+    const NO_CODE = "Неверный или устаревший код";
     expectError(await api.post("/api/auth/recover/pair/reset", { email: user.email, phone: user.phone, password: "new-pass-1" }), 400, NO_CODE);
     expectOk(await api.post("/api/auth/recover/pair/check", { email: user.email, phone: user.phone }), pairCheckBody);
     expectError(await api.post("/api/auth/recover/pair/reset", { email: user.email, phone: user.phone, password: "new-pass-1", code: "12345" }), 400, NO_CODE);
@@ -115,7 +115,7 @@ describe("POST /api/auth/recover/pair/reset", () => {
     const old = await login(baseUrl, user);
     const device = new Api(baseUrl);
 
-    // Почты и номера мало (номер при регистрации не подтверждается) — нужен код из письма на адрес аккаунта.
+    // Почты и номера мало (номер при регистрации не подтверждается) — нужен одноразовый код.
     expectOk(await device.post("/api/auth/recover/pair/check", { email: user.email, phone: user.phone }), pairCheckBody);
     const code = lastMailCode(dataDir, user.email, PAIR_CODE_SUBJECT);
     const body = expectOk(await device.post("/api/auth/recover/pair/reset", { email: user.email, phone: user.phone, password: "new-pass-1", code: ` ${code} ` }), userBody);
@@ -144,7 +144,7 @@ describe("POST /api/auth/recover/pair/reset", () => {
     expectError(
       await new Api(baseUrl).post("/api/auth/recover/pair/reset", { email: user.email, phone: user.phone, password: "new-pass-2", code }),
       400,
-      "Неверный или устаревший код из письма"
+      "Неверный или устаревший код"
     );
   });
 });
