@@ -498,6 +498,7 @@ export function StoryViewer({ request, me, onHashtag }: { request: StoryViewerRe
             <>
               <input
                 className={styles.replyInput}
+                aria-label={replyPlaceholder}
                 placeholder={replyPlaceholder}
                 value={reply}
                 onChange={(e) => setReply(e.target.value)}
