@@ -67,7 +67,7 @@ const sideRoutes = () => [
   <Route key="settings-section" path="settings/:section" element={lazyView(<SettingsView />)} />,
 ];
 
-const mainRoutes = (user: SelfUser) => [
+const mainRoutes = () => [
   <Route key="home" index element={<HomeView />} />,
   <Route key="feed" path="feed" element={<Navigate to="/" replace />} />,
   <Route key="chat" path="chat/:chatId" element={lazyView(<ChatView />)} />,
@@ -141,7 +141,7 @@ export function AppRoutes({ user }: { user: SelfUser }) {
         mainOpen={!side && location.pathname !== "/"}
         sidebar={<ChatList meId={user.id} />}
         side={side ? <Routes>{sideRoutes()}</Routes> : null}
-        main={<Routes location={side ? shownMain : location}>{mainRoutes(user)}</Routes>}
+        main={<Routes location={side ? shownMain : location}>{mainRoutes()}</Routes>}
       />
       {/* Профиль человека — панель поверх всего, открывается откуда угодно (openUserProfile). */}
       <UserProfileHost />

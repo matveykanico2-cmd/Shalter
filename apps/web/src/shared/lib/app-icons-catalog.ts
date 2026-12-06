@@ -3,7 +3,7 @@
 export type AppIcon = { id: string; label: string; premium?: boolean; bg: string[]; body: string; wing: string; tail: string };
 
 export const APP_ICONS: readonly AppIcon[] = [
-  { id: "classic", label: "Морская", bg: ["#3d6df0"], body: "#ffffff", wing: "#a9c4fb", tail: "#d3e0fd" },
+  { id: "classic", label: "Чёрно-белая", bg: ["#111111"], body: "#ffffff", wing: "#a8a8a8", tail: "#e4e4e4" },
   { id: "night", label: "Ночная", bg: ["#1c2333"], body: "#ffffff", wing: "#6f8fe0", tail: "#9fb3e6" },
   { id: "mint", label: "Мятная", bg: ["#12b886"], body: "#ffffff", wing: "#a6ead4", tail: "#cff5e8" },
   { id: "sunset", label: "Закат", bg: ["#ff7a45"], body: "#ffffff", wing: "#ffc2a6", tail: "#ffe0d1" },
@@ -17,7 +17,7 @@ export const APP_ICONS: readonly AppIcon[] = [
 
 export const DEFAULT_APP_ICON = "classic";
 
-const CLASSIC: AppIcon = { id: "classic", label: "Морская", bg: ["#3d6df0"], body: "#ffffff", wing: "#a9c4fb", tail: "#d3e0fd" };
+const CLASSIC: AppIcon = { id: "classic", label: "Чёрно-белая", bg: ["#111111"], body: "#ffffff", wing: "#a8a8a8", tail: "#e4e4e4" };
 export const findAppIcon = (id: string | null | undefined): AppIcon => APP_ICONS.find((i) => i.id === id) ?? APP_ICONS[0] ?? CLASSIC;
 
 // Знак Shalter в координатах 512×512 (как public/icons/icon.svg).
