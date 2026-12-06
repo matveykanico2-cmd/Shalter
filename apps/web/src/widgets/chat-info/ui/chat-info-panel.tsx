@@ -110,7 +110,7 @@ export function ChatInfoPanel({ chat, members, me, hideMembers = false, communit
             className={styles.title}
             role={other ? "button" : undefined}
             tabIndex={other ? 0 : undefined}
-            aria-label={other?.name}
+            aria-label={other ? title : undefined}
             onClick={other ? () => openUserProfile(other.id) : undefined}
             onKeyDown={other ? (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openUserProfile(other.id); } } : undefined}
           >
