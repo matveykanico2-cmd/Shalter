@@ -15,7 +15,7 @@ const fullPhone = () => phone().refine((v) => PHONE_RE.test(v), { error: "Вве
 const pairPhone = () => phone().refine((v) => v === "" || PHONE_RE.test(v), { error: "Введите номер телефона полностью" });
 const newPassword = () => text().refine((v) => v.length >= 6, { error: "Пароль — не короче 6 символов" });
 
-export const pairCheckSchema = requestBody({ email: email(), phone: pairPhone() });
+export const pairCheckSchema = requestBody({ email: email(), phone: pairPhone(), via: z.enum(["email", "chat"]).optional() });
 export type PairCheckDto = z.infer<typeof pairCheckSchema>;
 
 export const pairResetSchema = requestBody({ password: newPassword(), email: email(), phone: pairPhone(), code: text() });
