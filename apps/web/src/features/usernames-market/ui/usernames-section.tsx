@@ -114,14 +114,13 @@ export function UsernamesSection() {
 
       <Block title="Мои юзернеймы">
         <p className={styles.hint}>Основной юзернейм показывается в профиле. Остальные можно закрепить и переключать в любой момент.</p>
-        {!data.isAdmin ? <p className={styles.hint}>Выставлять юзернеймы на продажу может только администратор.</p> : null}
         {myUsernames.length ? myUsernames.map((item) => (
           <div key={item.username} className={styles.card}>
             <div className={styles.head}><span className={styles.name}>@{item.username}</span><span className={styles.badges}>{item.primary ? <span className={styles.activeBadge}>Основной</span> : null}{item.pinned ? <span className={styles.badge}>Закреплён</span> : null}</span></div>
             <div className={styles.row}>
               {!item.primary ? <Button variant="secondary" disabled={busy} onClick={() => void act(() => setPrimaryUsername(item.username), `@${item.username} теперь основной`)}>Сделать основным</Button> : null}
               {!item.primary ? <Button variant="link" disabled={busy} onClick={() => void act(() => pinUsername(item.username, !item.pinned), item.pinned ? `@${item.username} откреплён` : `@${item.username} закреплён`)}>{item.pinned ? "Открепить" : "Закрепить"}</Button> : null}
-              {data.isAdmin ? <Button variant="link" disabled={busy} onClick={() => void askText("Цена продажи в звёздах", { placeholder: "Минимум 10" }).then((value) => { const price = Number(value); if (Number.isFinite(price) && price >= 10) void act(() => sellUsername(price, item.username), "Юзернейм выставлен на продажу"); })}>Продать</Button> : null}
+              <Button variant="link" disabled={busy} onClick={() => void askText("Цена продажи в звёздах", { placeholder: "Минимум 10" }).then((value) => { const price = Number(value); if (Number.isFinite(price) && price >= 10) void act(() => sellUsername(price, item.username), "Юзернейм выставлен на продажу"); })}>Продать</Button>
             </div>
           </div>
         )) : <p className={styles.empty}>Юзернеймов пока нет</p>}
@@ -153,10 +152,10 @@ export function UsernamesSection() {
         ) : (
           <p className={styles.empty}>Пока никто ничего не продаёт</p>
         )}
-        {data.isAdmin ? (
+        {
           <>
             <p className={styles.blockTitle}>Продать свой</p>
-            <p className={styles.hint}>Администратор может выставить любой дополнительный юзернейм. Основной сначала переключите на другой.</p>
+            <p className={styles.hint}>Вы можете выставить любой принадлежащий вам юзернейм — основной или дополнительный.</p>
             <div className={styles.row}>
               <TextField aria-label="Цена, ⭐" className={styles.mono} type="number" min="10" placeholder="Цена, ⭐" value={sellPrice} onChange={(e) => setSellPrice(e.target.value)} />
               <Button disabled={busy} onClick={() => void act(() => sellUsername(Number(sellPrice)), "Объявление размещено")}>
@@ -164,7 +163,7 @@ export function UsernamesSection() {
               </Button>
             </div>
           </>
-        ) : null}
+        }
       </Block>
 
       {owned.length ? (
