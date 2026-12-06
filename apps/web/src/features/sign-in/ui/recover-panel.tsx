@@ -18,11 +18,12 @@ export function RecoverPanel({ onSignedIn, onBack }: Props) {
   const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [delivery, setDelivery] = useState<"chat" | "email">("chat");
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
   const [via, setVia] = useState<"email" | "chat">("email");
   const check = useMutation({
-    mutationFn: () => checkRecoveryPair(email.trim(), phone),
+    mutationFn: () => checkRecoveryPair(email.trim(), phone, delivery),
     onSuccess: (res) => {
       setVia(res.via);
       setCode("");
@@ -50,7 +51,7 @@ export function RecoverPanel({ onSignedIn, onBack }: Props) {
       <p className={styles.title}>Забыли пароль?</p>
       <p className={styles.instructions}>
         {step === "email"
-          ? "Введите адрес почты и номер телефона этого аккаунта (если номер не указывали — только почту)."
+          ? "Укажите почту и номер телефона, привязанные к аккаунту. Мы сверим их и отправим одноразовый код."
           : via === "chat"
             ? "Письмо не дошло, поэтому код пришёл в чат «Shalter» на устройстве, где вы уже вошли. Введите его и придумайте новый пароль."
             : "Мы отправили код на вашу почту. Введите его и придумайте новый пароль."}
@@ -60,7 +61,11 @@ export function RecoverPanel({ onSignedIn, onBack }: Props) {
           <>
             <TextField type="email" placeholder="you@example.com" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} />
             <PhoneField initial={phone} onChange={setPhone} />
-            <p className={styles.hint}>Как указаны в аккаунте. На почту придёт код подтверждения.</p>
+            <div className={styles.modeTabs} role="radiogroup" aria-label="Куда отправить код">
+              <button type="button" role="radio" aria-checked={delivery === "chat"} className={delivery === "chat" ? styles.modeTabActive : styles.modeTab} disabled={pending} onClick={() => setDelivery("chat")}>Чат Shalter</button>
+              <button type="button" role="radio" aria-checked={delivery === "email"} className={delivery === "email" ? styles.modeTabActive : styles.modeTab} disabled={pending} onClick={() => setDelivery("email")}>Почта</button>
+            </div>
+            <p className={styles.hint}>{delivery === "chat" ? "Код придёт на другое устройство, где вы уже вошли. Если такого устройства нет, выберите почту." : "Код придёт на почту, привязанную к аккаунту."}</p>
           </>
         ) : (
           <>
