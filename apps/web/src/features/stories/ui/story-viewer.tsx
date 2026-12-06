@@ -71,9 +71,9 @@ export function StoryViewer({ request, me, onHashtag }: { request: StoryViewerRe
   const paneOpen = s.commentsOpen || s.viewersOpen;
   const isVideo = frame?.item.kind === "video";
   const isAttachment = !!frame && !["image", "video"].includes(frame.item.kind);
-  // Не запускаем таймер до загрузки кадра; на компьютере кнопки можно спокойно нажать,
-  // не теряя историю из-за автоперехода во время наведения.
-  const running = !held && !paneOpen && !typing && !controlsHovered && (mediaReady || isAttachment);
+  // Не запускаем таймер до загрузки кадра; автору оставляем время на просмотр статистики,
+  // а на компьютере кнопки можно спокойно нажать, не теряя историю из-за автоперехода.
+  const running = !mine && !held && !paneOpen && !typing && !controlsHovered && (mediaReady || isAttachment);
 
   const changed = () => {
     void queryClient.invalidateQueries({ queryKey: storyQueries.baseKey });
