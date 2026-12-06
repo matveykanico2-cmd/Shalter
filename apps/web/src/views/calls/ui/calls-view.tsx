@@ -81,7 +81,7 @@ function Calls({ me }: { me: SelfUser }) {
         {!contactsQuery.isPending && !contactsQuery.isError && contacts.length ? <p className={styles.section}>Контакты — {contacts.length}</p> : null}
         {!contactsQuery.isError ? contacts.map((u) => (
           <ContactRow key={u.id} user={u} busy={busy === u.id} onCall={(kind) => void callUser(u, kind)} />
-        ))}
+        )) : null}
         <div className={styles.historyHead}>
           <p className={styles.section}>Недавние</p>
           {calls.length ? (
