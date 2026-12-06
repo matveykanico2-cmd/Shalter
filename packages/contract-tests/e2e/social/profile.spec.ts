@@ -71,9 +71,8 @@ test("шапка лички открывает панель собеседник
   await expect(info.getByText("Люблю джаз")).toBeVisible();
   await expect(info.getByRole("button", { name: /Заблокировать/ })).toBeVisible();
 
-  // Нажатие на аватар с именем в панели — полный профиль с действиями.
-  await info.getByRole("button", { name: /^(Б\s*)?Борис/ }).first().click();
-  await profilePanel(a).getByRole("button", { name: "Дополнительные действия профиля" }).click();
+  // Шапка лички уже открывает полный профиль: продолжаем проверять его действия.
+  await info.getByRole("button", { name: "Дополнительные действия профиля" }).click();
   await expect(a.getByRole("button", { name: /Поделиться контактом/ })).toBeVisible();
   await expect(a.getByRole("button", { name: /Отправить подарок/ }).first()).toBeVisible();
 });
