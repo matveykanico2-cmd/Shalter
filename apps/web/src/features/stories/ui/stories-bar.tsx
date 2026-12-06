@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { SelfUser } from "@/entities/session";
-import { hasUnseen, type NewStoryItem, type StoryGroup, type StoryViewerRequest, storyQueries } from "@/entities/story";
+import { type NewStoryItem, type StoryGroup, type StoryViewerRequest, hasUnseen, storyQueries } from "@/entities/story";
 
 import { useWsEvent } from "@/shared/api";
 import { errorText } from "@/shared/lib/error-text";
