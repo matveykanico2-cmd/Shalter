@@ -79,6 +79,21 @@ describe("«Звонки»", () => {
     expect(screen.getByText("Добавьте человека в контакты — и сможете позвонить ему отсюда в одно нажатие.")).toBeTruthy();
   });
 
+  it("ошибка истории звонков показывает повторную загрузку", async () => {
+    let recovered = false;
+    fakeApi({
+      "GET /api/calls": () => recovered
+        ? { body: { calls: [] } }
+        : { status: 500, body: { error: "offline" } },
+      "GET /api/contacts": { body: { contacts: [] } },
+    });
+    renderCalls();
+    expect(await screen.findByText(/Не удалось загрузить историю звонков/)).toBeTruthy();
+    recovered = true;
+    fireEvent.click(screen.getByRole("button", { name: "Повторить" }));
+    expect(await screen.findByText("Звонков ещё не было")).toBeTruthy();
+  });
+
   it("«Позвонить» → «Кому позвонить»: личка с человеком и звонок в неё", async () => {
     fakeRtc();
     const placed = { id: "cl_9", chatId: "c_oleg", kind: "audio", callerId: ME.id, status: "ongoing", startedAt: at(0), durationSec: 0, participantIds: [ME.id, OLEG.id] };

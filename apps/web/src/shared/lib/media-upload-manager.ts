@@ -60,7 +60,16 @@ async function run(task: Task): Promise<Uploaded> {
       const uploaded = await uploadFile(task.file, task.kind, {
         signal: task.controller.signal,
         onProcessing: () => { task.phase = "processing"; task.progress = 1; notify(); },
-        onProgress: (progress) => { task.phase = "uploading"; task.progress = progress; notify(); },
+        onProgress: (progress) => {
+          // XHR may emit progress for every network chunk. Publish at most 50
+          // meaningful updates per file so several uploads do not rerender the
+          // whole composer hundreds of times per second on slower phones.
+          const visibleProgress = progress >= 1 ? 1 : Math.floor(progress * 50) / 50;
+          if (task.phase === "uploading" && task.progress === visibleProgress) return;
+          task.phase = "uploading";
+          task.progress = visibleProgress;
+          notify();
+        },
       });
       tasks.delete(task.id);
       if (task.previewUrl) URL.revokeObjectURL(task.previewUrl);

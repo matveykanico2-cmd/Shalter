@@ -32,8 +32,10 @@ function Calls({ me }: { me: SelfUser }) {
   const navigate = useNavigate();
   const close = useCloseSidePanel();
   const start = useStartCall(me);
-  const calls = useQuery(callQueries.history()).data ?? [];
-  const contacts = useQuery(userQueries.contacts()).data ?? [];
+  const callsQuery = useQuery(callQueries.history());
+  const contactsQuery = useQuery(userQueries.contacts());
+  const calls = callsQuery.data ?? [];
+  const contacts = contactsQuery.data ?? [];
   const [filter, setFilter] = useState<"all" | "missed">("all");
   const [busy, setBusy] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
@@ -70,8 +72,14 @@ function Calls({ me }: { me: SelfUser }) {
         </button>
       </div>
       <div className={styles.body}>
-        {contacts.length ? <p className={styles.section}>Контакты — {contacts.length}</p> : null}
-        {contacts.map((u) => (
+        {contactsQuery.isPending ? <p className={styles.empty} role="status">Загружаем контакты…</p> : null}
+        {contactsQuery.isError ? (
+          <p className={styles.empty} role="alert">
+            Не удалось загрузить контакты. <button type="button" className={styles.retry} onClick={() => void contactsQuery.refetch()}>Повторить</button>
+          </p>
+        ) : null}
+        {!contactsQuery.isPending && !contactsQuery.isError && contacts.length ? <p className={styles.section}>Контакты — {contacts.length}</p> : null}
+        {!contactsQuery.isError ? contacts.map((u) => (
           <ContactRow key={u.id} user={u} busy={busy === u.id} onCall={(kind) => void callUser(u, kind)} />
         ))}
         <div className={styles.historyHead}>
@@ -87,14 +95,20 @@ function Calls({ me }: { me: SelfUser }) {
             </div>
           ) : null}
         </div>
-        {!calls.length ? (
+        {callsQuery.isPending ? <p className={styles.empty} role="status">Загружаем историю звонков…</p> : null}
+        {callsQuery.isError ? (
+          <p className={styles.empty} role="alert">
+            Не удалось загрузить историю звонков. <button type="button" className={styles.retry} onClick={() => void callsQuery.refetch()}>Повторить</button>
+          </p>
+        ) : null}
+        {!callsQuery.isPending && !callsQuery.isError && !calls.length ? (
           <p className={styles.empty}>Звонков ещё не было</p>
-        ) : !shown.length ? (
+        ) : !callsQuery.isPending && !callsQuery.isError && !shown.length ? (
           <p className={styles.empty}>Пропущенных звонков нет</p>
-        ) : (
+        ) : !callsQuery.isPending && !callsQuery.isError ? (
           shown.map((c) => <HistoryRow key={c.id} call={c} onOpen={() => void navigate(`/chat/${c.chatId}`)} onCall={(kind) => void start.call(c.chatId, kind, { ringAll: true })} />)
-        )}
-        {!contacts.length && !calls.length ? <p className={styles.empty}>Добавьте человека в контакты — и сможете позвонить ему отсюда в одно нажатие.</p> : null}
+        ) : null}
+        {!contactsQuery.isPending && !contactsQuery.isError && !callsQuery.isPending && !callsQuery.isError && !contacts.length && !calls.length ? <p className={styles.empty}>Добавьте человека в контакты — и сможете позвонить ему отсюда в одно нажатие.</p> : null}
       </div>
       {picking ? <ContactPicker title="Кому позвонить" exclude={[me.id]} onClose={() => setPicking(false)} onPick={(u) => void callUser(u, "audio")} /> : null}
     </div>
