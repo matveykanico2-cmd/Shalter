@@ -1,15 +1,15 @@
-import { useQueries, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 
 import { GiftShelf } from "@/entities/gift";
-import { type Attachment, mediaItem, type Message,messageQueries } from "@/entities/message";
+import { type Attachment, mediaItem } from "@/entities/message";
 import { closeUserProfile } from "@/entities/user";
 
 import { copyText } from "@/shared/lib/clipboard";
 import { notifyDownloadStart } from "@/shared/lib/media/download-notify";
 import { plural } from "@/shared/lib/presence";
-import { Avatar, Icon, MediaViewer, type ViewerItem } from "@/shared/ui";
+import { Icon, MediaViewer, type ViewerItem } from "@/shared/ui";
 
 import { profileQueries, type SharedMedia } from "../api/profile-api";
 import type { TabId } from "../lib/tabs";
@@ -27,10 +27,7 @@ type Props = {
   sharedLoaded: boolean;
   /** Своя полка подарков изменилась (убрали, закрепили). */
   onGiftsChanged: (giftsReceived: unknown[]) => void;
-  channels: Channel[];
 };
-
-type Channel = { id: string; title: string; username: string | null; avatarColor: string | null; avatarImage: string | null; avatarEmoji: string | null; isVerified: boolean; members: number; isMember: boolean };
 
 const asAttachment = (a: unknown) => a as Attachment;
 
@@ -41,7 +38,6 @@ function mediaDate(iso: string) {
 
 /** Содержимое вкладки профиля — renderTabContent в public/js/components/profileDialog.js. */
 export function ProfileTabContent({ tab, user, isSelf, shared, sharedLoaded, onGiftsChanged, channels }: Props) {
-  if (tab === "posts") return <ChannelPosts channels={channels} />;
   if (tab === "gifts") return <GiftShelf user={user} isSelf={isSelf} onChanged={(u) => onGiftsChanged(u.giftsReceived)} />;
   if (tab === "groups") return <CommonGroups userId={user.id} />;
   if (tab === "voice") return <VoiceList items={shared?.voice ?? []} />;
@@ -97,29 +93,6 @@ export function ProfileTabContent({ tab, user, isSelf, shared, sharedLoaded, onG
         );
       })}
     </div>
-  );
-}
-
-function ChannelPosts({ channels }: { channels: Channel[] }) {
-  const queries = useQueries({ queries: channels.slice(0, 6).map((channel) => messageQueries.history(channel.id)) });
-  const posts = queries.flatMap((query, index) => (query.data?.messages ?? []).filter((message) => message.type !== "system" && (message.text?.trim() || message.attachments?.length)).map((message) => ({ channel: channels[index]!, message }))).sort((a, b) => b.message.createdAt.localeCompare(a.message.createdAt)).slice(0, 30);
-  if (!channels.length) return <p className={styles.emptyTab}>Постов пока нет</p>;
-  if (queries.some((query) => query.isPending)) return <div className={styles.spinner} />;
-  if (!posts.length) return <p className={styles.emptyTab}>Постов пока нет</p>;
-  return <div className={styles.postsList}>{posts.map(({ channel, message }) => <ProfilePost key={`${channel.id}-${message.id}`} channel={channel} message={message} />)}</div>;
-}
-
-function ProfilePost({ channel, message }: { channel: Channel; message: Message }) {
-  const attachments = (message.attachments ?? []) as Attachment[];
-  const media = attachments.filter((a) => a.kind === "image" || a.kind === "video").slice(0, 4);
-  const reactions = (message.reactions ?? []) as Array<{ userIds: string[] }>;
-  return (
-    <article className={styles.profilePost}>
-      <div className={styles.profilePostHead}><Avatar size={34} name={channel.title} color={channel.avatarColor ?? undefined} image={channel.avatarImage ?? undefined} emoji={channel.avatarEmoji ?? undefined} /><span><strong>{channel.title}</strong><small>{channel.username ? `@${channel.username}` : "Публикация"} · {new Date(message.createdAt).toLocaleDateString("ru-RU")}</small></span></div>
-      {message.text?.trim() ? <p className={styles.profilePostText}>{message.text}</p> : null}
-      {media.length ? <div className={styles.profilePostMedia}>{media.map((item, index) => item.kind === "video" ? <video key={index} src={item.url} poster={item.posterUrl ?? item.thumbUrl} controls playsInline preload="metadata" /> : <img key={index} src={item.url} alt="" loading="lazy" />)}</div> : null}
-      <div className={styles.profilePostMeta}><span>◉ {message.views ?? 0}</span><span>💬 {message.commentCount ?? 0}</span><span>♡ {reactions.reduce((sum, reaction) => sum + reaction.userIds.length, 0)}</span></div>
-    </article>
   );
 }
 
