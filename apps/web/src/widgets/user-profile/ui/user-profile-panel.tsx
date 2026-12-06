@@ -361,6 +361,7 @@ export function UserProfilePanel({ userId, me }: Props) {
         <QuickAction icon={isSelf ? "Bookmark" : "MessageSquare"} label={isSelf ? "Избранное" : "Написать"} onClick={() => void startChat()} />
         {!isSelf && !u.isBot && !blocked ? <QuickAction icon="Phone" label="Позвонить" onClick={() => void call("audio")} /> : null}
         {!isSelf && !u.isBot ? <QuickAction icon="Lock" label={blocked ? "Разблокировать" : "Заблокировать"} onClick={() => void toggleBlock()} /> : null}
+        {!isSelf && !u.isBot ? <QuickAction icon="Shield" label="Пожаловаться" onClick={() => setOverlay("report")} /> : null}
         {!isSelf && !u.isBot ? (
           <QuickAction
             icon="Mic"
