@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { SelfUser } from "@/entities/session";
-import { hasUnseen, type NewStoryItem, openStoryViewer, type StoryGroup,storyQueries } from "@/entities/story";
+import { hasUnseen, type NewStoryItem, type StoryGroup, type StoryViewerRequest, storyQueries } from "@/entities/story";
 
 import { useWsEvent } from "@/shared/api";
 import { errorText } from "@/shared/lib/error-text";
@@ -13,6 +13,7 @@ import { postStory, postTextStory } from "../model/post-story";
 
 import styles from "./stories-bar.module.css";
 import { StoryEditor } from "./story-editor";
+import { StoryViewer } from "./story-viewer";
 
 const NO_GROUPS: StoryGroup[] = [];
 
@@ -29,10 +30,16 @@ export function StoriesBar({ me }: { me: SelfUser }) {
   const [attachmentBuilder, setAttachmentBuilder] = useState<"poll" | "checklist" | null>(null);
   /** Выбранные файлы для одной истории — можно добавить ещё фото/видео перед публикацией. */
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [viewerRequest, setViewerRequest] = useState<StoryViewerRequest | null>(null);
+  const viewerSeq = useRef(0);
 
   // После публикации и событий websocket обновляем именно активную ленту сразу,
   // чтобы новая история не появлялась только после полной перезагрузки страницы.
   const refetch = () => void queryClient.refetchQueries({ queryKey: storyQueries.feed().queryKey, type: "active" });
+  const openViewer = (groupIndex: number) => {
+    if (!groups[groupIndex]) return;
+    setViewerRequest({ id: ++viewerSeq.current, groups, groupIndex, startIndex: 0, onChanged: refetch });
+  };
   useWsEvent("story:new", refetch);
   // Видео истории обработано (H.264 1080p) — подтягиваем, чтобы играла обработанная версия.
   useWsEvent("story:updated", refetch);
@@ -127,7 +134,7 @@ export function StoriesBar({ me }: { me: SelfUser }) {
     <button
       type="button"
       className={styles.item}
-      onClick={() => openStoryViewer(groups, myIndex)}
+      onClick={() => openViewer(myIndex)}
       onContextMenu={(e) => {
         e.preventDefault();
         openCreate();
@@ -162,6 +169,7 @@ export function StoriesBar({ me }: { me: SelfUser }) {
   );
 
   return (
+    <>
     <div className={styles.bar}>
       <div className={styles.storyItems}>
         {postItem}
@@ -191,7 +199,7 @@ export function StoriesBar({ me }: { me: SelfUser }) {
         />
         {groups.map((g, i) =>
           g.user.id === me.id ? null : (
-            <button key={`${g.user.id}:${i}`} type="button" className={styles.item} onClick={() => openStoryViewer(groups, i)}>
+            <button key={`${g.user.id}:${i}`} type="button" className={styles.item} onClick={() => openViewer(i)}>
               <span className={ring(g)}>
                 <Avatar name={g.user.name ?? ""} color={g.user.avatarColor} image={g.user.avatarImage} emoji={g.user.avatarEmoji} size={52} />
               </span>
@@ -273,6 +281,8 @@ export function StoriesBar({ me }: { me: SelfUser }) {
         />
       ) : null}
     </div>
+    {viewerRequest ? <StoryViewer request={viewerRequest} me={me} onClose={() => setViewerRequest(null)} /> : null}
+    </>
   );
 }
 
