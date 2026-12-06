@@ -49,7 +49,9 @@ export function useServiceWorker() {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const precacheLater = () => {
       clearTimeout(timer);
-      timer = setTimeout(() => ("requestIdleCallback" in window ? requestIdleCallback(precache, { timeout: 2500 }) : precache()), 2000);
+      // Сначала даём пользователю время открыть чат или начать звонок.
+      // Полная offline-сборка скачивается только после длительного простоя.
+      timer = setTimeout(() => ("requestIdleCallback" in window ? requestIdleCallback(precache, { timeout: 10000 }) : precache()), 15000);
     };
     navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).then((reg) => {
       // Проверяем свежесть worker сразу: новый клиент не должен ждать суток,
