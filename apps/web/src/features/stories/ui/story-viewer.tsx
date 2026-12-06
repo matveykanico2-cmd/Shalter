@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { type CSSProperties, type PointerEvent, useEffect, useReducer, useRef, useState } from "react";
+import { type CSSProperties, type PointerEvent, useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router";
 
@@ -46,7 +46,7 @@ export function StoryViewer({ request, me, onHashtag, onClose }: { request: Stor
   const videoRef = useRef<HTMLVideoElement>(null);
   const fillRef = useRef<HTMLDivElement>(null);
   const commentInputRef = useRef<HTMLInputElement>(null);
-  const dismiss = () => (onClose ? onClose() : closeStoryViewer());
+  const dismiss = useCallback(() => (onClose ? onClose() : closeStoryViewer()), [onClose]);
 
   // held — пауза удержанием или пробелом (шапка и подвал прячутся); typing — фокус в поле ответа или комментария.
   const [held, setHeld] = useState(false);
@@ -93,7 +93,7 @@ export function StoryViewer({ request, me, onHashtag, onClose }: { request: Stor
   const gone = s.done || !frame;
   useEffect(() => {
     if (gone) dismiss();
-  }, [gone]);
+  }, [dismiss, gone]);
 
   // Фокус — в просмотр: иначе он оставался на кружке в полосе, и пробел открыл бы второй просмотр.
   useEffect(() => overlayRef.current?.focus(), []);
@@ -161,7 +161,7 @@ export function StoryViewer({ request, me, onHashtag, onClose }: { request: Stor
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, []);
+  }, [dismiss]);
 
   useWsEvent("story:deleted", ({ storyId: id }) => {
     if (!s.groups.some((g) => g.stories.some((st) => st.id === id))) return;
