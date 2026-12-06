@@ -41,11 +41,25 @@ export class RecoveryService {
 
   public async checkPair(dto: PairCheckDto) {
     const user = this.findByPair(dto);
-    // Проверка до нового кода: новый код погасил бы тот, что уже ждёт в чате.
-    const sentAt = this.chatCodeSentAt.get(user.id) ?? 0;
-    if (Date.now() - sentAt < CHAT_CODE_COOLDOWN_MS) throw new ApiError(429, "Код уже отправлен в чат «Shalter» — подождите минуту");
-    // Почта и номер — не секреты: сбросить пароль можно только с кодом из письма на адрес аккаунта.
+    const activeSessions = this.sessionsRepository.list(user.id).length > 0;
+    const sendToChat = dto.via === "chat" && activeSessions;
+    if (sendToChat) {
+      const sentAt = this.chatCodeSentAt.get(user.id) ?? 0;
+      if (Date.now() - sentAt < CHAT_CODE_COOLDOWN_MS) throw new ApiError(429, "Код уже отправлен в чат «Shalter» — подождите минуту");
+    }
+
+    // Почта и номер сами по себе не подтверждают владение аккаунтом: для смены пароля
+    // обязательно нужен одноразовый код в почте или в уже открытом сеансе Shalter.
     const code = this.codes.pairRecovery.start(user.id, true);
+    if (sendToChat) {
+      this.chatCodeSentAt.set(user.id, Date.now());
+      await this.notices.send(
+        user.id,
+        `Код для смены пароля в Shalter: ${code}\n\nНикому не сообщайте его — даже сотрудникам Shalter. Действует 15 минут.\n\nЕсли вы не запрашивали восстановление доступа — просто проигнорируйте это сообщение, пароль останется прежним.`
+      );
+      return { ok: true, name: user.name, via: "chat" as const };
+    }
+
     const mail = await sendMail({
       to: user.email!,
       subject: "Код для восстановления доступа к Shalter",
@@ -54,13 +68,13 @@ export class RecoveryService {
         `Если вы не запрашивали восстановление доступа — просто проигнорируйте письмо, пароль останется прежним.`,
     }).catch((err: Error) => ({ delivered: false, reason: err.message }));
     if (mail.delivered) return { ok: true, name: user.name, via: "email" as const };
-    // Письмо не ушло (на сервере нет SMTP или почта не принимает) — код в чат «Shalter», как при
-    // входе по коду: аккаунт может быть открыт на другом устройстве. Если открытых сеансов нет,
-    // доставить код некуда.
+    // Если почта недоступна, отправляем код в уже открытый сеанс Shalter.
     console.warn(`[recovery] письмо с кодом не ушло: ${mail.reason ?? "unknown"}`);
-    if (!this.sessionsRepository.list(user.id).length) {
+    if (!activeSessions) {
       throw new ApiError(502, "Не удалось отправить письмо с кодом — попробуйте позже или войдите по QR-коду с другого устройства");
     }
+    const sentAt = this.chatCodeSentAt.get(user.id) ?? 0;
+    if (Date.now() - sentAt < CHAT_CODE_COOLDOWN_MS) throw new ApiError(429, "Код уже отправлен в чат «Shalter» — подождите минуту");
     this.chatCodeSentAt.set(user.id, Date.now());
     await this.notices.send(
       user.id,
@@ -71,7 +85,7 @@ export class RecoveryService {
 
   public async resetByPair(req: Request, res: Response, dto: PairResetDto) {
     const user = this.findByPair(dto);
-    if (!this.codes.pairRecovery.confirm(user.id, dto.code)) throw new ApiError(400, "Неверный или устаревший код из письма");
+    if (!this.codes.pairRecovery.confirm(user.id, dto.code)) throw new ApiError(400, "Неверный или устаревший код");
 
     const { hash, salt } = hashPassword(dto.password);
     this.usersRepository.update(user.id, { passwordHash: hash, passwordSalt: salt });
