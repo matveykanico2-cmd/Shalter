@@ -98,7 +98,7 @@ export function ChatInfoPanel({ chat, members, me, hideMembers = false, communit
           </ChannelStoryButton>
         ) : null}
         {/* В личке аватар с именем открывает полный профиль (как info-panel-avatar-row в infoPanel.js). */}
-        <HeroBox className={styles.hero} accessibleName={other?.name} onClick={other ? () => openUserProfile(other.id) : undefined}>
+        <div className={styles.hero}>
           {chat.isSaved ? (
             <span className={styles.savedHero} aria-label="Избранное">
               <Icon name="Bookmark" size={52} />
@@ -106,7 +106,14 @@ export function ChatInfoPanel({ chat, members, me, hideMembers = false, communit
           ) : (
             <Avatar size={120} name={other?.name ?? title} color={other?.avatarColor ?? chat.avatarColor} image={other?.avatarImage ?? chat.avatarImage} emoji={other ? other.avatarEmoji : !chat.avatarType || chat.avatarType === "emoji" ? chat.avatarEmoji : undefined} sticker={!other && chat.avatarType === "sticker"} onClick={other?.avatarImage || chat.avatarImage ? () => setAvatarOpen(true) : undefined} />
           )}
-          <p className={styles.title}>
+          <p
+            className={styles.title}
+            role={other ? "button" : undefined}
+            tabIndex={other ? 0 : undefined}
+            aria-label={other?.name}
+            onClick={other ? () => openUserProfile(other.id) : undefined}
+            onKeyDown={other ? (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openUserProfile(other.id); } } : undefined}
+          >
             {other?.name ?? title}
             {(other ? other.isVerified : chat.isVerified) ? (
               <span className={styles.verified} title="Подтверждённый аккаунт">
@@ -142,7 +149,7 @@ export function ChatInfoPanel({ chat, members, me, hideMembers = false, communit
           ) : !isDm && !hideMembers ? (
             <p className={styles.subtitle}>{membersLine(chat, members)}</p>
           ) : null}
-        </HeroBox>
+        </div>
 
         {other ? <ProfileRows userId={other.id} className={styles.card} /> : null}
         {!isDm ? (
@@ -260,16 +267,6 @@ export function ChatInfoPanel({ chat, members, me, hideMembers = false, communit
       {clearHistoryOpen ? <ChatHistoryClear chatId={chat.id} onClose={() => setClearHistoryOpen(false)} /> : null}
       {avatarOpen && (other?.avatarImage || chat.avatarImage) ? <MediaViewer items={[{ kind: "image", url: other?.avatarImage ?? chat.avatarImage!, name: title }]} index={0} onClose={() => setAvatarOpen(false)} /> : null}
     </aside>
-  );
-}
-
-function HeroBox({ className, accessibleName, onClick, children }: { className?: string; accessibleName?: string; onClick?: () => void; children: ReactNode }) {
-  return onClick ? (
-    <button type="button" className={`${className} ${styles.heroButton}`} aria-label={accessibleName} onClick={onClick}>
-      {children}
-    </button>
-  ) : (
-    <div className={className}>{children}</div>
   );
 }
 
