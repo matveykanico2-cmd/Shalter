@@ -23,7 +23,8 @@ jobs:
           java-version: 21
       - run: npm ci --no-audit --no-fund
       - run: npm run build
-      - run: if [ ! -d android ]; then npx cap add android; fi
+      - name: Create Android project
+        run: rm -rf android && npx cap add android
       - run: npx cap sync android
       - name: Apply native resources
         run: node scripts/apply-native-resources.js android
