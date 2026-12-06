@@ -10,7 +10,7 @@ import { Icon } from "./icon";
 import { toast } from "./toast-store";
 
 const MAX_AVATAR_FILE_SIZE = 15 * 1024 * 1024;
-const AVATAR_BACKGROUNDS = ["#e53935", "#fb8c00", "#fdd835", "#43a047", "#1e88e5", "#5e35b1", "#8e24aa", "transparent"];
+const AVATAR_BACKGROUNDS = ["#2E56D9", "#e53935", "#fb8c00", "#fdd835", "#43a047", "#1e88e5", "#5e35b1", "#8e24aa", "transparent"];
 
 /** Аватар группы, канала или сообщества: фото или смайл (стикер) — одно сменяет другое. */
 export type AvatarValue = { image: string | null; emoji: string | null; color?: string | null };
