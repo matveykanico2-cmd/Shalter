@@ -184,10 +184,13 @@ describe("S3: хранилище шифрует само, файл отдаёт 
     expect(ranged.headers.get("content-range")).toBe(`bytes 10-19/${text.length}`);
     expect(ranged.bytes.equals(text.subarray(10, 20))).toBe(true);
 
-    const count = s3.objects.size;
+    const existingKeys = new Set(s3.objects.keys());
     const again = expectOk(await upload(a.api, text, { name: "copy.txt" }), uploadResult);
     expect(again.url).toBe(file.url);
-    expect(s3.objects.size).toBe(count);
+    expect(s3.objects.get(keyOf(file.url))?.body.equals(text)).toBe(true);
+    // В фоне может удалиться не связанный с этим запросом устаревший объект,
+    // поэтому проверяем только, что повторная загрузка не добавила новый ключ.
+    expect([...s3.objects.keys()].filter((key) => !existingKeys.has(key))).toEqual([]);
   });
 
   test("svg, неизвестный тип и PDF отдаёт Node с теми же заголовками, что и раньше", async () => {
