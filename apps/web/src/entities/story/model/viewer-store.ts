@@ -15,29 +15,48 @@ export type StoryViewerRequest = {
   onChanged?: () => void;
 };
 
-let current: StoryViewerRequest | null = null;
-let seq = 0;
-const listeners = new Set<() => void>();
-const emit = () => listeners.forEach((fn) => fn());
+type ViewerStore = {
+  current: StoryViewerRequest | null;
+  seq: number;
+  listeners: Set<() => void>;
+};
+
+const STORE_KEY = Symbol.for("shalter.story-viewer-store");
+
+/** Общий store в window не даёт разным JS-чанкам создать отдельные состояния просмотрщика. */
+function getStore(): ViewerStore {
+  const root = globalThis as typeof globalThis & { [key: symbol]: unknown };
+  let store = root[STORE_KEY] as ViewerStore | undefined;
+  if (!store) {
+    store = { current: null, seq: 0, listeners: new Set() };
+    root[STORE_KEY] = store;
+  }
+  return store;
+}
+
+const emit = () => getStore().listeners.forEach((fn) => fn());
 
 export function openStoryViewer(groups: StoryGroup[], groupIndex = 0, { startIndex = 0, onChanged }: { startIndex?: number; onChanged?: () => void } = {}) {
+  const store = getStore();
   if (!groups[groupIndex]) return;
-  current = { id: ++seq, groups, groupIndex, startIndex: Math.max(0, startIndex), onChanged };
+  store.current = { id: ++store.seq, groups, groupIndex, startIndex: Math.max(0, startIndex), onChanged };
   emit();
 }
 
 export function closeStoryViewer() {
-  if (current === null) return;
-  current = null;
+  const store = getStore();
+  if (store.current === null) return;
+  store.current = null;
   emit();
 }
 
 const subscribe = (fn: () => void) => {
-  listeners.add(fn);
-  return () => void listeners.delete(fn);
+  const store = getStore();
+  store.listeners.add(fn);
+  return () => void store.listeners.delete(fn);
 };
 
-const getSnapshot = () => current;
+const getSnapshot = () => getStore().current;
 const getServerSnapshot = () => null;
 
 /** Что открыто в просмотре историй, или null. */
