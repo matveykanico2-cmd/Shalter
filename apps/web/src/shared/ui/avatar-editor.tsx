@@ -9,6 +9,7 @@ import { EmojiAvatarPicker } from "./emoji-avatar-picker";
 import { Icon } from "./icon";
 import { toast } from "./toast-store";
 
+const MAX_AVATAR_FILE_SIZE = 15 * 1024 * 1024;
 const AVATAR_BACKGROUNDS = ["#e53935", "#fb8c00", "#fdd835", "#43a047", "#1e88e5", "#5e35b1", "#8e24aa", "transparent"];
 
 /** Аватар группы, канала или сообщества: фото или смайл (стикер) — одно сменяет другое. */
@@ -36,6 +37,14 @@ export function AvatarEditor({ name, image, emoji, color, size = 96, photoSize =
   const [emojiOpen, setEmojiOpen] = useState(false);
   const pick = async (file: File | undefined) => {
     if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast("Выберите изображение", { error: true });
+      return;
+    }
+    if (file.size > MAX_AVATAR_FILE_SIZE) {
+      toast("Фото слишком большое. Максимальный размер — 15 МБ.", { error: true });
+      return;
+    }
     try {
       onChange({ image: await fileToImageDataUrl(file, photoSize), emoji: null });
       setEmojiOpen(false);
@@ -45,7 +54,7 @@ export function AvatarEditor({ name, image, emoji, color, size = 96, photoSize =
   };
   return (
     <div className={styles.editor}>
-      <button type="button" className={styles.photo} title="Выбрать фото" onClick={() => input.current?.click()}>
+      <button type="button" className={styles.photo} title="Выбрать фото" aria-label="Изменить фото аватара" onClick={() => input.current?.click()}>
         <Avatar size={size} name={name || "?"} color={color} image={image} emoji={emoji} />
         <span className={styles.photoIcon}>
           <Icon name="Camera" size={16} />
