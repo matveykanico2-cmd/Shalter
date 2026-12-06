@@ -37,8 +37,12 @@ export function StoriesBar({ me }: { me: SelfUser }) {
   // чтобы новая история не появлялась только после полной перезагрузки страницы.
   const refetch = () => void queryClient.refetchQueries({ queryKey: storyQueries.feed().queryKey, type: "active" });
   const openViewer = (groupIndex: number) => {
-    if (!groups[groupIndex]) return;
-    setViewerRequest({ id: ++viewerSeq.current, groups, groupIndex, startIndex: 0, onChanged: refetch });
+    const group = groups[groupIndex];
+    if (!group?.stories.length) return;
+    // Снимок начинается с нажатого автора, чтобы быстрое обновление ленты
+    // не сместило индекс между кликом и первым кадром просмотра.
+    const selectedGroups = groups.slice(groupIndex);
+    setViewerRequest({ id: ++viewerSeq.current, groups: selectedGroups, groupIndex: 0, startIndex: 0, onChanged: refetch });
   };
   useWsEvent("story:new", refetch);
   // Видео истории обработано (H.264 1080p) — подтягиваем, чтобы играла обработанная версия.
