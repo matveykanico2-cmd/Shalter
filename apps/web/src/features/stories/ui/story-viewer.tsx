@@ -49,6 +49,7 @@ export function StoryViewer({ request, me, onHashtag }: { request: StoryViewerRe
 
   // held — пауза удержанием или пробелом (шапка и подвал прячутся); typing — фокус в поле ответа или комментария.
   const [held, setHeld] = useState(false);
+  const [controlsHovered, setControlsHovered] = useState(false);
   const [typing, setTyping] = useState(false);
   const [muted, setMuted] = useState(false);
   const [reply, setReply] = useState("");
@@ -68,9 +69,11 @@ export function StoryViewer({ request, me, onHashtag }: { request: StoryViewerRe
   const mine = !!story && (story.userId === me.id || author?.id === me.id || !!(author && "canManage" in author && author.canManage));
   const moderator = isServerModerator(me);
   const paneOpen = s.commentsOpen || s.viewersOpen;
-  const running = !held && !paneOpen && !typing;
   const isVideo = frame?.item.kind === "video";
   const isAttachment = !!frame && !["image", "video"].includes(frame.item.kind);
+  // Не запускаем таймер до загрузки кадра; на компьютере кнопки можно спокойно нажать,
+  // не теряя историю из-за автоперехода во время наведения.
+  const running = !held && !paneOpen && !typing && !controlsHovered && (mediaReady || isAttachment);
 
   const changed = () => {
     void queryClient.invalidateQueries({ queryKey: storyQueries.baseKey });
@@ -467,7 +470,12 @@ export function StoryViewer({ request, me, onHashtag }: { request: StoryViewerRe
           <div className={styles.tapZone} {...tapZone(() => dispatch({ type: "next" }))} />
         </div>
 
-        <div className={styles.sideActions} aria-label="Действия с историей">
+        <div
+          className={styles.sideActions}
+          aria-label="Действия с историей"
+          onPointerEnter={(event) => { if (event.pointerType === "mouse") setControlsHovered(true); }}
+          onPointerLeave={(event) => { if (event.pointerType === "mouse") setControlsHovered(false); }}
+        >
           {likeButton}
           {commentsButton}
           {s.commentsOpen ? (
@@ -477,7 +485,11 @@ export function StoryViewer({ request, me, onHashtag }: { request: StoryViewerRe
           ) : null}
         </div>
 
-        <div className={styles.footer}>
+        <div
+          className={styles.footer}
+          onPointerEnter={(event) => { if (event.pointerType === "mouse") setControlsHovered(true); }}
+          onPointerLeave={(event) => { if (event.pointerType === "mouse") setControlsHovered(false); }}
+        >
           {mine ? (
             <button type="button" className={styles.pill} onClick={toggleViewers}>
               <Icon name="Users" size={16} /> {viewsCount} просмотров
