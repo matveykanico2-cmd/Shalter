@@ -53,6 +53,25 @@ describe("POST /api/auth/recover/pair/check", () => {
     }
   });
 
+  test("можно отправить код в уже открытый чат Shalter", async () => {
+    const { baseUrl } = server();
+    const user = await registerUser(baseUrl);
+    const device = new Api(baseUrl);
+    const result = expectOk(
+      await device.post("/api/auth/recover/pair/check", { email: user.email, phone: user.phone, via: "chat" }),
+      pairCheckBody
+    );
+    expect(result.via).toBe("chat");
+    const message = await waitSystemMessage(user.api, (text) => text.startsWith("Код для смены пароля в Shalter:"));
+    const code = message.text.match(/^Код для смены пароля в Shalter: (\\d{6})/m)?.[1];
+    expect(code).toBeTruthy();
+    const reset = expectOk(
+      await device.post("/api/auth/recover/pair/reset", { email: user.email, phone: user.phone, password: "new-pass-1", code }),
+      userBody
+    );
+    expect(reset.user.id).toBe(user.id);
+  });
+
   test("с включённой 2FA способ отключён — 409", async () => {
     const { baseUrl } = server();
     const user = await registerUser(baseUrl);
