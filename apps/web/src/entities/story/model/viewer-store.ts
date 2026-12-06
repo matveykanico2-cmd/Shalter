@@ -37,5 +37,8 @@ const subscribe = (fn: () => void) => {
   return () => void listeners.delete(fn);
 };
 
+const getSnapshot = () => current;
+const getServerSnapshot = () => null;
+
 /** Что открыто в просмотре историй, или null. */
-export const useStoryViewerRequest = () => useSyncExternalStore(subscribe, () => current);
+export const useStoryViewerRequest = () => useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
