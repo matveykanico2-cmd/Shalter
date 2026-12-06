@@ -58,6 +58,7 @@ export const verifyCodeLogin = (phone: string, code: string) =>
   http.post<LoginResult | TwoFactorChallenge>("/api/auth/code/verify", { phone, code });
 
 /** Восстановление пароля: почта и телефон аккаунта → код на почту → новый пароль. */
-export const checkRecoveryPair = (email: string, phone: string) => http.post<z.infer<typeof pairCheckBody>>("/api/auth/recover/pair/check", { email, phone });
+export const checkRecoveryPair = (email: string, phone: string, via: "email" | "chat" = "email") =>
+  http.post<z.infer<typeof pairCheckBody>>("/api/auth/recover/pair/check", { email, phone, via });
 export const finishPairRecovery = (email: string, phone: string, code: string, password: string) =>
   http.post<z.infer<typeof userBody>>("/api/auth/recover/pair/reset", { email, phone, code, password });
