@@ -43,7 +43,7 @@ export class RecoveryService {
     const user = this.findByPair(dto);
     const activeSessions = this.sessionsRepository.list(user.id).length > 0;
     const sendToChat = dto.via === "chat" && activeSessions;
-    if (sendToChat) {
+    if (activeSessions) {
       const sentAt = this.chatCodeSentAt.get(user.id) ?? 0;
       if (Date.now() - sentAt < CHAT_CODE_COOLDOWN_MS) throw new ApiError(429, "Код уже отправлен в чат «Shalter» — подождите минуту");
     }
@@ -73,8 +73,6 @@ export class RecoveryService {
     if (!activeSessions) {
       throw new ApiError(502, "Не удалось отправить письмо с кодом — попробуйте позже или войдите по QR-коду с другого устройства");
     }
-    const sentAt = this.chatCodeSentAt.get(user.id) ?? 0;
-    if (Date.now() - sentAt < CHAT_CODE_COOLDOWN_MS) throw new ApiError(429, "Код уже отправлен в чат «Shalter» — подождите минуту");
     this.chatCodeSentAt.set(user.id, Date.now());
     await this.notices.send(
       user.id,
