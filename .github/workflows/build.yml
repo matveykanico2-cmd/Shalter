@@ -23,7 +23,7 @@ jobs:
           java-version: 21
       - run: npm ci --no-audit --no-fund
       - run: npm run build
-      - run: npx cap add android
+      - run: if [ ! -d android ]; then npx cap add android; fi
       - run: npx cap sync android
       - name: Apply native resources
         run: node scripts/apply-native-resources.js android
@@ -53,7 +53,7 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run build
-      - run: npx cap add ios
+      - run: if [ ! -d ios ]; then npx cap add ios; fi
       - run: npx cap sync ios
       - name: Apply native resources
         run: node scripts/apply-native-resources.js ios
