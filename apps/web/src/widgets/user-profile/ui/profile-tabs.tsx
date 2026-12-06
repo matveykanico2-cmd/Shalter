@@ -9,7 +9,7 @@ import { closeUserProfile } from "@/entities/user";
 import { copyText } from "@/shared/lib/clipboard";
 import { notifyDownloadStart } from "@/shared/lib/media/download-notify";
 import { plural } from "@/shared/lib/presence";
-import { Icon, MediaViewer, type ViewerItem } from "@/shared/ui";
+import { Avatar, Icon, MediaViewer, type ViewerItem } from "@/shared/ui";
 
 import { profileQueries, type SharedMedia } from "../api/profile-api";
 import type { TabId } from "../lib/tabs";
@@ -37,7 +37,7 @@ function mediaDate(iso: string) {
 }
 
 /** Содержимое вкладки профиля — renderTabContent в public/js/components/profileDialog.js. */
-export function ProfileTabContent({ tab, user, isSelf, shared, sharedLoaded, onGiftsChanged, channels }: Props) {
+export function ProfileTabContent({ tab, user, isSelf, shared, sharedLoaded, onGiftsChanged }: Props) {
   if (tab === "gifts") return <GiftShelf user={user} isSelf={isSelf} onChanged={(u) => onGiftsChanged(u.giftsReceived)} />;
   if (tab === "groups") return <CommonGroups userId={user.id} />;
   if (tab === "voice") return <VoiceList items={shared?.voice ?? []} />;
