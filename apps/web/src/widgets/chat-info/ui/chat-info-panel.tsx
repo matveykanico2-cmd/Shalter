@@ -106,15 +106,12 @@ export function ChatInfoPanel({ chat, members, me, hideMembers = false, communit
           ) : (
             <Avatar size={120} name={other?.name ?? title} color={other?.avatarColor ?? chat.avatarColor} image={other?.avatarImage ?? chat.avatarImage} emoji={other ? other.avatarEmoji : !chat.avatarType || chat.avatarType === "emoji" ? chat.avatarEmoji : undefined} sticker={!other && chat.avatarType === "sticker"} onClick={other?.avatarImage || chat.avatarImage ? () => setAvatarOpen(true) : undefined} />
           )}
-          <p
-            className={styles.title}
-            role={other ? "button" : undefined}
-            tabIndex={other ? 0 : undefined}
-            aria-label={other ? title : undefined}
-            onClick={other ? () => openUserProfile(other.id) : undefined}
-            onKeyDown={other ? (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openUserProfile(other.id); } } : undefined}
-          >
-            {other?.name ?? title}
+          <p className={styles.title}>
+            {other ? (
+              <button type="button" className={styles.titleName} aria-label={title} onClick={() => openUserProfile(other.id)}>
+                {other.name}
+              </button>
+            ) : title}
             {(other ? other.isVerified : chat.isVerified) ? (
               <span className={styles.verified} title="Подтверждённый аккаунт">
                 <Icon name="Verified" size={16} />
