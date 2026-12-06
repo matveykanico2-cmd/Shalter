@@ -158,7 +158,7 @@ export function UsernamesSection() {
             <p className={styles.blockTitle}>Продать свой</p>
             <p className={styles.hint}>Администратор может выставить любой дополнительный юзернейм. Основной сначала переключите на другой.</p>
             <div className={styles.row}>
-              <TextField className={styles.mono} type="number" min="10" placeholder="Цена, ⭐" value={sellPrice} onChange={(e) => setSellPrice(e.target.value)} />
+              <TextField aria-label="Цена, ⭐" className={styles.mono} type="number" min="10" placeholder="Цена, ⭐" value={sellPrice} onChange={(e) => setSellPrice(e.target.value)} />
               <Button disabled={busy} onClick={() => void act(() => sellUsername(Number(sellPrice)), "Объявление размещено")}>
                 Выставить
               </Button>
@@ -210,9 +210,9 @@ export function UsernamesSection() {
       {data.isAdmin ? (
         <Block title="Выставить юзернейм">
           <div className={styles.grid}>
-            <TextField className={styles.mono} placeholder="юзернейм" value={auctionName} onChange={(e) => setAuctionName(e.target.value)} />
-            <TextField className={styles.mono} type="number" min="0" placeholder="Старт, ⭐" value={startPrice} onChange={(e) => setStartPrice(e.target.value)} />
-            <TextField className={styles.mono} type="number" min="1" placeholder="Часов" value={hours} onChange={(e) => setHours(e.target.value)} />
+            <TextField aria-label="юзернейм" className={styles.mono} placeholder="юзернейм" value={auctionName} onChange={(e) => setAuctionName(e.target.value)} />
+            <TextField aria-label="Старт, ⭐" className={styles.mono} type="number" min="0" placeholder="Старт, ⭐" value={startPrice} onChange={(e) => setStartPrice(e.target.value)} />
+            <TextField aria-label="Часов" className={styles.mono} type="number" min="1" placeholder="Часов" value={hours} onChange={(e) => setHours(e.target.value)} />
           </div>
           <Button disabled={busy} onClick={() => void act(() => createAuction(auctionName.trim(), Number(startPrice), Number(hours)), "Аукцион создан")}>
             Выставить
@@ -224,7 +224,7 @@ export function UsernamesSection() {
         <Block title="Выдать юзернейм напрямую">
           <p className={styles.hint}>Без аукциона — например, за заслуги или по договорённости. Найдём по номеру телефона.</p>
           <div className={styles.row}>
-            <TextField className={styles.mono} type="tel" placeholder="+7 999 123 45 67" value={grantPhone} onChange={(e) => setGrantPhone(e.target.value)} />
+            <TextField aria-label="Телефон для выдачи" className={styles.mono} type="tel" placeholder="+7 999 123 45 67" value={grantPhone} onChange={(e) => setGrantPhone(e.target.value)} />
             <TextField className={styles.mono} placeholder="юзернейм" value={grantName} onChange={(e) => setGrantName(e.target.value)} />
           </div>
           <Button disabled={busy} onClick={() => void act(() => grantUsername(grantPhone.trim(), grantName.trim()), "Юзернейм выдан")}>
@@ -290,7 +290,7 @@ function TransferRecipientDialog({ username, onClose, onChoose }: { username: st
   return (
     <Dialog title={`Передать @${username}`} onClose={onClose}>
       <p className={styles.hint}>Выберите контакт или найдите пользователя по имени, @юзу или номеру.</p>
-      <TextField type="search" placeholder="Имя, @username или номер" value={query} onChange={(e) => setQuery(e.target.value)} autoFocus />
+      <TextField aria-label="Имя, @username или номер" type="search" placeholder="Имя, @username или номер" value={query} onChange={(e) => setQuery(e.target.value)} autoFocus />
       <div className={styles.recipientList}>
         {rows.map((row) => (
           <button key={row.key} type="button" className={styles.recipient} onClick={() => row.target && onChoose(row.target)}>
@@ -352,7 +352,7 @@ function AuctionCard({ auction: a, data, busy, act }: CardProps) {
       {a.myBid != null && a.status === "open" ? <Hint text={`Ваша ставка: ${a.myBid} ⭐`} /> : null}
       {a.status === "open" ? (
         <div className={styles.row}>
-          <TextField className={styles.mono} type="number" min={String(floor)} value={bid} onChange={(e) => setBid(e.target.value)} />
+          <TextField aria-label="Ставка, ⭐" className={styles.mono} type="number" min={String(floor)} value={bid} onChange={(e) => setBid(e.target.value)} />
           <Button disabled={busy} onClick={() => void act(() => bidUsername(a.id, Number(bid)), "Ставка принята")}>
             Поставить
           </Button>
