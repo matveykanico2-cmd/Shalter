@@ -362,6 +362,7 @@ export function UserProfilePanel({ userId, me }: Props) {
         {!isSelf && !u.isBot && !blocked ? <QuickAction icon="Phone" label="Позвонить" onClick={() => void call("audio")} /> : null}
         {!isSelf && !u.isBot ? <QuickAction icon="Lock" label={blocked ? "Разблокировать" : "Заблокировать"} onClick={() => void toggleBlock()} /> : null}
         {!isSelf && !u.isBot ? <QuickAction icon="Shield" label="Пожаловаться" onClick={() => setOverlay("report")} /> : null}
+        {!isSelf && !u.isBot ? <QuickAction icon="Gift" label="Отправить подарок" onClick={() => openGiftShop({ recipient: { id: u.id, name: u.name } })} /> : null}
         {!isSelf && !u.isBot ? (
           <QuickAction
             icon="Mic"
