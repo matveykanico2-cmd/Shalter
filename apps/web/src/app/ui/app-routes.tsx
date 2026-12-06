@@ -14,7 +14,6 @@ import { ShareInboxHost, ShareRoute } from "@/features/share-inbox";
 
 import type { SelfUser } from "@/entities/session";
 
-import { isLowEndDevice } from "@/shared/lib/device-profile";
 import { lazyView as lazyLoadedView } from "@/shared/lib/lazy-view";
 import { DESKTOP_QUERY, isSidePath, setMainPath } from "@/shared/lib/side-panel";
 import { useMediaQuery } from "@/shared/lib/use-media-query";
@@ -22,16 +21,8 @@ import { useMediaQuery } from "@/shared/lib/use-media-query";
 import styles from "./app-routes.module.css";
 import { AtUsername } from "./at-username";
 
-// Экраны — отдельными чанками (как import() в public/js/app.js): оболочка и список чатов
-// появляются раньше, а основные разделы прогреваются сразу после первого кадра.
+// Экраны загружаются отдельными чанками; остальные разделы подгружаются только при открытии.
 const loadChat = () => import("@/views/chat");
-const preloadCommonRoutes = () => [
-  loadChat,
-  () => import("@/views/calls"),
-  () => import("@/views/contacts"),
-  () => import("@/views/archive"),
-  () => import("@/views/settings"),
-];
 const ChatView = lazyLoadedView(() => loadChat().then((m) => m.ChatView));
 const CallView = lazyLoadedView(() => import("@/views/call").then((m) => m.CallView));
 const CallJoinView = lazyLoadedView(() => import("@/views/call").then((m) => m.CallJoinView));
@@ -103,10 +94,9 @@ export function AppRoutes({ user }: { user: SelfUser }) {
       // На слабом устройстве заранее готовим только код чата. Так первый чат
       // открывается без пустого экрана, но четыре тяжёлых раздела не грузятся
       // одновременно и не отнимают кадры у текущего списка.
-      const loaders = isLowEndDevice() ? [loadChat] : preloadCommonRoutes();
-      loaders.forEach((load, index) => {
-        timers.push(window.setTimeout(() => void load().catch(() => {}), index * 40));
-      });
+      // Подготавливаем только самый частый экран в простое: остальные разделы
+      // загружаются по факту перехода и не конкурируют со стартовым экраном.
+      timers.push(window.setTimeout(() => void loadChat().catch(() => {}), 0));
     };
     if ("requestIdleCallback" in window) {
       const id = window.requestIdleCallback(prefetch, { timeout: 500 });
