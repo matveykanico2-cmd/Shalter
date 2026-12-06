@@ -7,7 +7,6 @@
 // Базы открываются только на чтение и только копии: фикстура не меняется.
 import fs from "node:fs";
 import { createRequire } from "node:module";
-import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { startServer, type TestServer } from "../support/server";
@@ -51,17 +50,17 @@ function readSchema(file: string): Schema {
 
 describe.skipIf(!!process.env.TEST_BASE_URL)("совместимость: схема и формат хранения", () => {
   let fresh: TestServer;
-  let tmp: string;
+  let migrated: TestServer;
 
   beforeAll(async () => {
     fresh = await startServer();
-    // Копия фикстуры: открытие WAL-базы создаёт рядом -shm, саму фикстуру не трогаем.
-    tmp = fs.mkdtempSync(path.join(os.tmpdir(), "shalter-compat-schema-"));
-    fs.copyFileSync(path.join(FIXTURE_DIR, "app.db"), path.join(tmp, "app.db"));
+    // Поднимаем копию старой базы через сервер: startup применяет миграции,
+    // исходная fixture остаётся неизменной.
+    migrated = await startServer({ seedDataDir: FIXTURE_DIR });
   });
   afterAll(async () => {
     await fresh?.stop();
-    if (tmp) fs.rmSync(tmp, { recursive: true, force: true });
+    await migrated?.stop();
   });
 
   test("в фикстуре нет висящего -wal: всё лежит в app.db", () => {
@@ -71,7 +70,7 @@ describe.skipIf(!!process.env.TEST_BASE_URL)("совместимость: схе
 
   test("таблицы, колонки, индексы и триггеры как у свежей базы текущего сервера", () => {
     const want = readSchema(path.join(fresh.dataDir!, "app.db"));
-    const got = readSchema(path.join(tmp, "app.db"));
+    const got = readSchema(path.join(migrated.dataDir!, "app.db"));
     for (const t of ["users", "chats", "chat_members", "messages", "messages_search", "crypto_keys", "upload_access"]) expect(want.tables, t).toHaveProperty(t);
     expect(Object.keys(got.tables).sort()).toEqual(Object.keys(want.tables).sort());
     for (const name of Object.keys(want.tables)) expect(got.tables[name], `колонки ${name}`).toEqual(want.tables[name]);

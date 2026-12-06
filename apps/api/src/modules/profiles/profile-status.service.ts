@@ -51,7 +51,7 @@ export class ProfileStatusService {
       const found = this.catalog.findById(dto.catalogId);
       if (!found) throw new ApiError(404, "Такого статуса нет в каталоге");
       image = found.image;
-      name = dto.name || found.name;
+      name = found.name;
       catalogId = found.id;
     } else if (dto.sticker !== undefined) {
       const checked = validateSticker(dto.sticker);
