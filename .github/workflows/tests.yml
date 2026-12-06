@@ -69,3 +69,4 @@ jobs:
             packages/contract-tests/e2e/.report/
             packages/contract-tests/e2e/.results/
           retention-days: 7
+          include-hidden-files: true
