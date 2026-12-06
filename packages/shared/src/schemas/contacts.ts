@@ -16,6 +16,7 @@ const contactBase = {
   /** Своё фото контакта — только если поставлено. */
   localAvatar: z.string().optional(),
   localAvatars: z.array(z.string()).optional(),
+  localAvatarColor: z.string().nullable().optional(),
 };
 
 /** Контакт с расшифрованной заметкой: GET /api/contacts (без user) и POST /rename. */

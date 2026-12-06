@@ -229,7 +229,7 @@ export class StoriesService {
     this.visibleStory(uid, id);
     const comments = this.stories.listComments(id);
     const byId = new Map(this.uniqueUsers(comments.map((c) => c.userId)).map((u) => [u.id, publicUser(u)]));
-    return { comments: comments.map((c) => ({ ...this.commentFor(c, uid), author: byId.get(c.userId) ?? null })) };
+    return { comments: comments.map((c) => ({ ...this.commentFor(c), author: byId.get(c.userId) ?? null })) };
   }
 
   public addComment(uid: string, id: string, dto: StoryCommentDto) {
@@ -251,7 +251,7 @@ export class StoriesService {
       parentId,
     });
     const author = publicUser(this.users.findById(uid)!);
-    const publicComment = { ...this.commentFor(comment, uid), author };
+    const publicComment = { ...this.commentFor(comment), author };
     this.realtime.broadcastToUsers(this.audienceForStory(visible), { type: "story:commented", storyId: id, comment: publicComment });
     return { comment: publicComment };
   }
@@ -267,8 +267,9 @@ export class StoriesService {
       storyId: id,
       commentId: comment.id,
       likeCount: comment.likeCount,
+      likedByIds: comment.likedByIds,
     });
-    return { comment: this.commentFor(comment, uid), liked: comment.likedByIds.includes(uid), likeCount: comment.likeCount };
+    return { comment: this.commentFor(comment), liked: comment.likedByIds.includes(uid), likeCount: comment.likeCount };
   }
 
   public editComment(uid: string, id: string, commentId: string, dto: EditStoryCommentDto) {
@@ -286,9 +287,9 @@ export class StoriesService {
     this.realtime.broadcastToUsers(this.audienceForStory(found.story), {
       type: "story:comment-updated",
       storyId: found.story.id,
-      comment: { ...this.commentFor(comment, uid), author },
+      comment: { ...this.commentFor(comment), author },
     });
-    return { comment: { ...this.commentFor(comment, uid), author } };
+    return { comment: { ...this.commentFor(comment), author } };
   }
 
   public deleteComment(uid: string, id: string, commentId: string) {
@@ -415,13 +416,9 @@ export class StoriesService {
     return storyFor(st, uid, author);
   }
 
-  /** В ответе комментария оставляем только состояние лайка текущего пользователя. */
-  private commentFor(comment: StoryComment, uid: string) {
-    const { likedByIds, ...safe } = comment;
-    return {
-      ...safe,
-      liked: likedByIds.includes(uid),
-    };
+  /** Комментарий сохраняет список лайков: клиент обновляет его по ответу и WS-событию. */
+  private commentFor(comment: StoryComment) {
+    return comment;
   }
 
   private audienceForStory(story: Story): string[] {

@@ -9,7 +9,7 @@ import type { ActiveStatusDto, AddStatusDto } from "./model/schemas/profile-medi
 import { ProfileNotifyService } from "./profile-notify.service.js";
 import { ProfileStatusesRepository } from "./profile-statuses.repository.js";
 
-// Свои статусы профиля: 5 слотов бесплатно, 10 — с Premium.
+// Свои статусы профиля: один слот бесплатно, пять — с Premium.
 @Injectable()
 export class ProfileStatusService {
   public constructor(
@@ -36,7 +36,12 @@ export class ProfileStatusService {
     const state = this.users.statusState(userId)!;
     const max = slotsFor(me);
     if (state.items.length >= max) {
-      throw new ApiError(409, `Больше ${max} статусов не поместится`);
+      throw new ApiError(
+        409,
+        max === 1
+          ? "Больше одного статуса не поместится — сначала удалите текущий"
+          : `Больше ${max} статусов не поместится`
+      );
     }
 
     let image: string;
