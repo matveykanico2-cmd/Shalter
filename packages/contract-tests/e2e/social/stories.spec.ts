@@ -55,11 +55,15 @@ test("история из редактора: живое появление у �
 
   // Борис открывает историю: шапка с автором, картинка, поле ответа.
   await aliceStory.click();
-  const reply = b.getByRole("textbox", { name: "Ответить Алиса…" });
-  await expect(reply).toBeVisible();
-  // Комментарии: панель останавливает автопролистывание.
+  const viewer = b.getByRole("dialog", { name: "История" });
+  await expect(viewer).toBeVisible();
+  // Сразу открываем панель, чтобы история не успела перейти дальше, пока сценарий готовит ввод.
   await b.getByRole("button", { name: "Комментарии", exact: true }).click();
   await expect(b.getByText("Пока нет комментариев")).toBeVisible();
+  await b.getByRole("button", { name: "Закрыть комментарии" }).click();
+  const reply = b.getByRole("textbox", { name: /^Ответить Алиса/ });
+  await expect(reply).toBeVisible();
+  await b.getByRole("button", { name: "Комментарии", exact: true }).click();
   const commentBox = b.getByPlaceholder("Комментарий…");
   await commentBox.fill("Какой закат!");
   await commentBox.press("Enter");
@@ -113,6 +117,7 @@ test("удалённая автором история пропадает у с�
 
   // Автор: своя история → панель просмотров (пауза) → «Удалить» → подтверждение.
   await myStory(a).click();
+  await expect(a.getByRole("dialog", { name: "История" })).toBeVisible();
   await a.getByRole("button", { name: /просмотров/ }).click();
   await expect(a.getByText("Пока никто не смотрел")).toBeVisible();
   await a.getByRole("button", { name: "Удалить", exact: true }).click();
