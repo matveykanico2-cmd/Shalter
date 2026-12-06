@@ -38,7 +38,7 @@ function Thumb() {
 }
 
 /** Просмотр историй поверх приложения — как openStoryViewer в public/js/components/storyViewer.js. */
-export function StoryViewer({ request, me, onHashtag }: { request: StoryViewerRequest; me: SelfUser; onHashtag?: (tag: string) => void }) {
+export function StoryViewer({ request, me, onHashtag, onClose }: { request: StoryViewerRequest; me: SelfUser; onHashtag?: (tag: string) => void; onClose?: () => void }) {
   const [s, dispatch] = useReducer(viewerReducer, request, initViewer);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -46,6 +46,7 @@ export function StoryViewer({ request, me, onHashtag }: { request: StoryViewerRe
   const videoRef = useRef<HTMLVideoElement>(null);
   const fillRef = useRef<HTMLDivElement>(null);
   const commentInputRef = useRef<HTMLInputElement>(null);
+  const dismiss = () => (onClose ? onClose() : closeStoryViewer());
 
   // held — пауза удержанием или пробелом (шапка и подвал прячутся); typing — фокус в поле ответа или комментария.
   const [held, setHeld] = useState(false);
@@ -91,7 +92,7 @@ export function StoryViewer({ request, me, onHashtag }: { request: StoryViewerRe
 
   const gone = s.done || !frame;
   useEffect(() => {
-    if (gone) closeStoryViewer();
+    if (gone) dismiss();
   }, [gone]);
 
   // Фокус — в просмотр: иначе он оставался на кружке в полосе, и пробел открыл бы второй просмотр.
@@ -150,7 +151,7 @@ export function StoryViewer({ request, me, onHashtag }: { request: StoryViewerRe
         if (e.key === "Escape") t.blur();
         return;
       }
-      if (e.key === "Escape") closeStoryViewer();
+      if (e.key === "Escape") dismiss();
       else if (e.key === "ArrowRight") dispatch({ type: "next" });
       else if (e.key === "ArrowLeft") dispatch({ type: "prev" });
       else if (e.key === " ") {
@@ -177,7 +178,7 @@ export function StoryViewer({ request, me, onHashtag }: { request: StoryViewerRe
 
   const openAuthor = (who: { id: string; isChannel?: boolean } | null | undefined) => {
     if (!who?.id) return;
-    closeStoryViewer();
+    dismiss();
     if (who.isChannel || who.id.startsWith("c_")) navigate(`/chat/${who.id}`);
     else openUserProfile(who.id);
   };
