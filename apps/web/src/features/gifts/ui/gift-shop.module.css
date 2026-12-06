@@ -2,7 +2,8 @@
 .overlay {
   position: fixed;
   inset: 0;
-  z-index: 100;
+  /* Магазин открывается поверх карточки профиля, включая её затемняющий слой. */
+  z-index: 130;
   display: flex;
   align-items: center;
   justify-content: center;
