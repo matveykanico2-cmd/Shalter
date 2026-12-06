@@ -1,5 +1,5 @@
 import { type ReactNode, Suspense, useEffect, useState } from "react";
-import { Route, Routes, useLocation } from "react-router";
+import { Navigate, Route, Routes, useLocation } from "react-router";
 
 import { HomeView } from "@/views/home";
 import { QrScanView } from "@/views/qr-scan";
@@ -35,7 +35,6 @@ const preloadCommonRoutes = () => [
 const ChatView = lazyLoadedView(() => loadChat().then((m) => m.ChatView));
 const CallView = lazyLoadedView(() => import("@/views/call").then((m) => m.CallView));
 const CallJoinView = lazyLoadedView(() => import("@/views/call").then((m) => m.CallJoinView));
-const FeedView = lazyLoadedView(() => import("@/views/feed").then((m) => m.FeedView));
 const CallsView = lazyLoadedView(() => import("@/views/calls").then((m) => m.CallsView));
 const UsernameView = lazyLoadedView(() => import("@/views/username").then((m) => m.UsernameView));
 const JoinView = lazyLoadedView(() => import("@/views/join").then((m) => m.JoinView));
@@ -70,7 +69,7 @@ const sideRoutes = () => [
 
 const mainRoutes = (user: SelfUser) => [
   <Route key="home" index element={<HomeView />} />,
-  <Route key="feed" path="feed" element={lazyView(<FeedView me={user} />)} />,
+  <Route key="feed" path="feed" element={<Navigate to="/" replace />} />,
   <Route key="chat" path="chat/:chatId" element={lazyView(<ChatView />)} />,
   <Route key="call" path="call/:callId" element={lazyView(<CallView />)} />,
   <Route key="call-join" path="call-join/:token" element={lazyView(<CallJoinView />)} />,
