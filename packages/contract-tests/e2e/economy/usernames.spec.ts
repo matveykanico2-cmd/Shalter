@@ -21,13 +21,13 @@ test("рынок: Борис выставляет свой юзернейм, А�
   await b.getByRole("spinbutton", { name: "Цена, ⭐" }).fill("43");
   await b.getByRole("button", { name: "Выставить", exact: true }).click();
   await expect(b.getByText("Объявление размещено")).toBeVisible();
-  await expect(b.getByText(`@${handle}`, { exact: true })).toBeVisible();
+  await expect(b.getByText(`@${handle}`, { exact: true }).first()).toBeVisible();
   await expect(b.getByText("Ваше объявление")).toBeVisible();
   await expect(b.getByRole("button", { name: "Снять с продажи" })).toBeVisible();
 
   const a = (await openAs(alice.api, "/settings/usernames")).page;
   await expect(a.getByText(/^На балансе: 100/)).toBeVisible();
-  await expect(a.getByText(`@${handle}`, { exact: true })).toBeVisible();
+  await expect(a.getByText(`@${handle}`, { exact: true }).first()).toBeVisible();
   await expect(a.getByText("Продавец: Борис")).toBeVisible();
   await a.getByRole("button", { name: "Купить за 43 ⭐" }).click();
   await expect(a.getByText(new RegExp(`^\\s*@${handle} теперь ваш$`))).toBeVisible();
@@ -35,16 +35,16 @@ test("рынок: Борис выставляет свой юзернейм, А�
   await expect(chatRow(a, "Shalter", `Юзернейм @${handle} теперь ваш`)).toBeVisible();
 
   // У Алисы новый ник в настройках, звёзды — у Бориса.
-  await a.goto("/settings");
-  await expect(a.getByRole("button", { name: `@${handle} Имя пользователя` })).toBeVisible();
+  await a.goto("/settings/profile");
+  await expect(a.getByRole("button", { name: `Подробнее о @${handle}` })).toBeVisible();
   expect(await starsBalance(alice)).toBe(57);
   expect(await starsBalance(boris)).toBe(43);
 
   // Борису приходит уведомление о продаже от Shalter.
   await b.goto("/");
   await expect(chatRow(b, "Shalter", `Ваш юзернейм @${handle} продан за 43`)).toBeVisible();
-  await b.goto("/settings");
-  await expect(b.getByRole("button", { name: `@${handle} Имя пользователя` })).toHaveCount(0);
+  await b.goto("/settings/profile");
+  await expect(b.getByRole("button", { name: `Подробнее о @${handle}` })).toHaveCount(0);
 });
 
 test("аукцион: админ выставляет ник, участник ставит, админ завершает — ник у победителя", async ({ newUser, openAs, admin }) => {
@@ -66,7 +66,7 @@ test("аукцион: админ выставляет ник, участник �
   await expect(ad.getByText(/^Стартовая цена: 5.*ставок пока нет$/)).toBeVisible();
 
   const a = (await openAs(alice.api, "/settings/usernames")).page;
-  await expect(a.getByText(`@${handle}`, { exact: true })).toBeVisible();
+  await expect(a.getByText(`@${handle}`, { exact: true }).first()).toBeVisible();
   await expect(a.getByText(/^осталось 2[34] ч/)).toBeVisible();
   // Обычному участнику кнопок админа нет.
   await expect(a.getByRole("button", { name: "Завершить сейчас" })).toHaveCount(0);
@@ -88,7 +88,7 @@ test("аукцион: админ выставляет ник, участник �
   // Победителю приходит сообщение о выигрыше, ник уже его.
   await a.goto("/");
   await expect(chatRow(a, "Shalter", `Вы выиграли аукцион: теперь ваш юзернейм @${handle}`)).toBeVisible();
-  await a.goto("/settings");
-  await expect(a.getByRole("button", { name: `@${handle} Имя пользователя` })).toBeVisible();
+  await a.goto("/settings/profile");
+  await expect(a.getByRole("button", { name: `Подробнее о @${handle}` })).toBeVisible();
   expect(await starsBalance(alice)).toBe(15);
 });
