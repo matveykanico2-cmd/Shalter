@@ -1,6 +1,6 @@
 import { type QueryClient, queryOptions } from "@tanstack/react-query";
 
-import { http } from "@/shared/api";
+import { ApiError, http } from "@/shared/api";
 
 import { mergeLatest, prependOlder } from "../lib/history";
 import type { History, HistoryPage, Message } from "../model/types";
@@ -54,7 +54,7 @@ export const messageQueries = {
       staleTime: 30_000,
       gcTime: 5 * 60_000,
       refetchOnWindowFocus: false,
-      retry: 3,
+      retry: (count, error) => count < 3 && !(error instanceof ApiError && error.status < 500 && error.status !== 408 && error.status !== 429),
       retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 10000),
     }),
 };

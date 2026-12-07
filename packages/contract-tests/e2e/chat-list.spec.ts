@@ -1,7 +1,7 @@
 // Список чатов: живое появление новой лички, счётчик непрочитанных, вкладки-фильтры и папки.
 import { test, expect } from "./support/fixtures";
 import { createDm, createGroup, sendText } from "../support/seed";
-import { chatRow, expectSignedIn, folderTab, messageText } from "./support/ui";
+import { chatRow, composer, expectSignedIn, folderTab, messageText } from "./support/ui";
 
 test("новая личка приходит без перезагрузки со счётчиком, открытие чата его сбрасывает", async ({ newUser, openAs }) => {
   const alice = await newUser("Алиса");
@@ -70,4 +70,36 @@ test("вкладки «Личные» / «Группы» и пользовате
   await folderTab(page, "Все").click();
   await expect(dmRow).toBeVisible();
   await expect(groupRow).toBeVisible();
+});
+
+test("узкий экран: чат и список остаются читаемыми при потере сети", async ({ newUser, openAs }) => {
+  const alice = await newUser("Алиса");
+  const boris = await newUser("Борис");
+  const title = "Рабочая группа с очень длинным названием для маленького экрана";
+  const group = await createGroup(alice, [boris], { title });
+  await sendText(boris, group.id, "Сообщение уже в истории");
+  const { page, context } = await openAs(alice.api, "/");
+  await page.setViewportSize({ width: 320, height: 640 });
+  await chatRow(page, title).click();
+  const heading = page.getByRole("heading", { name: title });
+  const field = composer(page);
+  await expect(heading).toBeVisible();
+  await expect(field).toBeVisible();
+  await expect(messageText(page, "Сообщение уже в истории")).toBeVisible();
+  const menu = page.getByRole("banner").getByRole("button", { name: "Ещё", exact: true });
+  const [titleBox, menuBox, fieldBox] = await Promise.all([heading.boundingBox(), menu.boundingBox(), field.boundingBox()]);
+  expect(titleBox!.width).toBeGreaterThan(100);
+  expect(menuBox!.y).toBeGreaterThanOrEqual(titleBox!.y + titleBox!.height);
+  expect(fieldBox!.x + fieldBox!.width).toBeLessThanOrEqual(320);
+
+  await context.setOffline(true);
+  try {
+    await expect(messageText(page, "Сообщение уже в истории")).toBeVisible();
+    await page.getByTitle("Назад к чатам").click();
+    await expect(chatRow(page, title)).toBeVisible();
+    await expect(page.getByText("Ожидание сети…")).toBeVisible();
+  } finally {
+    await context.setOffline(false);
+  }
+  await expect(chatRow(page, title)).toBeVisible();
 });

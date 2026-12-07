@@ -278,7 +278,7 @@ describe("список чатов и сокет", () => {
     await act(() => vi.advanceTimersByTimeAsync(1199));
     expect(calls).toHaveLength(0);
     await act(() => vi.advanceTimersByTimeAsync(1));
-    expect(calls.map((c) => c.key).sort()).toEqual(["GET /api/chats", "GET /api/folders"]);
+    expect(calls.map((c) => c.key)).toEqual(["GET /api/chats"]);
     await act(() => vi.advanceTimersByTimeAsync(50));
     const row = screen.getByRole("button", { name: /Второй/ });
     expect(within(row).getByText("три")).toBeTruthy();

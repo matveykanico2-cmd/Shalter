@@ -37,9 +37,11 @@ export function SearchResults({ query, meId, chats, renderChat, onDone }: Props)
   const result = useQuery(searchQueries.all(query));
   const communities = useQuery(communityQueries.joined()).data ?? [];
   const communityChatIds = new Set(communities.flatMap((c) => c.chatIds));
-  if (result.isError) return <p className={styles.empty}>{errorText(result.error, "Не удалось найти")}</p>;
+  if (result.isError && !result.data) return <p className={styles.empty}>{errorText(result.error, "Не удалось найти")}</p>;
   const r = result.data;
-  if (!r) return null;
+  if (!r) {
+    return <p className={styles.empty} role="status">{result.fetchStatus === "paused" ? "Поиск продолжится после подключения" : "Ищем…"}</p>;
+  }
 
   const matched = new Set(r.chats.map((c) => c.id));
   const mine = chats.filter((c) => matched.has(c.id) && !communityChatIds.has(c.id));

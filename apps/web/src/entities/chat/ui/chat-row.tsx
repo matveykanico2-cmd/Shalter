@@ -1,11 +1,12 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { type PointerEvent, useRef, useState } from "react";
+import { type PointerEvent, useEffect, useRef, useState } from "react";
 import { useMatch, useNavigate } from "react-router";
 
 import { hasMediaPreview, MediaPreview } from "@/entities/message/@x/chat";
 import { SafetyBadge } from "@/entities/safety-label/@x/chat";
 import { ProfileStatusBadge } from "@/entities/user/@x/chat";
 
+import { isLowEndDevice } from "@/shared/lib/device-profile";
 import { useLongPress } from "@/shared/lib/use-long-press";
 import { Avatar, EmojiText, Icon } from "@/shared/ui";
 
@@ -56,14 +57,16 @@ export function ChatRow({ chat, meId, onMenu, onSwipe, community, openPath }: Pr
       hoverPrefetch.current = null;
     }
   };
-  const prefetchNow = (options?: { waitForHistory?: boolean }) => {
+  useEffect(() => () => {
+    if (hoverPrefetch.current !== null) window.clearTimeout(hoverPrefetch.current);
+  }, []);
+  const prefetchNow = () => {
     cancelHoverPrefetch();
-    return prefetchChat(client, chat, options);
+    return prefetchChat(client, chat.id);
   };
   const onPointerDown = (e: PointerEvent) => {
     // Touch pointerdown — это часто начало вертикального свайпа. Сетевой prefetch
     // в этот момент конкурировал с жестом за главный поток на слабых WebView.
-    if (e.pointerType === "mouse") prefetchNow();
     if (onMenu) hold.onPointerDown(e);
     swipe.current = e.pointerType !== "mouse" && onSwipe ? { x: e.clientX, y: e.clientY, active: null } : null;
   };
@@ -106,15 +109,13 @@ export function ChatRow({ chat, meId, onMenu, onSwipe, community, openPath }: Pr
         onMenu({ x: e.clientX, y: e.clientY });
       }}
       onPointerEnter={(e) => {
-        // История готовится заранее для уже прочитанных чатов, чтобы переход
-        // открывался без пустого экрана. Для непрочитанных prefetchChat
-        // намеренно загружает только карточку и не меняет счётчик прочтения.
-        if (e.pointerType === "mouse") {
+        // Короткое движение указателя мимо строки не запускает сетевой запрос.
+        if (e.pointerType === "mouse" && navigator.onLine && !isLowEndDevice()) {
           cancelHoverPrefetch();
           hoverPrefetch.current = window.setTimeout(() => {
             hoverPrefetch.current = null;
-            prefetchChat(client, chat);
-          }, 0);
+            void prefetchChat(client, chat.id);
+          }, 120);
         }
       }}
       onPointerDown={onPointerDown}
@@ -141,7 +142,7 @@ export function ChatRow({ chat, meId, onMenu, onSwipe, community, openPath }: Pr
       onClick={() => {
         // Предзагрузка ускоряет первый кадр, но не должна блокировать переход:
         // при медленной сети пользователь всё равно сразу видит выбранный чат.
-        void prefetchNow({ waitForHistory: true }).catch(() => undefined);
+        void prefetchNow();
         void navigate(openPath ?? `/chat/${chat.id}`);
       }}
       aria-current={active ? "page" : undefined}

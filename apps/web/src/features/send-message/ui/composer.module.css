@@ -651,3 +651,23 @@
     flex-basis: 42px;
   }
 }
+
+
+@media (pointer: coarse) {
+  .field {
+    background: var(--composer-bg, var(--color-surface));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@container chat-column (max-width: 380px) {
+  .row {
+    gap: 4px;
+  }
+
+  .thread .input {
+    min-width: 0;
+    padding-right: 6px;
+  }
+}

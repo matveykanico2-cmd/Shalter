@@ -1,7 +1,6 @@
 // Список чатов живёт событиями сокета, как public/js/views/chatList.js: сообщение сразу
 // встаёт в превью, а перезапрос (чаты и папки) сверяет счётчики — один на пачку событий.
-// Опрос — только подстраховка: раз в 30 с при живом сокете, иначе раз в 15 с, и
-// никогда — пока вкладка в фоне.
+// Редкая сверка страхует потерю событий. При разрыве сокета нужна чаще.
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router";
@@ -11,13 +10,14 @@ import { type SelfUser, sessionQueries } from "@/entities/session";
 import { userQueries } from "@/entities/user";
 
 import { ws, type WsEvents } from "@/shared/api";
+import { scheduleReconciliation } from "@/shared/lib/schedule-reconciliation";
 import { toast } from "@/shared/ui";
 
 /** Сверка после события сообщения: сразу пересчитывать нечего, превью уже обновлено. */
 const EVENT_REFETCH_MS = 1200;
 const DEFAULT_REFETCH_MS = 250;
 const POLL_CHECK_MS = 5000;
-const POLL_WS_OPEN_MS = 30_000;
+const POLL_WS_OPEN_MS = 90_000;
 const POLL_WS_DOWN_MS = 15_000;
 
 export function useChatListSync(meId: string) {
@@ -30,62 +30,64 @@ export function useChatListSync(meId: string) {
   }, [pathname]);
 
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let dueAt = 0;
-    const refetch = () => void client.invalidateQueries({ queryKey: chatQueries.baseKey });
-    // Таймер, который сработает раньше, не откладываем: иначе поток сообщений в активной
-    // группе сдвигал бы сверку бесконечно.
-    const schedule = (delay = DEFAULT_REFETCH_MS) => {
-      const due = Date.now() + delay;
-      if (timer && dueAt <= due) return;
-      clearTimeout(timer);
-      dueAt = due;
-      timer = setTimeout(() => {
-        timer = undefined;
-        refetch();
-      }, delay);
-    };
-
+    const list = { queryKey: chatQueries.list().queryKey, exact: true } as const;
+    const folders = { queryKey: chatQueries.folders().queryKey, exact: true } as const;
+    const options = { cancelRefetch: false };
+    const sync = scheduleReconciliation(async () => {
+      const alreadyFetching = client.isFetching(list) > 0;
+      await client.invalidateQueries(list, options);
+      // Событие могло прийти после того, как сервер сформировал текущий ответ.
+      if (alreadyFetching) sync.schedule(DEFAULT_REFETCH_MS);
+    });
+    const refreshFolders = () => void client.invalidateQueries(folders, options);
     let lastPoll = Date.now();
     const poll = setInterval(() => {
-      if (document.hidden) return;
-      if (Date.now() - lastPoll < (ws.isOpen() ? POLL_WS_OPEN_MS : POLL_WS_DOWN_MS)) return;
+      const interval = ws.isOpen() ? POLL_WS_OPEN_MS : POLL_WS_DOWN_MS;
+      if (document.hidden || !navigator.onLine || Date.now() - lastPoll < interval) return;
       lastPoll = Date.now();
-      refetch();
+      sync.schedule(0);
+      refreshFolders();
     }, POLL_CHECK_MS);
-    const onVisible = () => {
-      if (document.hidden) return;
-      lastPoll = Date.now();
-      schedule(0);
+    let lastCatchUp = -Infinity;
+    const catchUp = () => {
+      if (document.hidden || !navigator.onLine) return;
+      const now = Date.now();
+      if (now - lastCatchUp < 1000) return;
+      lastCatchUp = now;
+      lastPoll = now;
+      sync.schedule(0);
+      refreshFolders();
     };
-    document.addEventListener("visibilitychange", onVisible);
+    document.addEventListener("visibilitychange", catchUp);
+    window.addEventListener("online", catchUp);
 
     const offs = [
       ws.on("message:new", ({ chatId, message }) => {
         const known = chatCache.isKnown(client, chatId);
         chatCache.noteMessage(client, chatId, message);
-        schedule(known ? EVENT_REFETCH_MS : 0);
+        sync.schedule(known ? EVENT_REFETCH_MS : 0);
       }),
-      ws.on("message:updated", (e) => void (!e.streaming && schedule(EVENT_REFETCH_MS))),
-      ws.on("message:deleted", () => schedule(EVENT_REFETCH_MS)),
-      ws.on("chat:added", () => schedule()),
-      ws.on("chat:updated", () => schedule()),
-      ws.on("community:updated", () => schedule()),
+      ws.on("message:updated", (e) => void (!e.streaming && sync.schedule(EVENT_REFETCH_MS))),
+      ws.on("message:deleted", () => sync.schedule(EVENT_REFETCH_MS)),
+      ws.on("chat:added", () => sync.schedule(DEFAULT_REFETCH_MS)),
+      ws.on("chat:updated", () => sync.schedule(DEFAULT_REFETCH_MS)),
+      ws.on("community:updated", () => sync.schedule(DEFAULT_REFETCH_MS)),
       ws.on("chat:deleted", ({ chatId }) => {
         chatCache.removeChat(client, chatId);
         if (path.current === `/chat/${chatId}`) void navigate("/");
       }),
       ws.on("presence:update", ({ userId, online, lastSeen }) => chatCache.patchOtherUser(client, userId, { online, lastSeen })),
       ws.on("contact:updated", (e) => applyContactUpdate(client, meId, e)),
-      ws.on("ws:reconnected", () => schedule(0)),
+      ws.on("ws:reconnected", catchUp),
       ws.on("chat:join-declined", ({ title }) => toast(`Заявку в «${title ?? "чат"}» отклонили`)),
     ];
 
     return () => {
       offs.forEach((off) => off());
-      clearTimeout(timer);
+      sync.dispose();
       clearInterval(poll);
-      document.removeEventListener("visibilitychange", onVisible);
+      document.removeEventListener("visibilitychange", catchUp);
+      window.removeEventListener("online", catchUp);
     };
   }, [client, navigate, meId]);
 }

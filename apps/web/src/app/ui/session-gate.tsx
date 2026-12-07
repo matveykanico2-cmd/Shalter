@@ -44,12 +44,7 @@ export function RequireSession() {
       const now = Date.now();
       if (now - lastCheck < 5000 || document.visibilityState === "hidden") return;
       lastCheck = now;
-      void refetch().then((result) => {
-        if (userId && result.data?.user?.id === userId) {
-          void client.invalidateQueries({ queryKey: ["bootstrap", userId] });
-          void client.invalidateQueries({ queryKey: ["chats"] });
-        }
-      });
+      void refetch();
     };
     window.addEventListener("focus", refresh);
     document.addEventListener("visibilitychange", refresh);
@@ -57,7 +52,7 @@ export function RequireSession() {
       window.removeEventListener("focus", refresh);
       document.removeEventListener("visibilitychange", refresh);
     };
-  }, [client, refetch, userId]);
+  }, [refetch]);
   useHideSplash(!isPending);
   const { pathname, search, hash } = useLocation();
   if (isPending) {
@@ -142,10 +137,11 @@ function SignedIn({ user }: { user: SelfUser }) {
   // Повторный запуск не должен заменять готовый кэш заставкой: сначала показываем
   // сохранённую оболочку, а bootstrap тихо обновляет её в фоне.
   const hasCachedShell = client.getQueryData(chatQueries.list().queryKey) !== undefined;
+  const starting = boot.isPending && boot.fetchStatus !== "paused" && !boot.failureCount && !hasCachedShell;
   useAppearance(!boot.isPending);
   return (
     <AppServices user={user} ready={!boot.isPending}>
-      {boot.isPending && !hasCachedShell ? <Splash /> : <AppRoutes user={user} />}
+      {starting ? <Splash /> : <AppRoutes user={user} />}
     </AppServices>
   );
 }

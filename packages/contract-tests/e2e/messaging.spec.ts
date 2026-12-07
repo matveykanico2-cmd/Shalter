@@ -2,7 +2,7 @@
 // правка, удаление и отметка о прочтении.
 import { test, expect } from "./support/fixtures";
 import { createDm, sendText } from "../support/seed";
-import { composer, messageText, sendMessage } from "./support/ui";
+import { chatRow, composer, messageText, sendMessage } from "./support/ui";
 
 test("текст, «печатает…», реакция, правка, удаление и прочтение — вживую у собеседника", async ({ newUser, openAs }) => {
   const alice = await newUser("Алиса");
@@ -102,4 +102,33 @@ test("удаление у всех самого первого сообщени�
   await a.getByRole("button", { name: "Удалить", exact: true }).click();
   await expect(messageText(a, "Первое")).toHaveCount(0);
   await expect(messageText(b, "Первое")).toHaveCount(0);
+});
+
+test("сообщение, пришедшее во время медленной загрузки истории, появляется без перезагрузки", async ({ newUser, openAs }) => {
+  const alice = await newUser("Алиса");
+  const boris = await newUser("Борис");
+  const chat = await createDm(alice, boris);
+  await sendText(boris, chat.id, "Старая история");
+  const { page } = await openAs(alice.api, "/");
+  let signalSnapshot!: () => void;
+  let releaseResponse!: () => void;
+  const snapshot = new Promise<void>((done) => { signalSnapshot = done; });
+  const slowConnection = new Promise<void>((done) => { releaseResponse = done; });
+  await page.route((url) => url.pathname === `/api/chats/${chat.id}/messages`, async (route) => {
+    const response = await route.fetch();
+    signalSnapshot();
+    await slowConnection;
+    await route.fulfill({ response });
+  }, { times: 1 });
+
+  try {
+    await chatRow(page, "Борис").click();
+    await snapshot;
+    await sendText(boris, chat.id, "Пришло при загрузке");
+    await expect(chatRow(page, "Борис", "Пришло при загрузке")).toBeVisible();
+  } finally {
+    releaseResponse();
+  }
+  await expect(messageText(page, "Старая история")).toBeVisible();
+  await expect(messageText(page, "Пришло при загрузке")).toBeVisible();
 });

@@ -2,11 +2,13 @@
   position: relative;
   display: flex;
   height: 100%;
+  min-height: 0;
   background: var(--panel-bg);
 }
 
 /* Колонка чата; справа от неё — «Информация о чате». */
 .main {
+  container: chat-column / inline-size;
   display: flex;
   min-width: 0;
   flex: 1;

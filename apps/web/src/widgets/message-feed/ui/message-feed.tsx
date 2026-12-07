@@ -428,7 +428,9 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
   if (history.isPending) {
     return (
       <div className={styles.feed}>
-        <span className={styles.spinner} aria-label="Загрузка" />
+        {history.fetchStatus === "paused" ? (
+          <div className={styles.center} role="status">Сообщения загрузятся после подключения</div>
+        ) : <span className={styles.spinner} aria-label="Загрузка" />}
       </div>
     );
   }
