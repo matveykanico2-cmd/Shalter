@@ -43,7 +43,7 @@ describe("просмотр историй: переходы", () => {
     s = viewerReducer(s, { type: "drop", storyId: A2 });
     expect([s.gi, currentStoryOf(s)?.id, s.commentsOpen]).toEqual([1, B1, true]);
     s = viewerReducer(s, { type: "drop", storyId: A1 });
-    expect([s.gi, currentStoryOf(s)?.id]).toEqual([0, B1]);
+    expect([s.gi, currentStoryOf(s)?.id, s.commentsOpen]).toEqual([0, B1, true]);
     s = viewerReducer(s, { type: "drop", storyId: B1 });
     expect(s.done).toBe(true);
   });

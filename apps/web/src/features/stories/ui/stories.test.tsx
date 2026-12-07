@@ -59,6 +59,7 @@ afterEach(() => {
   cleanup();
   ws.stop();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("истории", () => {
@@ -121,7 +122,58 @@ describe("истории", () => {
     const img = viewer.querySelector<HTMLImageElement>(`img[src="/uploads/${ALICE_STORY}.jpg"]`)!;
     expect(img.getAttribute("decoding")).toBe("async");
     fireEvent.error(img);
-    expect(await within(viewer).findByText("Картинка не загрузилась — повторите позже")).toBeTruthy();
+    expect(await within(viewer).findByText("Картинка не загрузилась")).toBeTruthy();
+    fireEvent.click(within(viewer).getByRole("button", { name: "Повторить загрузку" }));
+    const retry = viewer.querySelector<HTMLImageElement>(`img[src="/uploads/${ALICE_STORY}.jpg"]`)!;
+    expect(retry).not.toBe(img);
+    fireEvent.load(retry);
+    expect(within(viewer).queryByRole("status", { name: "Медиа загружается" })).toBeNull();
+  });
+
+  it("тап после перерисовки листает кадр, а горизонтальный свайп — автора", async () => {
+    fakeApi({
+      "GET /api/stories": { body: { groups: [
+        { user: ALICE, stories: [story(ALICE_STORY, ALICE.id, { viewed: true, items: [
+          { kind: "image", url: "/uploads/first.jpg" },
+          { kind: "image", url: "/uploads/second.jpg" },
+        ] })] },
+        { user: { ...ALICE, id: "u_bob000000", name: "Борис" }, stories: [story(MY_STORY, "u_bob000000", { viewed: true })] },
+      ] } },
+    });
+    renderBar();
+    fireEvent.click(await screen.findByRole("button", { name: /Алиса$/ }));
+    const viewer = await screen.findByRole("dialog", { name: "История" });
+    const zones = viewer.querySelectorAll('[class*="_tapZone_"]');
+    const next = zones[1];
+    const pointer = (type: string, clientX: number) => fireEvent(next, Object.assign(
+      new MouseEvent(type, { bubbles: true, clientX, clientY: 100 }),
+      { pointerId: 1, isPrimary: true },
+    ));
+    pointer("pointerdown", 180);
+    pointer("pointerup", 180);
+    expect(viewer.querySelector('img[src="/uploads/second.jpg"]')).toBeTruthy();
+    pointer("pointerdown", 180);
+    pointer("pointerup", 90);
+    expect(within(viewer).getByText("Борис")).toBeTruthy();
+  });
+
+  it("своё видео воспроизводится в цикле и ставится на паузу", async () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+    const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    fakeApi({
+      "GET /api/stories": { body: { groups: [{ user: ME, stories: [story(MY_STORY, ME.id, {
+        kind: "video", url: "/uploads/story.mp4", items: [{ kind: "video", url: "/uploads/story.mp4" }],
+      })] }] } },
+    });
+    renderBar();
+    fireEvent.click(await screen.findByRole("button", { name: /Моя история$/ }));
+    const viewer = await screen.findByRole("dialog", { name: "История" });
+    expect(viewer.querySelector("video")?.loop).toBe(true);
+    expect(play).toHaveBeenCalled();
+    fireEvent.click(within(viewer).getByRole("button", { name: "Остановить историю" }));
+    expect(pause).toHaveBeenCalled();
+    fireEvent.click(within(viewer).getByRole("button", { name: "Продолжить историю" }));
+    expect(play).toHaveBeenCalledTimes(2);
   });
 
   it("своя история: кто смотрел, удаление с подтверждением; удалённая по сокету пропадает из полосы", async () => {

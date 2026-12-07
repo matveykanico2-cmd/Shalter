@@ -44,6 +44,9 @@ export function StoryViewer({ request, me, onHashtag, onClose }: { request: Stor
   const navigate = useNavigate();
   const overlayRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const gesture = useRef<{ id: number; x: number; y: number; started: number; action: "prev" | "next" } | null>(null);
+  const [pressing, setPressing] = useState(false);
   const fillRef = useRef<HTMLDivElement>(null);
   const commentInputRef = useRef<HTMLInputElement>(null);
   const dismiss = useCallback(() => (onClose ? onClose() : closeStoryViewer()), [onClose]);
@@ -56,8 +59,8 @@ export function StoryViewer({ request, me, onHashtag, onClose }: { request: Stor
   const [reply, setReply] = useState("");
   const [replyNote, setReplyNote] = useState<string | null>(null);
   const [commentText, setCommentText] = useState("");
-  const [videoFailed, setVideoFailed] = useState<string | null>(null);
-  const [imageFailed, setImageFailed] = useState<string | null>(null);
+  const [mediaFailed, setMediaFailed] = useState(false);
+  const [mediaAttempt, setMediaAttempt] = useState(0);
   const [mediaReady, setMediaReady] = useState(false);
   const [burst, setBurst] = useState(0);
 
@@ -74,7 +77,8 @@ export function StoryViewer({ request, me, onHashtag, onClose }: { request: Stor
   const isAttachment = !!frame && !["image", "video"].includes(frame.item.kind);
   // Не запускаем таймер до загрузки кадра; автору оставляем время на просмотр статистики,
   // а на компьютере кнопки можно спокойно нажать, не теряя историю из-за автоперехода.
-  const running = !mine && !held && !paneOpen && !typing && !controlsHovered && (mediaReady || isAttachment);
+  const playbackPaused = held || pressing || paneOpen || typing || controlsHovered;
+  const running = !mine && !playbackPaused && (mediaReady || isAttachment);
 
   const changed = () => {
     void queryClient.invalidateQueries({ queryKey: storyQueries.baseKey });
@@ -103,7 +107,12 @@ export function StoryViewer({ request, me, onHashtag, onClose }: { request: Stor
   if (shownKey !== frameKey) {
     setShownKey(frameKey);
     setHeld(false);
+    setPressing(false);
+    setTyping(false);
     setMediaReady(false);
+    setMediaFailed(false);
+    setMediaAttempt(0);
+    setReply("");
     setReplyNote(null);
     setCommentText("");
   }
@@ -117,22 +126,27 @@ export function StoryViewer({ request, me, onHashtag, onClose }: { request: Stor
     // eslint-disable-next-line react-hooks/exhaustive-deps -- один раз на историю
   }, [storyId]);
 
-  // Видео: играет, пока ничто не держит историю; со звуком не дали — играем без звука.
   useEffect(() => {
-    const v = videoRef.current;
-    if (!v || !isVideo) return;
-    if (!running) {
-      v.pause();
-      return;
+    const video = videoRef.current;
+    const audio = audioRef.current;
+    for (const media of [video, audio]) {
+      if (!media) continue;
+      if (playbackPaused) {
+        media.pause();
+      } else {
+        void media.play()?.catch(() => {
+          if (media === video && videoRef.current === video && !video.muted) setMuted(true);
+        });
+      }
     }
-    Promise.resolve(v.play?.()).catch(() => setMuted(true));
-  }, [frameKey, running, isVideo, muted]);
+  }, [frameKey, mediaAttempt, playbackPaused, muted]);
 
   // Клавиатура телефона поднимает подвал (--kb), как onViewport в storyViewer.js.
   useEffect(() => {
     const vv = window.visualViewport;
     if (!vv) return;
     const onViewport = () => overlayRef.current?.style.setProperty("--kb", `${Math.max(0, window.innerHeight - vv.height - vv.offsetTop)}px`);
+    onViewport();
     vv.addEventListener("resize", onViewport);
     vv.addEventListener("scroll", onViewport);
     return () => {
@@ -154,7 +168,7 @@ export function StoryViewer({ request, me, onHashtag, onClose }: { request: Stor
       if (e.key === "Escape") dismiss();
       else if (e.key === "ArrowRight") dispatch({ type: "next" });
       else if (e.key === "ArrowLeft") dispatch({ type: "prev" });
-      else if (e.key === " ") {
+      else if (e.key === " " && !e.repeat && !t.closest("button, audio")) {
         e.preventDefault();
         setHeld((h) => !h);
       }
@@ -309,7 +323,32 @@ export function StoryViewer({ request, me, onHashtag, onClose }: { request: Stor
     changed();
   };
 
-  const tapZone = (onTap: () => void) => holdable(onTap, setHeld, (dir) => dispatch({ type: dir < 0 ? "nextGroup" : "prevGroup" }));
+  const endGesture = (event: PointerEvent) => {
+    const start = gesture.current;
+    if (start?.id !== event.pointerId) return null;
+    gesture.current = null;
+    setPressing(false);
+    return start;
+  };
+
+  const startGesture = (event: PointerEvent<HTMLDivElement>, action: "prev" | "next") => {
+    if (!event.isPrimary || event.button !== 0 || gesture.current) return;
+    gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, started: Date.now(), action };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    setPressing(true);
+  };
+
+  const finishGesture = (event: PointerEvent<HTMLDivElement>) => {
+    const start = endGesture(event);
+    if (!start) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (Math.abs(dx) >= SWIPE_MIN && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      dispatch({ type: dx < 0 ? "nextGroup" : "prevGroup" });
+    } else if (Date.now() - start.started < HOLD_MS && Math.hypot(dx, dy) < 15) {
+      dispatch({ type: start.action });
+    }
+  };
 
   const replyPlaceholder = replyNote ?? `Ответить ${author.name}…`;
   const viewsCount = story.viewedByIds?.length ?? s.viewers?.length ?? 0;
@@ -332,7 +371,7 @@ export function StoryViewer({ request, me, onHashtag, onClose }: { request: Stor
     ) : null;
 
   const commentsButton = (
-    <button type="button" className={styles.pill} title="Комментарии" aria-label="Комментарии" onClick={toggleComments}>
+    <button type="button" className={styles.pill} title="Комментарии" aria-label="Комментарии" aria-expanded={s.commentsOpen} onClick={toggleComments}>
       <Icon name="MessageSquare" size={18} />
       {s.comments ? ` ${s.comments.length}` : ""}
     </button>
@@ -341,7 +380,7 @@ export function StoryViewer({ request, me, onHashtag, onClose }: { request: Stor
   const freeze = { onFocus: () => setTyping(true), onBlur: () => setTyping(false) };
 
   return createPortal(
-    <div ref={overlayRef} className={held ? `${styles.overlay} ${styles.paused}` : styles.overlay} role="dialog" aria-modal="true" aria-label="История" tabIndex={-1}>
+    <div ref={overlayRef} className={(held || pressing) ? `${styles.overlay} ${styles.paused}` : styles.overlay} role="dialog" aria-modal="true" aria-label="История" tabIndex={-1}>
       <div className={styles.shell}>
         <div className={styles.progressRow}>
           {frames.map((f, i) => (
@@ -391,84 +430,86 @@ export function StoryViewer({ request, me, onHashtag, onClose }: { request: Stor
                 <Icon name="Trash" size={18} />
               </button>
             ) : null}
-            <button type="button" className={styles.headerButton} title="Закрыть" aria-label="Закрыть" onClick={closeStoryViewer}>
+            <button type="button" className={styles.headerButton} title="Закрыть" aria-label="Закрыть" onClick={dismiss}>
               <Icon name="X" size={20} />
             </button>
           </div>
         </div>
 
-        {isVideo ? (
-          videoFailed === frameKey ? (
-            <div className={`${styles.media} ${styles.processing}`}>
-              <span className={styles.spinner} />
-              <p>Видео обрабатывается — откроется через минуту</p>
-            </div>
-          ) : (
-            // Обработанное сервером видео (H.264, 1080p) открывается везде; пока его нет — оригинал.
-            <video
-              key={frameKey}
-              ref={videoRef}
-              className={styles.media}
-              src={frame.item.previewUrl || frame.item.url}
-              poster={frame.item.posterUrl}
-              preload="metadata"
-              playsInline
-              muted={muted}
-              onLoadedData={() => setMediaReady(true)}
-              onEnded={() => dispatch({ type: "next" })}
-              onTimeUpdate={(e) => {
-                const v = e.currentTarget;
-                if (fillRef.current && v.duration) fillRef.current.style.width = `${(v.currentTime / v.duration) * 100}%`;
-              }}
-              // Оригинал в формате, который это устройство не играет (HEVC с iPhone и т. п.).
-              onError={() => (frame.item.previewUrl ? undefined : setVideoFailed(frameKey))}
-            />
-          )
+        {mediaFailed ? (
+          <div className={`${styles.media} ${styles.processing}`}>
+            <p>{isVideo ? "Видео не загрузилось" : "Картинка не загрузилась"}</p>
+            <button type="button" className={styles.pill} onClick={() => {
+              setMediaReady(false);
+              setMediaFailed(false);
+              setMediaAttempt((attempt) => attempt + 1);
+            }}>
+              Повторить загрузку
+            </button>
+          </div>
+        ) : isVideo ? (
+          <video
+            key={`${frameKey}:${mediaAttempt}`}
+            ref={videoRef}
+            className={styles.media}
+            src={frame.item.previewUrl || frame.item.url}
+            poster={frame.item.posterUrl}
+            preload="auto"
+            playsInline
+            muted={muted}
+            loop={mine}
+            onLoadedData={() => setMediaReady(true)}
+            onEnded={() => { if (!mine) dispatch({ type: "next" }); }}
+            onTimeUpdate={(e) => {
+              const v = e.currentTarget;
+              if (fillRef.current && Number.isFinite(v.duration) && v.duration > 0) {
+                fillRef.current.style.width = `${(v.currentTime / v.duration) * 100}%`;
+              }
+            }}
+            onError={(e) => {
+              const video = e.currentTarget;
+              const original = frame.item.url || story.url;
+              if (frame.item.previewUrl && original && video.getAttribute("src") === frame.item.previewUrl && original !== frame.item.previewUrl) {
+                video.src = original;
+                if (!playbackPaused) void video.play()?.catch(() => {});
+              } else {
+                setMediaFailed(true);
+              }
+            }}
+          />
         ) : isAttachment ? (
           <StoryAttachment item={frame.item} onAction={(action, index) => void attachmentAction(action, index)} />
         ) : (
-          imageFailed === frameKey ? (
-            <div className={`${styles.media} ${styles.processing}`}>
-              <span className={styles.spinner} />
-              <p>Картинка не загрузилась — повторите позже</p>
-            </div>
-          ) : (
-            <img
-              key={frameKey}
-              className={styles.media}
-              // Новые истории используют items, старые — верхнеуровневый url.
-              // Если feed обновился между этими форматами, картинка всё равно должна открыться.
-              src={frame.item.url || story.url}
-              alt=""
-              decoding="async"
-              loading="eager"
-              onLoad={() => {
-                setMediaReady(true);
-                setImageFailed((failed) => (failed === frameKey ? null : failed));
-              }}
-              onError={() => setImageFailed(frameKey)}
-            />
-          )
+          <img
+            key={`${frameKey}:${mediaAttempt}`}
+            className={styles.media}
+            src={frame.item.url || story.url}
+            alt=""
+            decoding="async"
+            onLoad={() => setMediaReady(true)}
+            onError={() => setMediaFailed(true)}
+          />
         )}
-        {!isAttachment && !videoFailed && !imageFailed && !mediaReady ? (
+        {!isAttachment && !mediaFailed && !mediaReady ? (
           <div className={styles.mediaLoading} role="status" aria-label="Медиа загружается">
             <span className={styles.spinner} />
           </div>
         ) : null}
         {frame.item.audioUrl ? (
           <audio
+            key={frameKey}
+            ref={audioRef}
             className={styles.storyAudio}
             src={frame.item.audioUrl}
             controls
-            autoPlay
             loop
             onPointerDown={(e) => e.stopPropagation()}
           />
         ) : null}
 
-        <div className={styles.tapZones}>
-          <div className={styles.tapZone} {...tapZone(() => dispatch({ type: "prev" }))} />
-          <div className={styles.tapZone} {...tapZone(() => dispatch({ type: "next" }))} />
+        <div className={styles.tapZones} onPointerUp={finishGesture} onPointerCancel={endGesture} onLostPointerCapture={endGesture}>
+          <div className={styles.tapZone} onPointerDown={(event) => startGesture(event, "prev")} />
+          <div className={styles.tapZone} onPointerDown={(event) => startGesture(event, "next")} />
         </div>
 
         <div
@@ -479,11 +520,7 @@ export function StoryViewer({ request, me, onHashtag, onClose }: { request: Stor
         >
           {likeButton}
           {commentsButton}
-          {s.commentsOpen ? (
-            <button type="button" className={styles.sideButton} title="Закрыть комментарии" aria-label="Закрыть комментарии" onClick={() => dispatch({ type: "toggleComments" })}>
-              <Icon name="X" size={20} />
-            </button>
-          ) : null}
+
         </div>
 
         <div
@@ -492,7 +529,7 @@ export function StoryViewer({ request, me, onHashtag, onClose }: { request: Stor
           onPointerLeave={(event) => { if (event.pointerType === "mouse") setControlsHovered(false); }}
         >
           {mine ? (
-            <button type="button" className={styles.pill} onClick={toggleViewers}>
+            <button type="button" className={styles.pill} aria-expanded={s.viewersOpen} onClick={toggleViewers}>
               <Icon name="Users" size={16} /> {viewsCount} просмотров
             </button>
           ) : s.commentsOpen ? null : (
@@ -538,9 +575,9 @@ export function StoryViewer({ request, me, onHashtag, onClose }: { request: Stor
             </div>
             <div className={styles.commentsList}>
               {s.comments === null ? <p className={styles.panelTitle}>Загружаем…</p> : !s.comments.length ? <p className={styles.panelTitle}>Пока нет комментариев</p> : null}
-              {threaded(s.comments ?? []).map(({ comment: c, isReply }, index) => (
+              {threaded(s.comments ?? []).map(({ comment: c, isReply }) => (
                 <CommentRow
-                  key={`${c.id}:${index}`}
+                  key={c.id}
                   comment={c}
                   isReply={isReply}
                   meId={me.id}
@@ -583,6 +620,7 @@ export function StoryViewer({ request, me, onHashtag, onClose }: { request: Stor
               <input
                 ref={commentInputRef}
                 className={styles.commentInput}
+                aria-label={editing ? "Изменить комментарий" : "Комментарий"}
                 placeholder={editing ? "Изменить комментарий…" : "Комментарий…"}
                 value={commentText}
                 onChange={(e) => setCommentText(e.target.value)}
@@ -639,37 +677,6 @@ function threaded(all: StoryComment[]) {
   return all
     .filter((c) => !c.parentId)
     .flatMap((top) => [{ comment: top, isReply: false }, ...all.filter((c) => c.parentId === top.id).map((comment) => ({ comment, isReply: true }))]);
-}
-
-/** Удержание — пауза, короткое нажатие — кадр вперёд/назад, свайп в сторону — другой автор. */
-function holdable(onTap: () => void, setHeld: (held: boolean) => void, onSwipe: (dir: number) => void) {
-  let downTime = 0;
-  let downX = 0;
-  let downY = 0;
-  return {
-    onPointerDown: (e: PointerEvent) => {
-      downTime = Date.now();
-      downX = e.clientX;
-      downY = e.clientY;
-      // Пауза сразу при нажатии.
-      setHeld(true);
-    },
-    onPointerUp: (e: PointerEvent) => {
-      // Продолжаем воспроизведение при отпускании.
-      setHeld(false);
-      const dur = Date.now() - downTime;
-      const dx = e.clientX - downX;
-      const dy = e.clientY - downY;
-      // Короткий тап — листаем кадры/авторов.
-      if (dur < HOLD_MS) {
-        if (Math.abs(dx) > SWIPE_MIN && Math.abs(dx) > Math.abs(dy) * 1.4) return onSwipe(dx);
-        return onTap();
-      }
-    },
-    onPointerLeave: () => {
-      setHeld(false);
-    },
-  };
 }
 
 /** Россыпь 👍 над кнопкой лайка (burstLike). */

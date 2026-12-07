@@ -85,7 +85,7 @@ export function viewerReducer(s: ViewerState, a: ViewerAction): ViewerState {
       return { ...s, comments: s.comments.map((c) => (c.id === a.commentId ? { ...c, ...a.patch } : c)) };
     case "commentRemoved":
       if (!isCurrent(s, a.storyId) || !s.comments) return s;
-      return { ...s, comments: s.comments.filter((c) => c.id !== a.commentId), editingCommentId: s.editingCommentId === a.commentId ? null : s.editingCommentId };
+      return { ...s, comments: s.comments.filter((c) => c.id !== a.commentId), editingCommentId: s.editingCommentId === a.commentId ? null : s.editingCommentId, replyTo: s.replyTo?.id === a.commentId ? null : s.replyTo };
     case "editComment":
       return { ...s, editingCommentId: a.commentId };
     case "replyTo":
@@ -110,6 +110,6 @@ function dropStory(s: ViewerState, storyId: string): ViewerState {
   if (!list.length) return { ...s, groups, done: true };
   const same = was ? list.findIndex((f) => f.story.id === was.story.id && f.index === was.index) : -1;
   const si = same >= 0 ? same : Math.min(s.si, list.length - 1);
-  const stayed = same >= 0 && gi === s.gi;
+  const stayed = same >= 0;
   return { ...s, groups, gi, si, ...(stayed ? {} : NO_PANELS) };
 }

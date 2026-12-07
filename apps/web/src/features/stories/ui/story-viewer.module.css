@@ -27,9 +27,9 @@
 
 .progressRow {
   position: absolute;
-  top: max(8px, env(safe-area-inset-top));
-  left: 8px;
-  right: 8px;
+  top: calc(8px + env(safe-area-inset-top));
+  left: max(8px, env(safe-area-inset-left));
+  right: max(8px, env(safe-area-inset-right));
   z-index: 5;
   display: flex;
   gap: 3px;
@@ -70,7 +70,7 @@
 
 .header {
   position: absolute;
-  top: max(18px, env(safe-area-inset-top));
+  top: calc(18px + env(safe-area-inset-top));
   left: 0;
   right: 0;
   z-index: 4;
@@ -174,8 +174,7 @@
   transform: translateY(-50%);
 }
 
-.sideActions .pill,
-.sideButton {
+.sideActions .pill {
   display: inline-flex;
   min-width: 42px;
   min-height: 42px;
@@ -191,8 +190,7 @@
   cursor: pointer;
 }
 
-.sideActions .pill:hover,
-.sideButton:hover {
+.sideActions .pill:hover {
   background: rgb(40 45 56 / 90%);
 }
 
@@ -324,6 +322,12 @@
   color: #fff;
   font-size: 15px;
   text-align: center;
+  box-sizing: border-box;
+  padding: 24px 58px;
+}
+.processing button {
+  position: relative;
+  z-index: 3;
 }
 .spinner {
   width: 36px;
@@ -350,12 +354,14 @@
 }
 .tapZone {
   flex: 1;
+  touch-action: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
 .paused .progressRow,
 .paused .footer {
+  visibility: hidden;
   opacity: 0;
   transition: opacity 0.15s ease;
 }
@@ -369,7 +375,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 22px 12px 12px;
+  padding: 22px 12px max(12px, env(safe-area-inset-bottom));
   background: linear-gradient(0deg, rgba(0, 0, 0, 0.6), transparent);
   transition: bottom 0.15s ease;
 }
@@ -510,7 +516,7 @@
 
 .panel {
   position: absolute;
-  bottom: 60px;
+  bottom: calc(60px + env(safe-area-inset-bottom));
   left: 10px;
   right: 10px;
   z-index: 4;
@@ -522,12 +528,13 @@
   color: #fff;
 }
 .commentsPanel {
-  bottom: calc(60px + var(--kb, 0px));
+  bottom: calc(12px + max(var(--kb, 0px), env(safe-area-inset-bottom)));
+  z-index: 7;
   display: flex;
   flex-direction: column;
   gap: 8px;
   overflow: hidden;
-  max-height: 50%;
+  max-height: min(50%, calc(100% - var(--kb, 0px) - 70px - env(safe-area-inset-top)));
   transition: bottom 0.15s ease;
 }
 
@@ -749,4 +756,9 @@
   .nav {
     display: none;
   }
+}
+
+.overlay :is(button, input):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
