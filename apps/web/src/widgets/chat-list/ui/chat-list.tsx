@@ -241,7 +241,7 @@ export function ChatList({ meId }: { meId: string }) {
       out.push({ kind: "chat", chat });
     }
     flush(null);
-    if (listAd && activeTab === "all" && !showArchive && !unreadOnly) out.splice(Math.min(2, out.length), 0, { kind: "ad", ad: listAd });
+    if (out.length && listAd && activeTab === "all" && !showArchive && !unreadOnly) out.splice(Math.min(2, out.length), 0, { kind: "ad", ad: listAd });
     return out;
   }, [chats, externalChats, folders, activeTab, showArchive, unreadOnly, currentId, communities, listAd]);
 
@@ -537,10 +537,13 @@ export function ChatList({ meId }: { meId: string }) {
             <span>{errorText(chatsQuery.error, "Не удалось загрузить чаты")}</span>
             <button type="button" className={styles.retry} onClick={() => void chatsQuery.refetch()}>Повторить</button>
           </p>
-        ) : !chats || (communitiesQuery.isPending && rows.length === 0) ? (
+        ) : !chats ? (
           <ChatListSkeleton />
         ) : rows.length === 0 ? (
-          <Empty title={showArchive ? null : unreadOnly ? "Всё прочитано" : "Здесь пока пусто"} text={emptyText(showArchive, unreadOnly, activeTab, folders)} />
+          <Empty
+            title={showArchive ? null : unreadOnly ? "Всё прочитано" : activeTab === "all" || activeTab === "personal" ? "Чатов пока нет" : "Здесь пока пусто"}
+            text={emptyText(showArchive, unreadOnly, activeTab, folders)}
+          />
         ) : (
           <div className={styles.rows} style={{ height: virtualizer.getTotalSize() || rows.length * ROW_HEIGHT }}>
             {visibleRows.map((item) => {
@@ -622,9 +625,9 @@ function emptyText(archive: boolean, unreadOnly: boolean, tab: string, folders: 
 
 function Empty({ title, text }: { title: string | null; text: string }) {
   return (
-    <div className={styles.empty}>
+    <div className={styles.empty} role="status">
       {title ? <p className={styles.emptyTitle}>{title}</p> : null}
-      <p className={styles.emptyText}>{text}</p>
+      {text ? <p className={styles.emptyText}>{text}</p> : null}
     </div>
   );
 }

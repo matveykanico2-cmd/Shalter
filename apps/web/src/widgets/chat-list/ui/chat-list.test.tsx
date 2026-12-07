@@ -127,6 +127,20 @@ afterEach(() => {
 });
 
 describe("список чатов", () => {
+  it("показывает «Чатов пока нет» в пустых вкладках «Все» и «Личные»", async () => {
+    fakeApi({
+      "GET /api/ads/serve?placement=chats": { body: { ad: { id: "ad_1_x", title: "Курсы", url: "https://ads.test/" } } },
+    });
+    const { client } = renderList([]);
+    const list = within(screen.getByRole("list", { name: "Список чатов" }));
+    await waitFor(() => expect(client.getQueryData(["ads", "chats"])).toBeDefined());
+    expect(list.getByText("Чатов пока нет")).toBeTruthy();
+    expect(list.queryByText("Курсы")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Личные" }));
+    expect(list.getByText("Чатов пока нет")).toBeTruthy();
+    expect(list.queryByText("Курсы")).toBeNull();
+  });
+
   it("показывает чаты, когда WebView ещё сообщает нулевую высоту колонки", async () => {
     vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(0);
     renderList([chat({ title: "Доступный чат" })]);
