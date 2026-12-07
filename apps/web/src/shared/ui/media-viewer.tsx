@@ -51,7 +51,7 @@ export function MediaViewer({ items, index, canDownload = true, onClose }: Props
   const [view, setView] = useState({ scale: 1, tx: 0, ty: 0 });
   const media = useRef<HTMLImageElement & HTMLVideoElement>(null);
   const gestureAt = useRef(0);
-  const item = items[at]!;
+  const item = items[at];
 
   // Подготавливаем только соседние элементы. Так следующий кадр открывается
   // сразу, но просмотрщик не создаёт десятки декодеров на больших альбомах.
@@ -160,19 +160,22 @@ export function MediaViewer({ items, index, canDownload = true, onClose }: Props
     else if (view.scale === 1 && Math.abs(dx) > 60) go(dx < 0 ? 1 : -1);
   };
 
-  const sources = item.kind === "video" ? [item.url, item.fallbackUrl].filter((u): u is string => !!u) : [item.url];
-  const bust = attempt > sources.length - 1 ? `${sources[0]!.includes("?") ? "&" : "?"}r=${attempt}` : "";
-  const src = attempt > sources.length - 1 ? `${sources[0]}${bust}` : sources[attempt]!;
+  if (!item) return null;
+  const sources = [...new Set([item.url, item.kind === "video" ? item.fallbackUrl : undefined].filter((url): url is string => !!url))];
+  const sourceIndex = attempt % (sources.length || 1);
+  const src = sources[sourceIndex];
   const onError = () => {
-    if (attempt + 1 < sources.length) setAttempt(attempt + 1);
-    else {
+    if (sourceIndex + 1 < sources.length) {
+      setLoad("loading");
+      setAttempt(attempt + 1);
+    } else {
       setLoad("failed");
       notifyMediaError(item.name, item.kind === "video" ? "видео" : "фото");
     }
   };
   const retry = () => {
     setLoad("loading");
-    setAttempt(Math.max(sources.length, attempt + 1));
+    setAttempt(attempt + sources.length - sourceIndex);
   };
   const showThumb = item.kind === "image" && load !== "ready" && !!item.thumbUrl && item.thumbUrl !== item.url;
 
@@ -264,25 +267,27 @@ export function MediaViewer({ items, index, canDownload = true, onClose }: Props
         >
           {item.kind === "video" ? (
             <video
-              key={`${at}:${src}`}
+              key={`${at}:${attempt}:${src}`}
               ref={media}
               className={styles.media}
               src={src}
               poster={item.thumbUrl}
-              controls
+              controls={load !== "failed"}
               autoPlay
               playsInline
               preload={constrainedConnection() ? "metadata" : "auto"}
               onLoadedData={() => setLoad("ready")}
               onCanPlay={() => setLoad("ready")}
-              onWaiting={() => setLoad("loading")}
+              onPlaying={() => setLoad("ready")}
+              onPause={() => setLoad((state) => state === "loading" && media.current?.readyState ? "ready" : state)}
+              onWaiting={() => setLoad((state) => state === "failed" ? state : "loading")}
               onError={onError}
             />
           ) : (
             <>
               {showThumb ? <img className={`${styles.media} ${styles.blur}`} src={item.thumbUrl} alt="" /> : null}
               <img
-                key={`${at}:${src}`}
+                key={`${at}:${attempt}:${src}`}
                 ref={media}
                 className={view.scale > 1 ? `${styles.media} ${styles.zoomed}` : styles.media}
                 style={{ ...transform, ...(showThumb ? { position: "absolute", opacity: 0 } : null) }}
@@ -296,9 +301,14 @@ export function MediaViewer({ items, index, canDownload = true, onClose }: Props
               />
             </>
           )}
-          {load === "loading" ? <span className={styles.spinner} aria-label="Загрузка" /> : null}
+          {load === "loading" ? (
+            <div className={styles.loading} role="status">
+              <span className={styles.spinner} aria-hidden="true" />
+              {item.kind === "video" ? "Загрузка видео…" : "Загрузка фото…"}
+            </div>
+          ) : null}
           {load === "failed" ? (
-            <div className={styles.fail}>
+            <div className={styles.fail} role="alert">
               <Icon name="RotateCw" size={28} />
               <span>{navigator.onLine === false ? "Нет подключения к сети" : "Не удалось загрузить"}</span>
               <div className={styles.failActions}>

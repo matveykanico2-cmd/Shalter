@@ -1,4 +1,4 @@
-import { type MouseEvent, type ReactNode, useRef, useState } from "react";
+import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
 
 import styles from "./attachments.module.css";
 
@@ -10,6 +10,7 @@ type Props = {
   label: string;
   style?: React.CSSProperties;
   onOpen?: () => void;
+  onRetry?: () => void;
   /** Двойное нажатие на медиа — реакции вместо просмотра (как в tweb). */
   onDoubleTap?: (at: { x: number; y: number }) => void;
   children: ReactNode;
@@ -19,15 +20,21 @@ type Props = {
  * Фото или видео в пузыре — MediaButton из public/js/components/attachments.js: спойлер
  * снимается первым нажатием, следующее открывает просмотр; двойное — реакции.
  */
-export function MediaTile({ className, spoiler = false, label, style, onOpen, onDoubleTap, children }: Props) {
+export function MediaTile({ className, spoiler = false, label, style, onOpen, onRetry, onDoubleTap, children }: Props) {
   const [hidden, setHidden] = useState(spoiler);
   const lastClick = useRef(0);
   const pending = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => () => clearTimeout(pending.current), []);
 
   const onClick = (e: MouseEvent) => {
     e.stopPropagation();
     if (hidden) {
       setHidden(false);
+      return;
+    }
+    if (onRetry) {
+      onRetry();
       return;
     }
     const now = Date.now();
@@ -43,7 +50,7 @@ export function MediaTile({ className, spoiler = false, label, style, onOpen, on
   };
 
   return (
-    <button type="button" className={[styles.tile, className, hidden ? styles.spoiler : ""].filter(Boolean).join(" ")} style={style} aria-label={label} onClick={onClick}>
+    <button type="button" className={[styles.tile, className, hidden ? styles.spoiler : ""].filter(Boolean).join(" ")} style={style} aria-label={hidden || !onRetry ? label : `Повторить загрузку: ${label}`} onClick={onClick}>
       {children}
       {hidden ? (
         <span className={styles.spoilerCover} aria-hidden="true">

@@ -165,6 +165,38 @@
   backdrop-filter: blur(6px);
 }
 
+.videoStatus {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: inline-flex;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: rgb(9 15 24 / 88%);
+  color: #fff;
+  font-size: 12px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.videoStatusSpinner {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border: 2px solid rgb(255 255 255 / 28%);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .videoStatusSpinner { animation: none; }
+}
+
 .pendingSpinner {
   position: absolute;
   top: 50%;

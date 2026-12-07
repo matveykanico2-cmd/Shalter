@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest";
 
 import { audioFor } from "@/shared/lib/media/now-playing";
+import { MediaViewer } from "@/shared/ui";
 
 import type { Attachment } from "../../model/attachment";
 import type { FeedMessage } from "../../model/types";
@@ -29,7 +30,7 @@ describe("медиа, которое не загрузилось, — «Повт
     fireEvent.error(container.querySelector("img")!);
     fireEvent.error(container.querySelector("video")!);
     expect(container.querySelector("video")).toBeNull();
-    const plate = screen.getByText("Не загрузилось").closest("[role=button]")!;
+    const plate = screen.getByRole("button", { name: "Повторить загрузку: Видео" });
     fireEvent.click(plate);
     expect(screen.queryByText("Не загрузилось")).toBeNull();
     expect(container.querySelector("img")?.getAttribute("src")).toMatch(/^\/uploads\/old_0123456789abcdef\.jpg\?r=/);
@@ -38,9 +39,9 @@ describe("медиа, которое не загрузилось, — «Повт
   it("видео: «обрабатывается» у старого сообщения — обычная кнопка, у свежего — индикатор", () => {
     const a: Attachment = { kind: "video", url: "/uploads/v_0123456789abcdef.mp4", previewPending: true };
     const { rerender } = render(<VideoAttachment attachment={a} messageId="m1" sentAt={new Date().toISOString()} />);
-    expect(screen.getByLabelText("Видео обрабатывается")).toBeTruthy();
+    expect(screen.getByText("Видео обрабатывается")).toBeTruthy();
     rerender(<VideoAttachment attachment={a} messageId="m1" sentAt="2026-09-01T10:00:00.000Z" />);
-    expect(screen.queryByLabelText("Видео обрабатывается")).toBeNull();
+    expect(screen.queryByText("Видео обрабатывается")).toBeNull();
   });
 
   it("видео без даты сообщения не зависает в состоянии обработки", () => {
@@ -48,8 +49,35 @@ describe("медиа, которое не загрузилось, — «Повт
 
     render(<VideoAttachment attachment={a} messageId="m1" />);
 
-    expect(screen.queryByLabelText("Видео обрабатывается")).toBeNull();
+    expect(screen.queryByText("Видео обрабатывается")).toBeNull();
     expect(screen.getByLabelText("Видео")).toBeTruthy();
+  });
+
+  it("видео: новый источник после обработки заменяет ошибочную плитку", () => {
+    const attachment: Attachment = { kind: "video", url: "/uploads/original.mov" };
+    const { container, rerender } = render(<VideoAttachment attachment={attachment} messageId="m1" />);
+    fireEvent.error(container.querySelector("video")!);
+    expect(screen.getByText("Не загрузилось")).toBeTruthy();
+    rerender(<VideoAttachment attachment={{ ...attachment, previewUrl: "/uploads/preview.mp4" }} messageId="m1" />);
+    expect(screen.queryByText("Не загрузилось")).toBeNull();
+    expect(container.querySelector("video")?.getAttribute("src")).toContain("/uploads/preview.mp4");
+  });
+
+  it("просмотр видео: повтор снова пробует оба источника и сохраняет подписанную ссылку", () => {
+    const preview = "/uploads/preview.mp4?signature=preview";
+    const original = "/uploads/original.mov?signature=original";
+    render(<MediaViewer items={[{ kind: "video", url: preview, fallbackUrl: original }]} index={0} onClose={() => {}} />);
+    const video = () => document.querySelector("video")!;
+    expect(screen.getByText("Загрузка видео…")).toBeTruthy();
+    fireEvent.error(video());
+    expect(video().getAttribute("src")).toBe(original);
+    fireEvent.error(video());
+    fireEvent.click(screen.getByRole("button", { name: "Повторить" }));
+    expect(video().getAttribute("src")).toBe(preview);
+    fireEvent.error(video());
+    expect(video().getAttribute("src")).toBe(original);
+    fireEvent.playing(video());
+    expect(screen.queryByText("Загрузка видео…")).toBeNull();
   });
 
   it("кружок: ролик не загрузился — спрятан, вместо «играть» — «Не загрузилось»", () => {

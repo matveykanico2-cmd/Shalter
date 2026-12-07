@@ -1,6 +1,5 @@
-import { type CSSProperties, type MouseEvent, useState } from "react";
+import { type CSSProperties, useState } from "react";
 
-import { notifyMediaError } from "@/shared/lib/media/download-notify";
 import { Icon } from "@/shared/ui";
 
 import { clockTime, mediaItem } from "../../lib/attachments";
@@ -33,7 +32,12 @@ const withBust = (url: string, bust: string) => (bust ? `${url}${url.includes("?
  * Видео — VideoAttachment из attachments.js: обложка (или первый кадр самого ролика),
  * кнопка Play, длительность; пузырь — по форме ролика, вертикальное уже.
  */
-export function VideoAttachment({ attachment: a, messageId, sentAt, pendingUpload = false, inAlbum, priority = !inAlbum, onOpen, onDoubleTap }: Props) {
+export function VideoAttachment(props: Props) {
+  const { url, previewUrl, thumbUrl } = props.attachment;
+  return <VideoTile key={JSON.stringify([url, previewUrl, thumbUrl])} {...props} />;
+}
+
+function VideoTile({ attachment: a, messageId, sentAt, pendingUpload = false, inAlbum, priority = !inAlbum, onOpen, onDoubleTap }: Props) {
   const item = mediaItem(a, { id: messageId });
   const [posterBroken, setPosterBroken] = useState(false);
   const [frameReady, setFrameReady] = useState(false);
@@ -46,8 +50,8 @@ export function VideoAttachment({ attachment: a, messageId, sentAt, pendingUploa
   // Без даты нельзя надёжно определить возраст задания: не превращаем ролик в
   // вечный «обрабатывается», если старый клиент не прислал createdAt.
   const pending = !!a.previewPending && Number.isFinite(sentMs) && mountedAt - sentMs <= PENDING_MAX_MS;
-  const retry = (e: MouseEvent) => {
-    e.stopPropagation();
+  const retry = () => {
+    setFrameReady(false);
     setPosterBroken(false);
     setFrameFailed(false);
     setBust(Date.now().toString(36));
@@ -68,9 +72,9 @@ export function VideoAttachment({ attachment: a, messageId, sentAt, pendingUploa
   };
 
   return (
-    <MediaTile className={inAlbum ? styles.albumTile : styles.videoTile} style={style} spoiler={!!a.spoiler} label={a.name || "Видео"} onOpen={onOpen} onDoubleTap={onDoubleTap}>
-      {frameFailed ? (
-        <span className={`${styles.failed} ${styles.videoFailed}`} role="button" tabIndex={0} onClick={retry}>
+    <MediaTile className={inAlbum ? styles.albumTile : styles.videoTile} style={style} spoiler={!!a.spoiler} label={a.name || "Видео"} onOpen={onOpen} onRetry={frameFailed && !pendingUpload ? retry : undefined} onDoubleTap={onDoubleTap}>
+      {frameFailed && !pendingUpload ? (
+        <span className={`${styles.failed} ${styles.videoFailed}`}>
           <Icon name="RotateCw" size={22} />
           <span>{navigator.onLine === false ? "Нет сети" : "Не загрузилось"}</span>
           <span className={styles.failedHint}>Нажмите, чтобы повторить</span>
@@ -85,8 +89,10 @@ export function VideoAttachment({ attachment: a, messageId, sentAt, pendingUploa
           decoding="async"
           fetchPriority={priority ? "high" : "low"}
           style={frameReady ? undefined : { opacity: 0.01 }}
-          onLoad={(e) => learnShape(e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)}
-          onLoadCapture={() => setFrameReady(true)}
+          onLoad={(e) => {
+            learnShape(e.currentTarget.naturalWidth, e.currentTarget.naturalHeight);
+            setFrameReady(true);
+          }}
           // Обложка не загрузилась — берём первый кадр самого ролика.
           onError={() => setPosterBroken(true)}
         />
@@ -95,7 +101,6 @@ export function VideoAttachment({ attachment: a, messageId, sentAt, pendingUploa
           key={bust}
           className={`${styles.poster} ${frameReady ? styles.frameReady : ""}`}
           src={frameSrc.includes("#") ? frameSrc : `${frameSrc.startsWith("blob:") ? frameSrc : withBust(frameSrc, bust)}#t=0.1`}
-          poster={item.thumbUrl}
           preload="metadata"
           muted
           playsInline
@@ -106,15 +111,15 @@ export function VideoAttachment({ attachment: a, messageId, sentAt, pendingUploa
             try { e.currentTarget.currentTime = 0.1; } catch { /* кадр появится после загрузки */ }
           }}
           onLoadedData={() => setFrameReady(true)}
-          onError={() => {
-            setFrameFailed(true);
-            notifyMediaError(a.name, "видео");
-          }}
+          onError={() => setFrameFailed(true)}
         />
       )}
-      {frameFailed ? null : pending || pendingUpload ? (
-        <span className={styles.pendingSpinner} aria-label="Видео обрабатывается" />
-      ) : (
+      {pendingUpload || (!frameFailed && pending) ? (
+        <span className={styles.videoStatus} role="status">
+          <span className={styles.videoStatusSpinner} aria-hidden="true" />
+          {pendingUpload ? "Видео отправляется" : "Видео обрабатывается"}
+        </span>
+      ) : frameFailed ? null : (
         <span className={styles.play}>
           <Icon name="PlayFill" size={26} />
         </span>
