@@ -76,7 +76,7 @@ export function useChatListSync(meId: string) {
         chatCache.removeChat(client, chatId);
         if (path.current === `/chat/${chatId}`) void navigate("/");
       }),
-      ws.on("presence:update", ({ userId, online, lastSeen }) => chatCache.patchOtherUser(client, userId, { online, lastSeen })),
+      ws.on("presence:update", ({ userId, online, lastSeen }) => chatCache.patchOtherUser(client, userId, lastSeen ? { online, lastSeen } : { online })),
       ws.on("contact:updated", (e) => applyContactUpdate(client, meId, e)),
       ws.on("ws:reconnected", catchUp),
       ws.on("chat:join-declined", ({ title }) => toast(`Заявку в «${title ?? "чат"}» отклонили`)),

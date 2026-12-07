@@ -11,7 +11,43 @@ import type { ChatCard, ChatSummary } from "./types";
 type OtherUser = NonNullable<ChatSummary["otherUser"]>;
 
 function updateChats(client: QueryClient, fn: (chats: ChatSummary[]) => ChatSummary[]) {
-  client.setQueryData(chatQueries.list().queryKey, (chats) => (chats ? fn(chats) : chats));
+  client.setQueryData(chatQueries.list().queryKey, (chats) => {
+    if (!chats) return undefined;
+    const updated = fn(chats);
+    return updated === chats ? undefined : updated;
+  });
+}
+
+function patchUser<T extends object>(user: T, patch: Partial<OtherUser>): T {
+  return Object.entries(patch).some(([field, value]) => !Object.is(Reflect.get(user, field), value))
+    ? { ...user, ...patch }
+    : user;
+}
+
+function patchListUser(client: QueryClient, userId: string, patch: Partial<OtherUser>) {
+  updateChats(client, (chats) => {
+    let changed = false;
+    const updated = chats.map((chat) => {
+      if (chat.otherUser?.id !== userId) return chat;
+      const otherUser = patchUser(chat.otherUser, patch);
+      if (otherUser === chat.otherUser) return chat;
+      changed = true;
+      return { ...chat, otherUser };
+    });
+    return changed ? updated : chats;
+  });
+}
+
+function patchCardUser(card: ChatCard | undefined, userId: string, patch: Partial<OtherUser>) {
+  if (!card) return undefined;
+  const other = card.chat.otherUser;
+  const otherUser = other?.id === userId ? patchUser(other, patch) : other;
+  const target = card.members.findIndex((member) => member.id === userId);
+  const oldMember = card.members[target];
+  const member = oldMember && patchUser(oldMember, patch);
+  if (otherUser === other && member === oldMember) return undefined;
+  const members = member && member !== oldMember ? card.members.map((user, i) => i === target ? member : user) : card.members;
+  return { ...card, chat: otherUser === other ? card.chat : { ...card.chat, otherUser }, members };
 }
 
 export const chatCache = {
@@ -72,36 +108,15 @@ export const chatCache = {
     updateChats(client, (chats) => (chats.some((c) => c.id === chatId) ? chats.filter((c) => c.id !== chatId) : chats));
   },
 
-  /** «В сети», имя, аватарка собеседника в личках. */
+  /** Изменившийся профиль обновляем во всех карточках, в которых он встречается. */
   patchOtherUser(client: QueryClient, userId: string, patch: Partial<OtherUser>) {
-    client.setQueriesData<ChatCard>({ queryKey: [...chatQueries.baseKey, "card"] }, (card) => {
-      if (!card) return card;
-      return {
-        ...card,
-        chat: card.chat.otherUser?.id === userId ? { ...card.chat, otherUser: { ...card.chat.otherUser, ...patch } } : card.chat,
-        members: card.members.map((u) => u.id === userId ? { ...u, ...patch } : u),
-      };
-    });
-    updateChats(client, (chats) =>
-      chats.some((c) => c.otherUser?.id === userId)
-        ? chats.map((c) => (c.otherUser?.id === userId ? { ...c, otherUser: { ...c.otherUser, ...patch } as OtherUser } : c))
-        : chats
-    );
+    client.setQueriesData<ChatCard>({ queryKey: [...chatQueries.baseKey, "card"] }, (card) => patchCardUser(card, userId, patch));
+    patchListUser(client, userId, patch);
   },
 
-  /** «В сети» участника или собеседника в открытом чате (карточка GET /api/chats/:id). */
+  /** Статус участника в карточке открытого чата. */
   patchCardUser(client: QueryClient, chatId: string, userId: string, patch: { online?: boolean; lastSeen?: string }) {
-    client.setQueryData(chatQueries.card(chatId).queryKey, (card) => {
-      if (!card) return card;
-      const inMembers = card.members.some((u) => u.id === userId);
-      const isOther = card.chat.otherUser?.id === userId;
-      if (!inMembers && !isOther) return card;
-      return {
-        ...card,
-        chat: isOther ? { ...card.chat, otherUser: { ...card.chat.otherUser, ...patch } as OtherUser } : card.chat,
-        members: inMembers ? card.members.map((u) => (u.id === userId ? { ...u, ...patch } : u)) : card.members,
-      };
-    });
+    client.setQueryData(chatQueries.card(chatId).queryKey, (card) => patchCardUser(card, userId, patch));
   },
 
   isKnown(client: QueryClient, chatId: string) {

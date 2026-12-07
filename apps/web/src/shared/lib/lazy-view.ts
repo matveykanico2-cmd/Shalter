@@ -2,29 +2,23 @@ import { type ComponentType, lazy, type LazyExoticComponent } from "react";
 
 const RELOAD_KEY = "shalter:lazy-reload";
 
-const getReloadPath = () => {
-  try {
-    return sessionStorage.getItem(RELOAD_KEY);
-  } catch {
-    return null;
-  }
-};
+const RELOAD_COOLDOWN_MS = 60_000;
 
-const setReloadPath = (path: string) => {
+function markReload() {
   try {
-    sessionStorage.setItem(RELOAD_KEY, path);
+    const now = Date.now();
+    const path = location.pathname;
+    const raw = sessionStorage.getItem(RELOAD_KEY);
+    if (raw?.startsWith("{")) {
+      const previous = JSON.parse(raw) as { path: string; at: number };
+      if (previous.path === path && now - previous.at < RELOAD_COOLDOWN_MS) return false;
+    }
+    sessionStorage.setItem(RELOAD_KEY, JSON.stringify({ path, at: now }));
+    return true;
   } catch {
-    // Private browsing can disable sessionStorage; ErrorBoundary handles the error.
+    return false;
   }
-};
-
-const clearReloadPath = () => {
-  try {
-    sessionStorage.removeItem(RELOAD_KEY);
-  } catch {
-    // No-op when storage is unavailable.
-  }
-};
+}
 
 const isChunkLoadError = (error: unknown) => {
   const text = error instanceof Error ? `${error.name} ${error.message}` : String(error);
@@ -33,18 +27,16 @@ const isChunkLoadError = (error: unknown) => {
 
 /**
  * После выкладки старый index.html во вкладке может ссылаться на уже удалённый хешированный
- * chunk. Один раз обновляем документ и получаем согласованный index + assets. Повторная ошибка
- * уходит в обычный ErrorBoundary, поэтому цикл перезагрузок невозможен.
+ * chunk. Обновляем документ один раз за короткий промежуток времени. Повторная ошибка
+ * уходит в ErrorBoundary. При отсутствии сети или доступа к sessionStorage сразу показываем ошибку.
  */
 export function lazyView<P extends object>(load: () => Promise<ComponentType<P>>): LazyExoticComponent<ComponentType<P>> {
   return lazy(async () => {
     try {
       const component = await load();
-      clearReloadPath();
       return { default: component };
     } catch (error) {
-      if (isChunkLoadError(error) && getReloadPath() !== location.pathname) {
-        setReloadPath(location.pathname);
+      if (navigator.onLine && isChunkLoadError(error) && markReload()) {
         location.reload();
         await new Promise<never>(() => {});
       }

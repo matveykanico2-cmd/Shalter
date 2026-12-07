@@ -72,7 +72,6 @@ const JUMP_MAX_PAGES = 20;
 // Сохраняем позицию открытого чата между переходами назад/вперёд. Это особенно
 // заметно на телефоне: возврат из профиля или поиска должен вернуть к тому же
 // сообщению, как в Telegram, а не каждый раз к низу ленты.
-const scrollPositions = new Map<string, number>();
 
 export type MessageFeedHandle = {
   /** Прокрутить вниз и держать низ — после своей отправки. */
@@ -228,6 +227,7 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
   }, [data?.messages, leftAt, meId]);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const loadingOlderRef = useRef(false);
+  const retryOlderAt = useRef(0);
   const [highlightId, setHighlightId] = useState<string | null>(null);
   const [viewer, setViewer] = useState<{ items: ViewerItem[]; index: number } | null>(null);
 
@@ -331,13 +331,14 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
   }, [hasScroller]);
 
   const loadOlder = useCallback(async () => {
-    if (loadingOlderRef.current || !data?.hasMore) return;
+    if (loadingOlderRef.current || !data?.hasMore || !navigator.onLine || Date.now() < retryOlderAt.current) return;
     loadingOlderRef.current = true;
     setLoadingOlder(true);
     try {
       await loadOlderHistory(client, chat.id, topic);
     } catch {
-      // Не вышло — попробуем при следующей прокрутке.
+      // Не повторяем сбой на каждом событии прокрутки.
+      retryOlderAt.current = Date.now() + 2000;
     } finally {
       loadingOlderRef.current = false;
       setLoadingOlder(false);
@@ -347,7 +348,6 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
   const onScroll = () => {
     const el = scrollRef.current;
     if (!el) return;
-    scrollPositions.set(scrollPositionKey, el.scrollTop);
     fromBottom.current = el.scrollHeight - el.scrollTop;
     const bottom = fromBottom.current - el.clientHeight < STICK_PX;
     stuck.current = bottom;
@@ -355,12 +355,6 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
     if (el.scrollTop < LOAD_OLDER_PX) void loadOlder();
   };
 
-  useEffect(() => {
-    const el = scrollRef.current;
-    return () => {
-      if (el) scrollPositions.set(scrollPositionKey, el.scrollTop);
-    };
-  }, [scrollPositionKey]);
 
   // Мало сообщений на экран — прокрутки нет, историю догружаем сами.
   useEffect(() => {

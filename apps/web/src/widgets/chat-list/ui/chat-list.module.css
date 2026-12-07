@@ -511,3 +511,17 @@
   background: var(--tw-hover);
   color: var(--color-text);
 }
+
+.dialogLoading {
+  position: absolute;
+  bottom: 76px;
+  right: 16px;
+  z-index: 5;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  pointer-events: none;
+}

@@ -2,7 +2,6 @@ import { type ReactNode, Suspense, useEffect, useState } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router";
 
 import { HomeView } from "@/views/home";
-import { QrScanView } from "@/views/qr-scan";
 
 import { AppShell } from "@/widgets/app-shell";
 import { ChatList } from "@/widgets/chat-list";
@@ -22,6 +21,7 @@ import styles from "./app-routes.module.css";
 import { AtUsername } from "./at-username";
 
 // Экраны загружаются отдельными чанками; остальные разделы подгружаются только при открытии.
+const QrScanView = lazyLoadedView(() => import("@/views/qr-scan").then((m) => m.QrScanView));
 const loadChat = () => import("@/views/chat");
 const ChatView = lazyLoadedView(() => loadChat().then((m) => m.ChatView));
 const CallView = lazyLoadedView(() => import("@/views/call").then((m) => m.CallView));
@@ -71,8 +71,7 @@ const mainRoutes = () => [
   <Route key="discover-channels" path="discover-channels" element={lazyView(<DiscoverChannelsView />)} />,
   <Route key="community" path="community/:id" element={lazyView(<CommunityView />)} />,
   <Route key="folder" path="folder/:code" element={lazyView(<FolderInviteView />)} />,
-  // QR-сканер открывается сразу, без общего серого экрана ожидания чанка.
-  <Route key="qr-scan" path="qr-scan" element={<QrScanView />} />,
+  <Route key="qr-scan" path="qr-scan" element={lazyView(<QrScanView />)} />,
   // Системное «Поделиться»: окно поверх и сразу к чатам.
   <Route key="share" path="share/:token" element={<ShareRoute />} />,
   ...sideRoutes(),

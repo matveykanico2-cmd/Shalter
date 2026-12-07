@@ -9,7 +9,6 @@ import { chatAdsQueries, ChatListSponsoredAd, type ServedAd } from "@/features/c
 import { CreateCommunityDialog } from "@/features/community-editor";
 import { NewChatButton } from "@/features/create-chat";
 import { SearchBox, SearchResults } from "@/features/global-search";
-import { NewBotFlow } from "@/features/my-bots";
 import { StoriesBar } from "@/features/stories";
 
 import { type ChatFolder, ChatRow, type ChatSummary, chatTitle, hasUnread, sortChats, useChatFolders, useChats } from "@/entities/chat";
@@ -20,6 +19,7 @@ import { http, useWsEvent, type WsEvents } from "@/shared/api";
 import { applyUpdate, useAppUpdate } from "@/shared/lib/app-update";
 import { CHAT_TAB_EVENT } from "@/shared/lib/chat-tab-event";
 import { errorText } from "@/shared/lib/error-text";
+import { lazyView } from "@/shared/lib/lazy-view";
 import { useTimeFormat } from "@/shared/lib/time-format";
 import { Icon, Menu, toast } from "@/shared/ui";
 
@@ -36,6 +36,8 @@ const ROW_HEIGHT = 68;
 
 // Загрузки открываются только по кнопке и не должны утяжелять первый чанк списка чатов.
 const DownloadsDialog = lazy(() => import("@/features/downloads").then((m) => ({ default: m.DownloadsDialog })));
+
+const NewBotFlow = lazyView(() => import("@/features/my-bots").then((m) => m.NewBotFlow));
 
 const NO_FOLDERS: ChatFolder[] = [];
 
@@ -513,7 +515,11 @@ export function ChatList({ meId }: { meId: string }) {
         )}
       </div>
       {me && !searching && !showArchive && !panelCommunity ? <NewChatButton me={me} onNewCommunity={() => setCreatingCommunity(true)} onNewBot={() => setCreatingBot(true)} /> : null}
-      {creatingBot ? <NewBotFlow onClose={() => setCreatingBot(false)} /> : null}
+      {creatingBot ? (
+        <Suspense fallback={<p className={styles.dialogLoading} role="status">Загрузка…</p>}>
+          <NewBotFlow onClose={() => setCreatingBot(false)} />
+        </Suspense>
+      ) : null}
       {creatingCommunity ? <CreateCommunityDialog onCreated={(c) => void openCommunity(c.id)} onClose={() => setCreatingCommunity(false)} /> : null}
       {rowMenu && me ? <ChatRowMenu chat={rowMenu.chat} me={me} at={rowMenu.at} onClose={() => setRowMenu(null)} /> : null}
       {tabMenu && externalChats ? <TabMenu at={tabMenu.at} chats={chatsInTab(tabMenu.tabId, externalChats, folders)} onReadAll={(list) => void listActions.readAll(list)} onClose={() => setTabMenu(null)} /> : null}
