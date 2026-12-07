@@ -63,6 +63,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(IncomingCallPlugin.class);
         registerPlugin(AppProxyPlugin.class);
         registerPlugin(RecentPhotosPlugin.class);
+        registerPlugin(DownloadsPlugin.class);
         // Прокси из «Настройки → Прокси» — до первой загрузки страницы.
         AppProxyPlugin.apply(this);
         super.onCreate(savedInstanceState);

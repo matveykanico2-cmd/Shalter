@@ -45,7 +45,8 @@ export function DownloadsDialog({ onClose }: { onClose: () => void }) {
   const all = useDownloads();
   const [tab, setTab] = useState<Tab>("all");
   const [query, setQuery] = useState("");
-  const [open, setOpen] = useState<Download | null>(null);
+  const [openUrl, setOpenUrl] = useState<string | null>(null);
+  const open = all.find((item) => item.url === openUrl);
   const q = query.trim().toLowerCase();
   const items = all.filter((d) => (!q || d.name.toLowerCase().includes(q)) && matchTab(d, tab));
   const media = items.filter((d) => d.kind === "image" || d.kind === "video");
@@ -56,15 +57,16 @@ export function DownloadsDialog({ onClose }: { onClose: () => void }) {
 
   // Фото и видео — общим просмотрщиком, остальное — своим окном поверх.
   if (open && (open.kind === "image" || open.kind === "video")) {
+    const gallery = media.some((item) => item.url === open.url) ? media : [open];
     return (
       <MediaViewer
-        items={media.map((x) => ({ kind: x.kind as "image" | "video", url: x.url, name: x.name, originalUrl: x.url, caption: x.name }))}
-        index={Math.max(0, media.findIndex((x) => x.url === open.url))}
-        onClose={() => setOpen(null)}
+        items={gallery.map((x) => ({ kind: x.kind as "image" | "video", url: x.url, name: x.name, originalUrl: x.url, caption: x.name }))}
+        index={Math.max(0, gallery.findIndex((x) => x.url === open.url))}
+        onClose={() => setOpenUrl(null)}
       />
     );
   }
-  if (open) return <DownloadViewer item={open} onClose={() => setOpen(null)} />;
+  if (open) return <DownloadViewer item={open} onClose={() => setOpenUrl(null)} />;
 
   return createPortal(
     <div className={styles.overlay} onClick={(e) => e.target === e.currentTarget && onClose()}>
@@ -95,7 +97,7 @@ export function DownloadsDialog({ onClose }: { onClose: () => void }) {
                 <button
                   type="button"
                   className={styles.rowMain}
-                  onClick={() => void (d.localUri ? openSavedDownload(d).then((opened) => !opened && setOpen(d)) : setOpen(d))}
+                  onClick={() => void (d.localUri ? openSavedDownload(d).then((opened) => { if (!opened) setOpenUrl(d.url); }, () => setOpenUrl(d.url)) : setOpenUrl(d.url))}
                 >
                   {d.kind === "image" ? (
                     <span className={styles.thumb} style={{ backgroundImage: `url("${d.url}")` }} />
@@ -106,7 +108,7 @@ export function DownloadsDialog({ onClose }: { onClose: () => void }) {
                   )}
                   <span className={styles.info}>
                     <span className={styles.name}>{d.name}</span>
-                    <span className={styles.meta}>{[sizeText(d.size), d.savedPath ? "сохранён" : "", when(d.at)].filter(Boolean).join(" · ")}</span>
+                    <span className={styles.meta}>{[sizeText(d.size), d.savedPath, when(d.at)].filter(Boolean).join(" · ")}</span>
                   </span>
                 </button>
                 {d.chatPath?.startsWith("/chat/") && (

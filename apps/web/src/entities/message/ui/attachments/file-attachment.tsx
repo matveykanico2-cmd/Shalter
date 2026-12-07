@@ -36,7 +36,7 @@ export function FileAttachment(props: Props) {
   // В чате с запретом сохранения файл не скачивается.
   if (!canDownload || !attachment.url) return <div className={styles.file}>{body}</div>;
   return (
-    <a className={styles.file} href={attachment.url} download={attachment.name || "file"} onClick={() => notifyDownloadStart(attachment.name, "файл")}>
+    <a className={styles.file} href={attachment.url} download={attachment.name || "file"} onClick={(event) => { if (!event.defaultPrevented) notifyDownloadStart(attachment.name, "файл"); }}>
       {body}
     </a>
   );

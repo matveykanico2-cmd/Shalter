@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
 import type { Download } from "@/shared/lib/downloads";
-import { Icon } from "@/shared/ui";
+import { openSavedDownload } from "@/shared/lib/native-download";
+import { Button, Icon, toast } from "@/shared/ui";
 
 import styles from "./downloads.module.css";
 
@@ -37,9 +38,11 @@ export function DownloadViewer({ item, onClose }: { item: Download; onClose: () 
       <div className={`${styles.dialog} ${styles.viewer}`} role="dialog" aria-modal="true" aria-label={item.name}>
         <div className={styles.head}>
           <span className={styles.viewerTitle}>{item.name}</span>
-          <a className={styles.iconButton} href={item.url} download={item.name} title="Скачать" aria-label="Скачать">
-            <Icon name="Download" size={20} />
-          </a>
+          {item.kind !== "file" && !item.localUri ? (
+            <a className={styles.iconButton} href={item.url} download={item.name} title="Скачать" aria-label="Скачать">
+              <Icon name="Download" size={20} />
+            </a>
+          ) : null}
           <button type="button" className={styles.iconButton} title="Закрыть" aria-label="Закрыть" onClick={onClose}>
             <Icon name="X" size={20} />
           </button>
@@ -57,7 +60,20 @@ export function DownloadViewer({ item, onClose }: { item: Download; onClose: () 
           ) : (
             <div className={styles.empty}>
               <Icon name="File" size={48} />
-              <p>Этот формат открывается только во внешней программе</p>
+              {item.savedPath ? <p>{item.savedPath}</p> : null}
+              {item.localUri ? (
+                <Button onClick={() => {
+                  const unavailable = () => toast(item.savedPath ? `Откройте файл вручную: ${item.savedPath}` : "Не удалось открыть сохранённый файл");
+                  void openSavedDownload(item).then((opened) => { if (!opened) unavailable(); }, unavailable);
+                }}>
+                  Открыть с помощью приложения
+                </Button>
+              ) : (
+                <>
+                  <p>После сохранения файл можно открыть в системных «Загрузках».</p>
+                  <a className={styles.saveFile} href={item.url} download={item.name}>Сохранить в загрузки</a>
+                </>
+              )}
             </div>
           )}
         </div>

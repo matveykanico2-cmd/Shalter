@@ -1,10 +1,5 @@
-// Скачивание файлов в приложении (Android и iOS), как public/js/lib/nativeDownload.js. WebView сам
-// не скачивает: <a download> там игнорируется (Android) или открывает «Поделиться» и уводит
-// приложение на домашний экран (iOS). Забираем файл изнутри приложения (с cookie сессии):
-// на Android сохраняем в «Документы/Shalter» (не вышло — системное «Поделиться»), на iOS сразу
-// «Поделиться» — там «Сохранить в Файлы» и «Сохранить изображение»: папка «Документы»
-// приложения на iPhone человеку не видна, и «Сохранено» вело в никуда.
-import { type Download,findDownload, markDownloadSaved } from "./downloads";
+// Нативное сохранение перехватывает ссылки download до того, как WebView их откроет.
+import { type Download, findDownload, markDownloadSaved } from "./downloads";
 
 const FOLDER = "Shalter";
 
@@ -13,8 +8,14 @@ type Fs = {
   writeFile: (o: { path: string; data: string; directory: string; recursive?: boolean }) => Promise<{ uri: string }>;
 };
 type Share = { share: (o: { title?: string; text?: string; files?: string[]; dialogTitle?: string }) => Promise<unknown> };
+type AndroidDownloads = {
+  save: (options: { name: string; mime: string; data: string }) => Promise<
+    { uri: string; path: string; unsupported?: false } | { unsupported: true }
+  >;
+  open: (options: { uri: string; name: string }) => Promise<{ opened: boolean }>;
+};
 type CapWindow = Window & {
-  Capacitor?: { isNativePlatform?: () => boolean; getPlatform?: () => string; Plugins?: { Filesystem?: Fs; Share?: Share } };
+  Capacitor?: { isNativePlatform?: () => boolean; isPluginAvailable?: (name: string) => boolean; getPlatform?: () => string; Plugins?: { Filesystem?: Fs; Share?: Share; ShalterDownloads?: AndroidDownloads } };
   shalterDesktop?: { openFile?: (path: string) => Promise<unknown> };
 };
 
@@ -22,14 +23,21 @@ function plugins() {
   const cap = (window as CapWindow).Capacitor;
   if (!cap?.isNativePlatform?.()) return null;
   const fs = cap.Plugins?.Filesystem;
-  return fs ? { fs, share: cap.Plugins?.Share ?? null, ios: cap.getPlatform?.() === "ios" } : null;
+  const android = cap.getPlatform?.() === "android" && cap.isPluginAvailable?.("ShalterDownloads")
+    ? cap.Plugins?.ShalterDownloads ?? null
+    : null;
+  return fs ? { fs, share: cap.Plugins?.Share ?? null, android, ios: cap.getPlatform?.() === "ios" } : null;
 }
 
 type Plugins = NonNullable<ReturnType<typeof plugins>>;
 
-const safeName = (name: string) =>
+function safeName(name: string) {
   // eslint-disable-next-line no-control-regex
-  name.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "_").trim().slice(0, 120) || "file";
+  const clean = name.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "_").trim();
+  if (!clean || clean === "." || clean === "..") return "file";
+  const extension = clean.match(/\.[a-z0-9]{1,16}$/i)?.[0] ?? "";
+  return clean.length <= 120 ? clean : clean.slice(0, 120 - extension.length) + extension;
+}
 
 function blobToBase64(blob: Blob) {
   return new Promise<string>((resolve, reject) => {
@@ -48,8 +56,13 @@ async function shareFile(p: Plugins, data: string, file: string) {
 async function save(p: Plugins, pending: Promise<Response>, name: string, notify: (text: string) => void) {
   const res = await pending;
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const data = await blobToBase64(await res.blob());
+  const blob = await res.blob();
+  const data = await blobToBase64(blob);
   const file = safeName(name);
+  if (p.android) {
+    const saved = await p.android.save({ name: file, mime: blob.type, data });
+    if (!saved.unsupported) return saved;
+  }
   if (p.ios && p.share) {
     // Закрыли «Поделиться», ничего не выбрав, — это не ошибка.
     await shareFile(p, data, file).catch((err: unknown) => {
@@ -86,6 +99,10 @@ export async function openSavedDownload(item: Pick<Download, "localUri" | "name"
     return true;
   }
   const p = plugins();
+  if (p?.android) {
+    const { opened } = await p.android.open({ uri: item.localUri, name: item.name });
+    return opened;
+  }
   if (!p?.share) return false;
   await p.share.share({ title: item.name, files: [item.localUri], dialogTitle: "Открыть или изменить файл" });
   return true;
@@ -123,26 +140,36 @@ export function installNativeDownloads(notify: (text: string) => void) {
   const p = plugins();
   if (!p) return () => {};
   // Фаза захвата: раньше обработчиков самих ссылок и до того, как временную blob:-ссылку отзовут.
+  const inFlight = new Set<string>();
   const onClick = (e: MouseEvent) => {
     const a = (e.target as Element | null)?.closest?.<HTMLAnchorElement>("a[download]");
     if (!a?.href) return;
     e.preventDefault();
-    const name = a.getAttribute("download") || decodeURIComponent(new URL(a.href, location.href).pathname.split("/").pop() || "file");
-    const old = findDownload(a.href);
+    const url = a.href;
+    const fallback = new URL(url).pathname.split("/").pop() || "file";
+    let name = a.download || fallback;
+    if (!a.download) {
+      try { name = decodeURIComponent(name); } catch { /* Имя может содержать одиночный %. */ }
+    }
+    const old = findDownload(url);
     if (old?.localUri) {
       notify("Файл уже сохранён — открываем сохранённую копию");
-      void openSavedDownload(old).catch(() => notify(`Файл сохранён: ${old.savedPath ?? old.name}`));
+      const showPath = () => notify(`Откройте сохранённый файл: ${old.savedPath ?? old.name}`);
+      void openSavedDownload(old).then((opened) => { if (!opened) showPath(); }, showPath);
       return;
     }
-    const pending = fetch(a.href, { credentials: "same-origin" });
+    if (inFlight.has(url)) return;
+    inFlight.add(url);
+    const pending = fetch(url, { credentials: "same-origin" });
     notify("Скачиваем…");
     save(p, pending, name, notify)
       .then((saved) => {
         if (!saved) return;
-        markDownloadSaved(a.href, saved.uri, saved.path, name);
+        markDownloadSaved(url, saved.uri, saved.path, name);
         notify(`Файл сохранён: ${saved.path}. Откройте его в «Загрузках»`);
       })
-      .catch((err: unknown) => notify(`Не удалось скачать: ${err instanceof Error ? err.message : String(err)}`));
+      .catch((err: unknown) => notify(`Не удалось скачать: ${err instanceof Error ? err.message : String(err)}`))
+      .finally(() => inFlight.delete(url));
   };
   document.addEventListener("click", onClick, true);
   return () => document.removeEventListener("click", onClick, true);

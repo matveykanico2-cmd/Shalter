@@ -177,3 +177,16 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.saveFile {
+  border-radius: 12px;
+  padding: 10px 16px;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.saveFile:hover {
+  filter: brightness(1.08);
+}

@@ -45,8 +45,9 @@ export function kindOf(name = "", mime = ""): DownloadKind {
 export function recordDownload({ url, name, size, mime }: { url: string; name?: string; size?: number; mime?: string }) {
   if (!url || url.startsWith("blob:") || url.startsWith("data:")) return;
   const fileName = name || url.split("/").pop() || "file";
-  const entry: Download = { url, name: fileName, size: size || 0, kind: kindOf(fileName, mime), at: Date.now(), chatPath: location.pathname };
-  write([entry, ...read().filter((d) => d.url !== url)]);
+  const saved = findDownload(url);
+  const entry: Download = { localUri: saved?.localUri, savedPath: saved?.savedPath, url, name: fileName, size: size || 0, kind: kindOf(fileName, mime), at: Date.now(), chatPath: location.pathname };
+  write([entry, ...read().filter((d) => d.url !== url && d !== saved)]);
 }
 
 export const findDownload = (url: string) => read().find((d) => d.url === url || new URL(d.url, location.origin).href === new URL(url, location.origin).href);
