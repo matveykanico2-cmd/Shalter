@@ -258,7 +258,7 @@ export function ChatList({ meId }: { meId: string }) {
     // Пять строк с каждой стороны скрывают подгрузку при быстром свайпе, не удерживая
     // десятки превью медиа в DOM на слабом телефоне.
     overscan: 6,
-    getItemKey: (i) => rowKey(rows[i]!),
+    getItemKey: (i) => rows[i] ? rowKey(rows[i]) : i,
   });
 
   // На телефоне колонка списка получает display:none, пока открыт чат. ResizeObserver
@@ -354,6 +354,15 @@ export function ChatList({ meId }: { meId: string }) {
     didInitialScroll.current = true;
     virtualizer.scrollToOffset(0, { align: "start" });
   }, [virtualizer, rows.length]);
+
+  const virtualRows = virtualizer.getVirtualItems().filter((item) => rows[item.index]);
+  // Некоторые WebView сообщают нулевую высоту колонки при возврате из чата.
+  // Первые строки доступны и до того, как виртуализатор снова измерит область.
+  const visibleRows = virtualRows.length ? virtualRows : rows.slice(0, 12).map((row, index) => ({
+    key: rowKey(row),
+    index,
+    start: index * ROW_HEIGHT,
+  }));
 
   const archivedCount = externalChats?.filter((c) => c.archived).length ?? 0;
 
@@ -533,8 +542,8 @@ export function ChatList({ meId }: { meId: string }) {
         ) : rows.length === 0 ? (
           <Empty title={showArchive ? null : unreadOnly ? "Всё прочитано" : "Здесь пока пусто"} text={emptyText(showArchive, unreadOnly, activeTab, folders)} />
         ) : (
-          <div className={styles.rows} style={{ height: virtualizer.getTotalSize() }}>
-            {virtualizer.getVirtualItems().map((item) => {
+          <div className={styles.rows} style={{ height: virtualizer.getTotalSize() || rows.length * ROW_HEIGHT }}>
+            {visibleRows.map((item) => {
               const row = rows[item.index]!;
               return (
                 <GlideRow

@@ -1,3 +1,5 @@
+import { readCachedSession, rememberSession } from "@/entities/session";
+
 import { ws } from "@/shared/api";
 import { errorText } from "@/shared/lib/error-text";
 import { toast } from "@/shared/ui";
@@ -17,12 +19,12 @@ export async function switchAccount(userId: string, { to }: { to?: string } = {}
   switching = true;
   document.body.setAttribute("aria-busy", "true");
   try {
+    const { user } = await switchAccountRequest(userId);
     ws.stop();
-    await switchAccountRequest(userId);
+    rememberSession({ user, accounts: readCachedSession()?.accounts ?? [] });
   } catch (err) {
     switching = false;
     document.body.removeAttribute("aria-busy");
-    ws.start();
     toast(errorText(err, "Не удалось переключить аккаунт"), { error: true });
     return;
   }

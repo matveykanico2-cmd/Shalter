@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ws } from "@/shared/api";
@@ -109,6 +109,30 @@ describe("список чатов в оболочке", () => {
     expect(await screen.findByRole("heading", { name: "Семья" })).toBeTruthy();
     expect(window.location.pathname).toBe("/chat/c_group0001");
     expect(row.getAttribute("aria-current")).toBe("page");
+  });
+
+  it("при смене аккаунта в другой вкладке загружает его чаты и сбрасывает поиск", async () => {
+    const other = { id: "u_other1234", name: "Олег" };
+    let active = ME;
+    fakeApi({
+      "GET /api/auth/session": () => ({ body: { user: active, accounts: [] } }),
+      "GET /api/bootstrap": () => active === ME ? bootstrap : { body: {
+        ...bootstrap.body,
+        chats: [{ ...group, id: "c_other0001", title: "Работа", memberIds: [other.id] }],
+      } },
+      "GET /api/communities/joined": { body: { communities: [] } },
+    });
+    const clock = vi.spyOn(Date, "now");
+    const now = Date.now();
+    render(<App />);
+    expect(await screen.findByRole("button", { name: /Семья/ })).toBeTruthy();
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "Семья" } });
+    active = other;
+    clock.mockReturnValue(now + 6000);
+    fireEvent(window, new Event("focus"));
+    await waitFor(() => expect(screen.queryByRole("button", { name: /Семья/ })).toBeNull());
+    expect(await screen.findByRole("button", { name: /Работа/ })).toBeTruthy();
+    expect((screen.getByRole("searchbox") as HTMLInputElement).value).toBe("");
   });
 
   it("неизвестный чат — «Чат не найден»", async () => {

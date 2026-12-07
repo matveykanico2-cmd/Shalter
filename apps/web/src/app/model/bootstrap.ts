@@ -21,6 +21,7 @@ export const bootstrapQuery = (client: QueryClient, userId: string) =>
         void client.invalidateQueries({ queryKey: chatQueries.list().queryKey });
         throw err;
       });
+      if (signal.aborted) throw signal.reason;
       client.setQueryData(chatQueries.list().queryKey, data.chats);
       client.setQueryData(chatQueries.folders().queryKey, data.folders);
       // Те же настройки, что GET /api/settings (getSettings); схема bootstrap описывает их не целиком.
@@ -36,7 +37,10 @@ export const bootstrapQuery = (client: QueryClient, userId: string) =>
 export type CachedChats = { chats: ChatSummary[]; folders?: ChatFolder[] };
 
 export function readCachedChats(userId: string) {
-  return readCache<CachedChats>("chats", userId);
+  const cached = readCache<CachedChats>("chats", userId);
+  if (!Array.isArray(cached?.chats) || cached.chats.some((chat) => typeof chat?.id !== "string")) return null;
+  const folders = Array.isArray(cached.folders) ? cached.folders.filter((folder) => typeof folder?.id === "string" && Array.isArray(folder.chatIds)) : [];
+  return { chats: cached.chats, folders };
 }
 
 /**

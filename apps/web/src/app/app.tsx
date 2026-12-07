@@ -5,6 +5,7 @@ import { RouterProvider } from "react-router";
 import { useBan } from "@/shared/api";
 import { AskHost, BrowserHost, Toaster } from "@/shared/ui";
 
+import { hideBootSplash } from "./model/boot-splash";
 import { createQueryClient } from "./providers/query-client";
 import { AppErrorBoundary } from "./ui/app-error-boundary";
 import { BanScreen } from "./ui/ban-screen";
@@ -15,6 +16,7 @@ export function App() {
   const [router] = useState(createRouter);
   useEffect(() => () => router.dispose(), [router]);
   const ban = useBan();
+  useEffect(() => { if (ban) hideBootSplash(); }, [ban]);
   return (
     <AppErrorBoundary>
       <QueryClientProvider client={queryClient}>

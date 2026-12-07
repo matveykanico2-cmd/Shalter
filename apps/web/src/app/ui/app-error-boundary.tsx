@@ -1,6 +1,8 @@
-import { Component, type ErrorInfo, type ReactNode } from "react";
+import { Component, type ErrorInfo, type ReactNode, useEffect } from "react";
 
 import { browserNavigateBack } from "@/shared/lib/navigate-back";
+
+import { hideBootSplash } from "../model/boot-splash";
 
 import styles from "./app-error-boundary.module.css";
 
@@ -26,6 +28,7 @@ export class AppErrorBoundary extends Component<Props, State> {
 
 /** Также используется errorElement роутера для ошибок внутри экранов. */
 export function AppErrorScreen() {
+  useEffect(() => hideBootSplash(), []);
   return (
     <main className={styles.screen} role="alert">
       <h1>Не удалось открыть экран</h1>

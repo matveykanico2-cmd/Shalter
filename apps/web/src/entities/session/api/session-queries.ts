@@ -26,7 +26,7 @@ export function readCachedSession(): Session | null {
   }
 }
 
-function rememberSession(session: Session) {
+export function rememberSession(session: Session) {
   try {
     if (session.user) localStorage.setItem(OFFLINE_SESSION_KEY, JSON.stringify({ user: session.user, accounts: session.accounts ?? [] }));
     else localStorage.removeItem(OFFLINE_SESSION_KEY);

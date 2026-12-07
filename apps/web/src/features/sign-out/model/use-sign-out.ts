@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { sessionQueries } from "@/entities/session";
+import { rememberSession, sessionQueries } from "@/entities/session";
 
 import { ws } from "@/shared/api";
 import { errorText } from "@/shared/lib/error-text";
@@ -26,7 +26,10 @@ export function useSignOut(meId: string) {
     if (current) ws.stop();
     try {
       const { remaining } = await signOut(uid);
-      clearCache();
+      if (current) {
+        clearCache();
+        rememberSession({ user: null, accounts: [] });
+      }
       if (current && remaining.length) {
         // Остался другой аккаунт — он теперь текущий: страница загружается заново под ним.
         window.location.reload();

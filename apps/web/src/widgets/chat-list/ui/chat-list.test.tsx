@@ -127,6 +127,12 @@ afterEach(() => {
 });
 
 describe("список чатов", () => {
+  it("показывает чаты, когда WebView ещё сообщает нулевую высоту колонки", async () => {
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(0);
+    renderList([chat({ title: "Доступный чат" })]);
+    expect(await screen.findByRole("button", { name: /Доступный чат/ })).toBeTruthy();
+  });
+
   it("показывает оплаченный рекламный слот среди чатов и учитывает клик", async () => {
     const { calls } = fakeApi({
       "GET /api/ads/serve?placement=chats": { body: { ad: { id: "ad_1_x", title: "Курсы", text: "Учимся рисовать", url: "https://ads.test/", imageUrl: null } } },

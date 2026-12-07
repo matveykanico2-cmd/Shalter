@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { Navigate, useLocation, useSearchParams } from "react-router";
 
 import { SignInView } from "@/views/sign-in";
@@ -7,7 +7,7 @@ import { SignInView } from "@/views/sign-in";
 import { rememberPendingShare } from "@/features/share-inbox";
 
 import { chatPreview, chatQueries, type ChatSummary,chatTitle } from "@/entities/chat";
-import { readCachedSession, type SelfUser, useSession } from "@/entities/session";
+import { readCachedSession, type SelfUser, sessionQueries, useSession } from "@/entities/session";
 
 import { hideBootSplash } from "../model/boot-splash";
 import { bootstrapQuery, persistChats, readCachedChats, restoreCachedChats } from "../model/bootstrap";
@@ -25,6 +25,17 @@ import { Splash } from "./splash";
 export function RequireSession() {
   const { data, isPending, isError, refetch } = useSession();
   const client = useQueryClient();
+  const userId = data?.user?.id ?? null;
+  const [mountedUserId, setMountedUserId] = useState(userId);
+  useLayoutEffect(() => {
+    if (userId === mountedUserId) return;
+    if (mountedUserId) {
+      // Старая оболочка уже снята. Удаляем её запросы до монтирования экранов нового аккаунта.
+      client.removeQueries({ predicate: (query) => query.queryKey[0] !== sessionQueries.baseKey[0] });
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- открываем оболочку только после очистки старых запросов
+    setMountedUserId(userId);
+  }, [client, mountedUserId, userId]);
   // Открытая вкладка могла пережить выход/вход в другом окне — сверяем с сервером.
   useEffect(() => {
     // Начальная сессия уже запрошена useSession; не дублируем её сразу при mount.
@@ -34,8 +45,8 @@ export function RequireSession() {
       if (now - lastCheck < 5000 || document.visibilityState === "hidden") return;
       lastCheck = now;
       void refetch().then((result) => {
-        if (result.data?.user) {
-          void client.invalidateQueries({ queryKey: ["bootstrap", result.data.user.id] });
+        if (userId && result.data?.user?.id === userId) {
+          void client.invalidateQueries({ queryKey: ["bootstrap", userId] });
           void client.invalidateQueries({ queryKey: ["chats"] });
         }
       });
@@ -46,7 +57,7 @@ export function RequireSession() {
       window.removeEventListener("focus", refresh);
       document.removeEventListener("visibilitychange", refresh);
     };
-  }, [client, refetch]);
+  }, [client, refetch, userId]);
   useHideSplash(!isPending);
   const { pathname, search, hash } = useLocation();
   if (isPending) {
@@ -57,6 +68,7 @@ export function RequireSession() {
     }
     return <Splash />;
   }
+  if (userId !== mountedUserId) return <Splash />;
   if (isError && (typeof navigator === "undefined" || navigator.onLine !== false || !data?.user)) {
     // Сервер недоступен: не выкидываем на вход, а предлагаем повторить.
     return <OfflineState retry={() => void refetch()} />;
@@ -67,7 +79,7 @@ export function RequireSession() {
     const next = `${pathname}${search}${hash}`;
     return <Navigate to={`/login?next=${encodeURIComponent(next)}`} replace />;
   }
-  return <SignedIn user={data.user} />;
+  return <SignedIn key={data.user.id} user={data.user} />;
 }
 
 function CachedStartup({ chats, meId }: { chats: ChatSummary[]; meId: string }) {

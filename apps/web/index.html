@@ -87,6 +87,21 @@
       background: var(--bs-bg);
       transition: opacity 0.25s ease, visibility 0.25s ease;
     }
+    #boot-recovery {
+      color: var(--bs-fg);
+      font: 16px system-ui, sans-serif;
+      padding: 24px;
+      text-align: center;
+    }
+    #boot-retry {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 18px;
+      background: #fff;
+      color: #242433;
+      font: inherit;
+      cursor: pointer;
+    }
     /* Во время анимации выхода заставка уже не должна перехватывать клики по приложению. */
     #boot-splash[data-hiding="1"] { pointer-events: none; }
     @media (prefers-color-scheme: dark) {
@@ -176,6 +191,11 @@
       </svg>
     </div>
     <div class="bs-word" aria-label="Shalter"></div>
+    <div id="boot-recovery" hidden role="alert">
+      <strong>Не удалось загрузить Shalter</strong>
+      <p>Проверьте подключение и повторите попытку.</p>
+      <button type="button" id="boot-retry">Загрузить снова</button>
+    </div>
   </div>
   <script>
     // Lightweight boot splash - CSS-driven animation, no heavy JS math
@@ -234,20 +254,28 @@
         }
       }
     } catch (e) {}
-    // Приложение убирает заставку после первой отрисовки экрана (app/model/boot-splash.ts);
-    // на случай сбоя (модуль не догрузился на плохой сети) — не дольше 3 с.
-    function killSplash() {
-      try {
-        var s = document.getElementById("boot-splash");
-        if (s) s.remove();
-      } catch (e) {}
-    }
-    setTimeout(killSplash, 3000);
-    // Необработанная ошибка при загрузке не должна оставить пользователя под заставкой.
-    window.addEventListener("error", killSplash);
-    window.addEventListener("unhandledrejection", killSplash);
+    // Если загрузка кода прервалась, сохраняем экран с возможностью повторить.
+    (function () {
+      var pending = setTimeout(showRecovery, 12000);
+      document.getElementById("boot-retry").addEventListener("click", function () { location.reload(); });
+      function showRecovery() {
+        var root = document.getElementById("root");
+        var splash = document.getElementById("boot-splash");
+        var recovery = document.getElementById("boot-recovery");
+        if (!splash || !root || root.firstElementChild || !recovery) return;
+        splash.querySelector(".bs-logo").style.display = "none";
+        splash.querySelector(".bs-word").style.display = "none";
+        recovery.hidden = false;
+      }
+      window.addEventListener("error", function (event) {
+        if (event.target && event.target.id === "app-entry") {
+          clearTimeout(pending);
+          showRecovery();
+        }
+      }, true);
+    })();
   </script>
   <div id="root"></div>
-  <script type="module" src="/src/app/main.tsx"></script>
+  <script id="app-entry" type="module" src="/src/app/main.tsx"></script>
 </body>
 </html>
