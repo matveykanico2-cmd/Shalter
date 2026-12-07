@@ -103,3 +103,19 @@ test("узкий экран: чат и список остаются читае�
   }
   await expect(chatRow(page, title)).toBeVisible();
 });
+
+test("быстрая прокрутка списка: строки сохраняют высоту и не перекрывают соседей", async ({ newUser, openAs }) => {
+  const alice = await newUser("Алиса");
+  const boris = await newUser("Борис");
+  for (let i = 0; i < 12; i++) await createGroup(alice, [boris], { title: `Список ${i + 1}` });
+  const { page } = await openAs(alice.api, "/");
+  await page.setViewportSize({ width: 360, height: 640 });
+  const list = page.getByRole("list", { name: "Список чатов" });
+  const slots = list.locator("[data-row-key]");
+  await expect(slots.first()).toBeVisible();
+  await list.evaluate((element) => { element.scrollTop = element.scrollHeight; });
+  await expect.poll(() => slots.evaluateAll((elements) => {
+    const boxes = elements.map((element) => element.getBoundingClientRect());
+    return boxes.length >= 2 && boxes.every((box, i) => i === 0 || boxes[i - 1]!.bottom <= box.top + 0.1);
+  })).toBe(true);
+});

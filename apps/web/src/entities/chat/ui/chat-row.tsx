@@ -158,6 +158,7 @@ export function ChatRow({ chat, meId, onMenu, onSwipe, community, openPath }: Pr
         <span className={styles.avatarWrap}>
           <Avatar
             size={54}
+            quiet={isLowEndDevice()}
             name={chat.otherUser?.name ?? title}
             color={chat.otherUser?.avatarColor ?? chat.avatarColor}
             image={chat.otherUser?.avatarImage ?? chat.avatarImage}
@@ -192,23 +193,25 @@ export function ChatRow({ chat, meId, onMenu, onSwipe, community, openPath }: Pr
           <span className={chat.secret ? `${styles.title} ${styles.secret}` : styles.title} translate="no">
             <EmojiText text={title} />
           </span>
-          {verified ? (
-            <span className={styles.verified} title="Аккаунт подтверждён администрацией Shalter">
-              <Icon name="Verified" size={13} />
-            </span>
-          ) : null}
-          {chat.otherUser?.isDeveloper ? (
-            <span className={styles.verified} title="Разработчик Shalter">
-              <Icon name="Code" size={13} />
-            </span>
-          ) : null}
-          {chat.otherUser?.isPremium ? (
-            <span className={styles.premium} title="Shalter Premium">
-              <Icon name="Star" size={14} />
-            </span>
-          ) : null}
-          <ProfileStatusBadge user={statusOf(chat)} size={15} />
-          {chat.type === "dm" && chat.otherUser?.safetyLabel ? <SafetyBadge label={chat.otherUser.safetyLabel} mini /> : null}
+          <span className={styles.titleBadges}>
+            {verified ? (
+              <span className={styles.verified} title="Аккаунт подтверждён администрацией Shalter">
+                <Icon name="Verified" size={13} />
+              </span>
+            ) : null}
+            {chat.otherUser?.isDeveloper ? (
+              <span className={styles.verified} title="Разработчик Shalter">
+                <Icon name="Code" size={13} />
+              </span>
+            ) : null}
+            {chat.otherUser?.isPremium ? (
+              <span className={styles.premium} title="Shalter Premium">
+                <Icon name="Star" size={14} />
+              </span>
+            ) : null}
+            <ProfileStatusBadge user={statusOf(chat)} size={15} />
+            {chat.type === "dm" && chat.otherUser?.safetyLabel ? <SafetyBadge label={chat.otherUser.safetyLabel} mini /> : null}
+          </span>
           <span className={styles.time}>{chat.lastMessage ? timeLabel(chat.lastMessage.createdAt) : ""}</span>
         </span>
         <span className={styles.line}>

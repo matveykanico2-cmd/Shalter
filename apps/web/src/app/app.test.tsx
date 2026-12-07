@@ -135,6 +135,24 @@ describe("список чатов в оболочке", () => {
     expect((screen.getByRole("searchbox") as HTMLInputElement).value).toBe("");
   });
 
+  it("временная ошибка открытия чата позволяет повторить запрос", async () => {
+    let attempts = 0;
+    fakeApi({
+      "GET /api/auth/session": { body: { user: ME, accounts: [] } },
+      "GET /api/bootstrap": bootstrap,
+      "GET /api/communities/joined": { body: { communities: [] } },
+      "GET /api/chats/c_direct": () => ++attempts === 1
+        ? { status: 408, body: { error: "timeout" } }
+        : { body: { chat: { ...group, id: "c_direct", title: "Новый чат", permissions: null }, members: [] } },
+      "GET /api/chats/c_direct/messages?limit=60": { body: { messages: [], hasMore: false, replyTargets: {} } },
+    });
+    window.history.replaceState(null, "", "/chat/c_direct");
+    render(<App />);
+    expect(await screen.findByText("Не удалось открыть чат")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Повторить" }));
+    expect(await screen.findByRole("heading", { name: "Новый чат" })).toBeTruthy();
+  });
+
   it("неизвестный чат — «Чат не найден»", async () => {
     fakeApi({ "GET /api/auth/session": { body: { user: ME, accounts: [] } }, "GET /api/bootstrap": bootstrap, "GET /api/communities/joined": { body: { communities: [] } } });
     window.history.replaceState(null, "", "/chat/c_nope");

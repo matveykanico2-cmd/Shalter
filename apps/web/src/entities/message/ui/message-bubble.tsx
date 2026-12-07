@@ -4,6 +4,7 @@ import { GiftMessage, type MessageGift } from "@/entities/gift/@x/message";
 
 import type { Sticker } from "@/shared/lib/anim";
 import { copyText } from "@/shared/lib/clipboard";
+import { isLowEndDevice } from "@/shared/lib/device-profile";
 import { useLongPress } from "@/shared/lib/use-long-press";
 import { Avatar, Icon } from "@/shared/ui";
 
@@ -551,10 +552,10 @@ export function MessageBubble(props: Props) {
           {showAvatar && sender ? (
             onOpenProfile && !m.anonymous ? (
               <button type="button" className={styles.avatarButton} title={`Профиль: ${sender.name}`} onClick={() => onOpenProfile(sender.id)}>
-                <Avatar size={34} name={sender.name} color={sender.avatarColor} image={sender.avatarImage} emoji={sender.avatarEmoji} />
+                <Avatar size={34} quiet={isLowEndDevice()} name={sender.name} color={sender.avatarColor} image={sender.avatarImage} emoji={sender.avatarEmoji} />
               </button>
             ) : (
-              <Avatar size={34} name={sender.name} color={sender.avatarColor} image={sender.avatarImage} emoji={sender.avatarEmoji} />
+              <Avatar size={34} quiet={isLowEndDevice()} name={sender.name} color={sender.avatarColor} image={sender.avatarImage} emoji={sender.avatarEmoji} />
             )
           ) : null}
         </span>
@@ -740,7 +741,7 @@ function ReactionPill({ reaction: r, own, play, disabled, userOf, showAvatars = 
         <span className={styles.reactionAvatars}>
           {avatars.map((u) => (
             <span key={u.id} className={styles.reactionAvatar} title={u.name}>
-              <Avatar size={16} name={u.name} color={u.avatarColor} image={u.avatarImage} emoji={u.avatarEmoji} />
+              <Avatar size={16} quiet={isLowEndDevice()} name={u.name} color={u.avatarColor} image={u.avatarImage} emoji={u.avatarEmoji} />
             </span>
           ))}
         </span>

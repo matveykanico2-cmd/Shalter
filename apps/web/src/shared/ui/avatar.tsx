@@ -14,6 +14,8 @@ type Props = {
   sticker?: boolean;
   size?: number;
   online?: boolean;
+  /** На слабых устройствах в прокручиваемых списках используем статический аватар. */
+  quiet?: boolean;
   onClick?: () => void;
 };
 
@@ -34,7 +36,8 @@ const initials = (name: string) =>
 export const AVATAR_STICKER_PREFIX = "sticker:";
 export const AVATAR_VIDEO_PREFIX = "video:";
 
-export function Avatar({ name, color, image: photo, emoji: rawEmoji, sticker: stickerProp = false, size = 44, online = false, onClick }: Props) {
+export function Avatar({ name, color, image: photo, emoji: rawEmoji, sticker: stickerProp = false, size = 44, online = false, quiet = false, onClick }: Props) {
+  const [loaded, setLoaded] = useState<string | null>(null);
   const [broken, setBroken] = useState<string | null>(null);
   const stickerUrl = rawEmoji?.startsWith(AVATAR_STICKER_PREFIX) ? rawEmoji.slice(AVATAR_STICKER_PREFIX.length) : null;
   const emoji = stickerUrl ? null : rawEmoji;
@@ -44,25 +47,37 @@ export function Avatar({ name, color, image: photo, emoji: rawEmoji, sticker: st
   const showImage = !emoji && !!image && !sticker && broken !== image;
   const showSticker = !emoji && !!image && sticker && broken !== image;
   const background = color ?? "var(--color-accent)";
+  const fallback = (
+    <span className={styles.fallback} translate="no" style={{ background, color: background === "transparent" ? "var(--color-text)" : undefined, fontSize: size * 0.5 }}>
+      {emoji ? <span className={styles.emojiBg}>{emoji}</span> : initials(name) || "?"}
+    </span>
+  );
   return (
     <span className={styles.avatar} style={{ width: size, height: size, cursor: onClick ? "pointer" : undefined }} onClick={(e) => { if (onClick) { e.stopPropagation(); onClick(); } }}>
-      {emoji && hasAnimatedEmoji(emoji) ? (
+      {emoji && !quiet && hasAnimatedEmoji(emoji) ? (
         <span className={styles.emojiAvatar} style={{ background }}>
           <DomNode key={`animated:${emoji}`} create={() => renderAnimatedEmoji(emoji, { size: size * 0.82, replay: true })} />
         </span>
       ) : showImage ? (
-        <img className={styles.image} src={image} alt="" loading="lazy" decoding="async" onError={() => setBroken(image)} />
-      ) : videoUrl && broken !== photo ? (
+        <>
+          {loaded !== image ? fallback : null}
+          <img
+            className={loaded === image ? styles.image : `${styles.image} ${styles.pendingImage}`}
+            src={image}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            onLoad={() => setLoaded(image)}
+            onError={() => setBroken(image)}
+          />
+        </>
+      ) : !quiet && videoUrl && broken !== photo ? (
         <video className={styles.video} src={videoUrl} muted loop autoPlay playsInline onError={() => setBroken(photo ?? null)} />
       ) : showSticker ? (
         <span className={styles.stickerWrap} style={{ background }}>
           <img className={styles.sticker} src={image} alt="" loading="lazy" decoding="async" onError={() => setBroken(image)} />
         </span>
-      ) : (
-        <span className={styles.fallback} translate="no" style={{ background, color: background === "transparent" ? "var(--color-text)" : undefined, fontSize: size * 0.5 }}>
-          {emoji ? <span className={styles.emojiBg}>{emoji}</span> : initials(name) || "?"}
-        </span>
-      )}
+      ) : fallback}
       {online ? <span className={styles.online} style={{ width: size * 0.28, height: size * 0.28 }} /> : null}
     </span>
   );

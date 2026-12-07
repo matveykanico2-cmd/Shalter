@@ -238,10 +238,8 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
     estimateSize: () => ROW_ESTIMATE,
     // Небольшой запас сглаживает быстрый свайп: следующий экран уже измерен,
     // но в DOM не держатся десятки тяжёлых пузырьков с медиа и реакциями.
-    // На телефонах лишние тяжёлые пузырьки (медиа, реакции, превью) в DOM
-    // заметно тормозят быстрый свайп. Держим небольшой запас, десктопу оставляем больше.
-    overscan: typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches ? 3 : 6,
-    getItemKey: (i) => rows[i]!.key,
+    overscan: 6,
+    getItemKey: (i) => rows[i]?.key ?? i,
     // При prepend старой страницы сохраняем первую видимую строку и её смещение.
     // Виртуализатор также компенсирует уточнение высоты динамических пузырей, поэтому
     // лента не делает отдельный скачок после того, как медиа и Markdown измерились.
@@ -541,7 +539,8 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
         ) : (
           <div className={showsBotThinking ? `${styles.rows} ${styles.rowsWithThinking}` : styles.rows} style={{ height: totalSize }}>
             {virtualizer.getVirtualItems().map((item) => {
-              const row = rows[item.index]!;
+              const row = rows[item.index];
+              if (!row) return null;
               return (
                 <div key={item.key} ref={virtualizer.measureElement} data-index={item.index} className={styles.slot} style={{ top: item.start }}>
                   {row.kind === "day" ? (

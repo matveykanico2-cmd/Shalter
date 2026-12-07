@@ -25,7 +25,7 @@ import { inTopic, type Message, type MessageLinkHandlers, MessageLinks, type Top
 import { type SelfUser, useSession } from "@/entities/session";
 import { chatWallpaper, useSettings } from "@/entities/settings";
 
-import { useWsEvent } from "@/shared/api";
+import { ApiError, useWsEvent } from "@/shared/api";
 import { navigateBack } from "@/shared/lib/navigate-back";
 import { Button, ScreenLoader, wallpaperProps } from "@/shared/ui";
 
@@ -54,11 +54,15 @@ export function ChatView() {
   const chat = card.data?.chat ?? listed.data ?? null;
 
   if (!me) return null;
-  if (!chat) {
-    if (listed.isPending || card.isPending) return <ScreenLoader />;
+  const unavailable = card.error instanceof ApiError && [403, 404].includes(card.error.status);
+  if (!chat || unavailable) {
+    const offline = card.fetchStatus === "paused";
+    if (!offline && !card.isError && (listed.isPending || card.isPending)) return <ScreenLoader />;
+    const text = unavailable ? "Чат не найден" : offline ? "Чат откроется после подключения" : "Не удалось открыть чат";
     return (
-      <div className={styles.missing} role="alert">
-        <p>Чат не найден</p>
+      <div className={styles.missing} role={offline ? "status" : "alert"}>
+        <p>{text}</p>
+        {!offline && !unavailable ? <Button onClick={() => void card.refetch()}>Повторить</Button> : null}
         <Button variant="secondary" onClick={() => navigateBack(navigate)}>Назад</Button>
       </div>
     );
