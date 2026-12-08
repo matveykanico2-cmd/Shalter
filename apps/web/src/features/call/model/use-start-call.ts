@@ -21,7 +21,10 @@ export function useStartCall(me: CallPeer) {
       const id = await start();
       if (id) void navigate(`/call/${id}`);
     } catch (err) {
-      toast(errorText(err, fallback), { error: true });
+      const message = err instanceof ApiError && err.status === 409
+        ? "Линия занята — абонент уже разговаривает"
+        : errorText(err, fallback);
+      toast(message, { error: true });
     } finally {
       busy.current = false;
     }
