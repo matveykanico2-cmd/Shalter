@@ -125,6 +125,17 @@ function useKeyboardViewport() {
   }, []);
 }
 
+function OverlayLoading({ label = "Открываем окно…" }: { label?: string }) {
+  return (
+    <div className={styles.updateOverlay} role="status" aria-live="polite" aria-busy="true">
+      <div className={styles.updateCard}>
+        <span className={styles.updateSpinner} aria-hidden="true" />
+        <strong>{label}</strong>
+      </div>
+    </div>
+  );
+}
+
 const LINKS: { to: string; icon: IconName; label: string; active: (path: string) => boolean }[] = [
   { to: "/", icon: "Send", label: "Чаты", active: (p) => p === "/" || p.startsWith("/chat") },
   { to: "/contacts", icon: "Users", label: "Контакты", active: (p) => p === "/contacts" },
@@ -210,7 +221,7 @@ export function AppShell({ user, sidebar, side, main, mainOpen }: Props) {
           { icon: "Download", label: "Загрузки", onClick: () => setDownloadsOpen(true) },
           { icon: "Download", label: "Установить Shalter", onClick: openPwaInstallDialog },
         ]} />
-      <Suspense fallback={null}>
+      <Suspense fallback={<OverlayLoading label="Открываем загрузки…" />}>
         {downloadsOpen ? <DownloadsDialog onClose={() => setDownloadsOpen(false)} /> : null}
       </Suspense>
       <PwaInstallDialog />
@@ -231,7 +242,7 @@ export function AppShell({ user, sidebar, side, main, mainOpen }: Props) {
       <LiveHost me={user} />
       <StoryViewerHost me={user} />
       {optionalHostsReady ? (
-        <Suspense fallback={null}>
+        <Suspense fallback={<OverlayLoading />}>
           <PurchaseHost />
           <GiftShopHost />
           <GamesHost />
