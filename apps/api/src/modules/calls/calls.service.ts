@@ -196,8 +196,8 @@ export class CallsService {
           ? "📞 Видеозвонок отклонён"
           : "📞 Звонок отклонён"
         : video
-          ? "📞 Пропущенный видеозвонок"
-          : "📞 Пропущенный звонок";
+          ? "📞 Абонент не ответил на видеозвонок"
+          : "📞 Абонент не ответил на звонок";
     const chat = this.chats.findById(call.chatId);
     if (chat) await sendMessageAndBroadcast(chat, call.callerId, label, { type: "call" }).catch(() => {});
   }
