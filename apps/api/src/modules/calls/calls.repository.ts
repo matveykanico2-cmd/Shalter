@@ -26,6 +26,18 @@ export class CallsRepository {
       .map((r) => this.toCall(r.call)!);
   }
 
+  /** Есть ли у пользователя незавершённый звонок (для ответа «линия занята»). */
+  public hasActiveCall(userId: string): boolean {
+    this.closeStale();
+    return !!this.db
+      .select({ id: calls.id })
+      .from(calls)
+      .innerJoin(callParticipants, eq(callParticipants.callId, calls.id))
+      .where(and(eq(callParticipants.userId, userId), eq(calls.status, "ongoing")))
+      .limit(1)
+      .get();
+  }
+
   public answeredIdsFor(userId: string): Set<string> {
     return new Set(this.db.select({ callId: callParticipants.callId }).from(callParticipants)
       .where(and(eq(callParticipants.userId, userId), isNotNull(callParticipants.answeredAt))).all().map((r) => r.callId));
