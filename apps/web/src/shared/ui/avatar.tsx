@@ -16,6 +16,8 @@ type Props = {
   online?: boolean;
   /** На слабых устройствах в прокручиваемых списках используем статический аватар. */
   quiet?: boolean;
+  /** Для виртуализируемого списка чатов: загружаем сразу, чтобы не мигали заглушки при скролле. */
+  eager?: boolean;
   onClick?: () => void;
 };
 
@@ -36,7 +38,7 @@ const initials = (name: string) =>
 export const AVATAR_STICKER_PREFIX = "sticker:";
 export const AVATAR_VIDEO_PREFIX = "video:";
 
-export function Avatar({ name, color, image: photo, emoji: rawEmoji, sticker: stickerProp = false, size = 44, online = false, quiet = false, onClick }: Props) {
+export function Avatar({ name, color, image: photo, emoji: rawEmoji, sticker: stickerProp = false, size = 44, online = false, quiet = false, eager = false, onClick }: Props) {
   const [loaded, setLoaded] = useState<string | null>(null);
   const [broken, setBroken] = useState<string | null>(null);
   const stickerUrl = rawEmoji?.startsWith(AVATAR_STICKER_PREFIX) ? rawEmoji.slice(AVATAR_STICKER_PREFIX.length) : null;
@@ -65,7 +67,7 @@ export function Avatar({ name, color, image: photo, emoji: rawEmoji, sticker: st
             className={loaded === image ? styles.image : `${styles.image} ${styles.pendingImage}`}
             src={image}
             alt=""
-            loading="lazy"
+            loading={eager ? "eager" : "lazy"}
             decoding="async"
             onLoad={() => setLoaded(image)}
             onError={() => setBroken(image)}
