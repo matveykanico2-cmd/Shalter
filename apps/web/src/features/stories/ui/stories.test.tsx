@@ -57,8 +57,8 @@ beforeEach(() => {
 afterEach(() => {
   act(() => closeStoryViewer());
   cleanup();
-  ws.stop();
   vi.useRealTimers();
+  ws.stop();
   document.documentElement.removeAttribute("data-power-saving-motion");
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -133,21 +133,22 @@ describe("истории", () => {
   });
 
   it("не закрывает историю мгновенно в режиме энергосбережения", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
     document.documentElement.setAttribute("data-power-saving-motion", "");
     fakeApi({
       "GET /api/stories": { body: { groups: [{ user: ALICE, stories: [story(ALICE_STORY, ALICE.id, { viewed: true })] }] } },
     });
     renderBar();
-    fireEvent.click(await screen.findByRole("button", { name: /Алиса$/ }));
-    const viewer = await screen.findByRole("dialog", { name: "История" });
+    const storyButton = await screen.findByRole("button", { name: /Алиса$/ });
+    vi.useFakeTimers();
+    fireEvent.click(storyButton);
+    const viewer = screen.getByRole("dialog", { name: "История" });
     fireEvent.load(viewer.querySelector<HTMLImageElement>(`img[src="/uploads/${ALICE_STORY}.jpg"]`)!);
 
     await act(async () => { await vi.advanceTimersByTimeAsync(4999); });
     expect(screen.getByRole("dialog", { name: "История" })).toBeTruthy();
 
     await act(async () => { await vi.advanceTimersByTimeAsync(1); });
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "История" })).toBeNull());
+    expect(screen.queryByRole("dialog", { name: "История" })).toBeNull();
   });
 
   it("тап после перерисовки листает кадр, а горизонтальный свайп — автора", async () => {
