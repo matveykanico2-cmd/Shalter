@@ -56,6 +56,17 @@
   animation-timing-function: linear;
   animation-fill-mode: forwards;
 }
+
+/* В энергосбережении/reduced-motion CSS-анимация отключена; переходом управляет JS-таймер. */
+html[data-power-saving-motion] .fillRun,
+:root[data-reduce-motion] .fillRun {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fillRun {
+    animation-play-state: paused !important;
+  }
+}
 .fillVideo {
   transition: width 0.25s linear;
 }

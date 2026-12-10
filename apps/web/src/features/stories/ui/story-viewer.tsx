@@ -48,6 +48,8 @@ export function StoryViewer({ request, me, onHashtag, onClose }: { request: Stor
   const gesture = useRef<{ id: number; x: number; y: number; started: number; action: "prev" | "next" } | null>(null);
   const [pressing, setPressing] = useState(false);
   const fillRef = useRef<HTMLDivElement>(null);
+  const progressElapsed = useRef(0);
+  const progressStartedAt = useRef<number | null>(null);
   const commentInputRef = useRef<HTMLInputElement>(null);
   const dismiss = useCallback(() => (onClose ? onClose() : closeStoryViewer()), [onClose]);
 
@@ -98,6 +100,32 @@ export function StoryViewer({ request, me, onHashtag, onClose }: { request: Stor
   useEffect(() => {
     if (gone) dismiss();
   }, [dismiss, gone]);
+
+  // Таймер истории не зависит от CSS animationend: энергосбережение и reduced-motion
+  // могут сокращать CSS-анимации до 0.001 ms. При паузе сохраняем оставшееся время.
+  useEffect(() => {
+    progressElapsed.current = 0;
+    progressStartedAt.current = null;
+  }, [frameKey]);
+
+  useEffect(() => {
+    if (!running || isVideo) return;
+    const startedAt = performance.now();
+    progressStartedAt.current = startedAt;
+    const remaining = Math.max(0, IMAGE_DURATION_MS - progressElapsed.current);
+    const timer = window.setTimeout(() => {
+      progressElapsed.current = IMAGE_DURATION_MS;
+      progressStartedAt.current = null;
+      dispatch({ type: "next" });
+    }, remaining);
+    return () => {
+      window.clearTimeout(timer);
+      if (progressStartedAt.current !== null) {
+        progressElapsed.current = Math.min(IMAGE_DURATION_MS, progressElapsed.current + performance.now() - progressStartedAt.current);
+        progressStartedAt.current = null;
+      }
+    };
+  }, [frameKey, isVideo, running]);
 
   // Фокус — в просмотр: иначе он оставался на кружке в полосе, и пробел открыл бы второй просмотр.
   useEffect(() => overlayRef.current?.focus(), []);
@@ -395,7 +423,6 @@ export function StoryViewer({ request, me, onHashtag, onClose }: { request: Stor
                     key={frameKey}
                     className={`${styles.fill} ${styles.fillRun}`}
                     style={{ animationDuration: `${IMAGE_DURATION_MS}ms`, animationPlayState: running ? "running" : "paused" }}
-                    onAnimationEnd={() => dispatch({ type: "next" })}
                   />
                 )
               ) : (
