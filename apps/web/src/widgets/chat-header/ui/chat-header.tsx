@@ -105,7 +105,8 @@ export function ChatHeader({ chat, members, me, typing, hideMembers = false, onS
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
-            onInfo(true);
+            if (chat.type === "dm" && other) openUserProfile(other.id);
+            else onInfo(true);
           }
         }}
       >
