@@ -240,9 +240,16 @@ export function StoriesBar({ me }: { me: SelfUser }) {
                       className={styles.mediaSelectionThumb}
                       muted
                       playsInline
-                      autoPlay
-                      preload="auto"
-                      onLoadedData={(event) => event.currentTarget.pause()}
+                      preload="metadata"
+                      onLoadedMetadata={(event) => {
+                        const video = event.currentTarget;
+                        // На Android пауза сразу после loadedData иногда оставляет
+                        // системную заглушку Play вместо декодированного кадра.
+                        if (Number.isFinite(video.duration) && video.duration > 0) {
+                          try { video.currentTime = Math.min(0.12, video.duration / 2); } catch { /* ждём первый кадр */ }
+                        }
+                      }}
+                      onSeeked={(event) => event.currentTarget.pause()}
                     />
                   ) : (
                     <img src={url} alt="" className={styles.mediaSelectionThumb} />

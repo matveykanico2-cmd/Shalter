@@ -90,18 +90,34 @@ function isRetryableStatus(status: number) {
 /** Ждём паузу или восстановления сети; отмена не должна ждать таймер. */
 function waitForRetry(delay: number, signal?: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
-    let timer: ReturnType<typeof setTimeout>;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const cleanup = () => {
-      clearTimeout(timer);
-      window.removeEventListener("online", done);
+      if (timer !== undefined) clearTimeout(timer);
+      window.removeEventListener("online", schedule);
+      window.removeEventListener("offline", pause);
       signal?.removeEventListener("abort", abort);
     };
-    const done = () => { cleanup(); resolve(); };
+    // Не тратим попытки повторной отправки, пока устройство офлайн.
+    const done = () => {
+      if (navigator.onLine === false) return;
+      cleanup();
+      resolve();
+    };
+    const schedule = () => {
+      if (navigator.onLine === false) return;
+      if (timer !== undefined) clearTimeout(timer);
+      timer = setTimeout(done, delay);
+    };
+    const pause = () => {
+      if (timer !== undefined) clearTimeout(timer);
+      timer = undefined;
+    };
     const abort = () => { cleanup(); reject(new UploadError(UPLOAD_CANCELLED)); };
-    timer = setTimeout(done, delay);
-    window.addEventListener("online", done, { once: true });
+    window.addEventListener("online", schedule);
+    window.addEventListener("offline", pause);
     signal?.addEventListener("abort", abort, { once: true });
     if (signal?.aborted) abort();
+    else schedule();
   });
 }
 
