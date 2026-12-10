@@ -226,7 +226,7 @@ export function StoryEditor({ file, onDone, onAttachment }: { file: File | null;
           </div>
         ) : null}
 
-        <div ref={stageRef} className={file ? styles.stage : `${styles.stage} ${styles.blank}`} onPointerDown={(e) => e.target === e.currentTarget && setSelectedId(null)}>
+        <div ref={stageRef} className={isVideo ? `${styles.stage} ${styles.videoStage}` : file ? styles.stage : `${styles.stage} ${styles.blank}`} onPointerDown={(e) => e.target === e.currentTarget && setSelectedId(null)}>
           {isVideo && videoUrl ? <video className={styles.bg} src={videoUrl} controls playsInline preload="metadata" /> : bg ? <img className={styles.bg} style={{ filter: storyFilterValue(filter) }} src={bg.src} alt="" /> : null}
           {!isVideo ? layers.map((layer) => (
             <LayerView
