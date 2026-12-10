@@ -4,6 +4,7 @@ import { withoutPhotoMetadata } from "../lib/strip-exif";
 
 const MAX_PARALLEL = 3;
 const RETRY_DELAYS_MS = [1000, 3000, 7000, 15000, 30000, 60000];
+const RETRY_WINDOW_MS = 24 * 60 * 60 * 1000;
 // Ни байта за минуту — соединение мертво (сменилась сеть, уснул телефон): обрываем и
 // пробуем снова, а не висим на «загрузке» вечно.
 const STALL_MS = 60_000;
@@ -65,14 +66,16 @@ export async function uploadFile(original: File, kind: UploadKind, { onProgress,
     // Внутри слота: не больше трёх файлов в памяти разом, отменённый не читаем.
     if (signal?.aborted) throw new UploadError(UPLOAD_CANCELLED);
     const file = PHOTO_KINDS.has(kind) ? await withoutPhotoMetadata(original) : original;
+    const retryUntil = Date.now() + RETRY_WINDOW_MS;
     for (let attempt = 0; ; attempt++) {
       if (signal?.aborted) throw new UploadError(UPLOAD_CANCELLED);
       try {
         return await sendOnce(file, kind, onProgress, onProcessing, signal);
       } catch (err) {
-        if (signal?.aborted || !(err instanceof UploadError) || !err.retryable || attempt >= RETRY_DELAYS_MS.length) throw err;
+        if (signal?.aborted || !(err instanceof UploadError) || !err.retryable || Date.now() >= retryUntil) throw err;
         onProgress?.(0);
-        await waitForRetry(RETRY_DELAYS_MS[attempt]!, signal);
+        const delay = RETRY_DELAYS_MS[Math.min(attempt, RETRY_DELAYS_MS.length - 1)]!;
+        await waitForRetry(delay, signal);
       }
     }
   } finally {
