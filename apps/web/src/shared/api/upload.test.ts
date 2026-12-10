@@ -52,6 +52,24 @@ describe("загрузка файла (как public/js/lib/upload.js)", () => {
     await expect(done).resolves.toMatchObject({ url: "/uploads/retry.png" });
   });
 
+  it("не повторяет загрузку офлайн и продолжает после события online", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    const done = uploadFile(file("offline.png"), "image");
+    const first = await next();
+    first.respond(503, {});
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(FakeXhr.requests).toHaveLength(1);
+
+    online.mockReturnValue(true);
+    window.dispatchEvent(new Event("online"));
+    await vi.advanceTimersByTimeAsync(1000);
+    await vi.waitFor(() => expect(FakeXhr.requests).toHaveLength(2));
+    FakeXhr.requests[1]!.respond(200, { url: "/uploads/offline.png" });
+    await expect(done).resolves.toMatchObject({ url: "/uploads/offline.png" });
+    online.mockRestore();
+  });
+
   it("отмена обрывает запрос", async () => {
     const controller = new AbortController();
     const done = uploadFile(file(), "image", { signal: controller.signal });

@@ -70,7 +70,7 @@ function drawCover(ctx: CanvasRenderingContext2D, img: HTMLImageElement | null, 
       ctx.fillStyle = gradient;
       ctx.fillRect(0, 0, w, h);
     } catch {
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = "#0f172a";
       ctx.fillRect(0, 0, w, h);
     }
     return;
@@ -87,7 +87,7 @@ function drawCover(ctx: CanvasRenderingContext2D, img: HTMLImageElement | null, 
   ctx.filter = "none";
 }
 
-/** JPEG 1080×1920 с наложенными слоями; без фона — на белом. */
+/** JPEG 1080×1920 с наложенными слоями; текстовая история использует тёмный градиент. */
 export async function bakeStory(bg: HTMLImageElement | null, layers: readonly Layer[], filter: StoryFilter = "original"): Promise<File> {
   const canvas = document.createElement("canvas");
   canvas.width = EXPORT_W;
