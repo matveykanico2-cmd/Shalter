@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { SelfUser } from "@/entities/session";
-import { hasUnseen, type NewStoryItem, type StoryGroup, storyQueries, type StoryViewerRequest } from "@/entities/story";
+import { hasUnseen, openStoryViewer, type NewStoryItem, type StoryGroup, storyQueries } from "@/entities/story";
 
 import { useWsEvent } from "@/shared/api";
 import { errorText } from "@/shared/lib/error-text";
@@ -13,7 +13,6 @@ import { postStory, postTextStory } from "../model/post-story";
 
 import styles from "./stories-bar.module.css";
 import { StoryEditor } from "./story-editor";
-import { StoryViewer } from "./story-viewer";
 
 const NO_GROUPS: StoryGroup[] = [];
 
@@ -30,8 +29,6 @@ export function StoriesBar({ me }: { me: SelfUser }) {
   const [attachmentBuilder, setAttachmentBuilder] = useState<"poll" | "checklist" | null>(null);
   /** Выбранные файлы для одной истории — можно добавить ещё фото/видео перед публикацией. */
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [viewerRequest, setViewerRequest] = useState<StoryViewerRequest | null>(null);
-  const viewerSeq = useRef(0);
 
   // После публикации и событий websocket обновляем именно активную ленту сразу,
   // чтобы новая история не появлялась только после полной перезагрузки страницы.
@@ -42,7 +39,7 @@ export function StoriesBar({ me }: { me: SelfUser }) {
     // Снимок начинается с нажатого автора, чтобы быстрое обновление ленты
     // не сместило индекс между кликом и первым кадром просмотра.
     const selectedGroups = groups.slice(groupIndex);
-    setViewerRequest({ id: ++viewerSeq.current, groups: selectedGroups, groupIndex: 0, startIndex: 0, onChanged: refetch });
+    openStoryViewer(selectedGroups, 0, { onChanged: refetch });
   };
   useWsEvent("story:new", refetch);
   // Видео истории обработано (H.264 1080p) — подтягиваем, чтобы играла обработанная версия.
@@ -173,7 +170,6 @@ export function StoriesBar({ me }: { me: SelfUser }) {
   );
 
   return (
-    <>
     <div className={styles.bar}>
       <div className={styles.storyItems}>
         {postItem}
@@ -300,8 +296,6 @@ export function StoriesBar({ me }: { me: SelfUser }) {
         />
       ) : null}
     </div>
-    {viewerRequest ? <StoryViewer request={viewerRequest} me={me} onClose={() => setViewerRequest(null)} /> : null}
-    </>
   );
 }
 
