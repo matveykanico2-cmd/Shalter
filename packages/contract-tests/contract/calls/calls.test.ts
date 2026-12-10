@@ -130,11 +130,13 @@ describe("POST /api/calls — звонок в личке", () => {
     const token = (await a.api.post(`/api/calls/${inviteOnly.id}/invite-link`)).body.url.split("/").pop();
     const joined = expectOk(await b.api.post(`/api/calls/join/${token}`), callBody).call;
     sameIds(joined.participantIds, [a.id, b.id]);
+    await patchCall(a, inviteOnly.id, { status: "ended" });
 
     await setPrivacy(b, { calls: "contacts" });
     await addContact(b, a);
-    await startCall(a, dmAB.id);
+    const allowedCall = await startCall(a, dmAB.id);
     expectError(await c.api.post("/api/calls", { chatId: dmCB.id, kind: "voice" }), 403, "Пользователь ограничил звонки");
+    await patchCall(a, allowedCall.id, { status: "ended" });
 
     await setPrivacy(b, { calls: "nobody", exceptions: { calls: { allow: [c.id], deny: [] } } });
     const contactCall = await startCall(c, dmCB.id);
