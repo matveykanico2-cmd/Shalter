@@ -545,8 +545,8 @@
   width: 100%;
   height: 100%;
   border-radius: 999px;
-  /* В круглом PiP видео должно заполнять весь круг без чёрных полос. */
-  object-fit: cover;
+  /* Показываем кадр камеры целиком даже в PiP, без обрезки по краям. */
+  object-fit: contain;
   object-position: center;
   background: #000;
   user-select: none;
