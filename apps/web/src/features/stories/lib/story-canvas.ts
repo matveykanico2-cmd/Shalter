@@ -1,5 +1,5 @@
-// Сборка картинки истории из фона и слоёв редактора (bake в public/js/components/storyEditor.js):
-// 1080×1920, фон «cover», слои — в долях кадра, с поворотом и масштабом.
+// Сборка картинки истории из фона и слоёв редактора:
+// 1080×1920, фон целиком помещается в кадр, слои — в долях кадра, с поворотом и масштабом.
 
 export const EXPORT_W = 1080;
 export const EXPORT_H = 1920;
@@ -75,22 +75,15 @@ function drawCover(ctx: CanvasRenderingContext2D, img: HTMLImageElement | null, 
     }
     return;
   }
-  const ir = img.naturalWidth / img.naturalHeight || 1;
-  const cr = w / h;
-  let sx, sy, sw, sh;
-  if (ir > cr) {
-    sh = img.naturalHeight;
-    sw = sh * cr;
-    sx = (img.naturalWidth - sw) / 2;
-    sy = 0;
-  } else {
-    sw = img.naturalWidth;
-    sh = sw / cr;
-    sx = 0;
-    sy = (img.naturalHeight - sh) / 2;
-  }
+  const scale = Math.min(w / img.naturalWidth, h / img.naturalHeight);
+  const drawW = img.naturalWidth * scale;
+  const drawH = img.naturalHeight * scale;
+  const x = (w - drawW) / 2;
+  const y = (h - drawH) / 2;
+  ctx.fillStyle = "#111827";
+  ctx.fillRect(0, 0, w, h);
   ctx.filter = storyFilterValue(filter);
-  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+  ctx.drawImage(img, x, y, drawW, drawH);
   ctx.filter = "none";
 }
 

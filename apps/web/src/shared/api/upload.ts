@@ -134,7 +134,9 @@ function sendOnce(file: File, kind: UploadKind, onProgress?: (fraction: number) 
     });
     // Байты отправлены — дальше сервер дописывает файл (большой в S3 — долго): не торопим.
     xhr.upload.addEventListener("load", () => {
-      clearTimeout(timer);
+      // Upload progress заканчивается раньше серверной обработки/записи в S3.
+      // Не оставляем задачу навсегда в «Обработка», если ответ API потерялся.
+      watch();
       onProgress?.(1);
       onProcessing?.();
     });

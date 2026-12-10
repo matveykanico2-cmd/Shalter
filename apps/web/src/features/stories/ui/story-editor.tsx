@@ -75,6 +75,10 @@ export function StoryEditor({ file, onDone, onAttachment }: { file: File | null;
 
   useEffect(() => () => { if (soundUrl) URL.revokeObjectURL(soundUrl); }, [soundUrl]);
 
+  // В текстовой истории фонового файла нет, поэтому cleanup эффекта загрузки фона
+  // не запускается. Освобождаем object URL всех добавленных фото/стикеров при закрытии.
+  useEffect(() => () => { urls.current.forEach((url) => URL.revokeObjectURL(url)); }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") latestDone.current(null);
