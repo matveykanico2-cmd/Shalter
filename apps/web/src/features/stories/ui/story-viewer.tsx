@@ -159,15 +159,17 @@ export function StoryViewer({ request, me, onHashtag, onClose }: { request: Stor
     const audio = audioRef.current;
     for (const media of [video, audio]) {
       if (!media) continue;
-      if (playbackPaused) {
+      if (playbackPaused || !mediaReady) {
         media.pause();
       } else {
+        // Не пытаемся запускать ещё не декодированный файл: на мобильных браузерах
+        // такой play() часто отклоняется и видео остаётся на постере до ручного тапа.
         void media.play()?.catch(() => {
           if (media === video && videoRef.current === video && !video.muted) setMuted(true);
         });
       }
     }
-  }, [frameKey, mediaAttempt, playbackPaused, muted]);
+  }, [frameKey, mediaAttempt, mediaReady, playbackPaused, muted]);
 
   // Клавиатура телефона поднимает подвал (--kb), как onViewport в storyViewer.js.
   useEffect(() => {
@@ -486,6 +488,7 @@ export function StoryViewer({ request, me, onHashtag, onClose }: { request: Stor
             muted={muted}
             loop={mine}
             onLoadedData={() => setMediaReady(true)}
+            onCanPlay={() => setMediaReady(true)}
             onEnded={() => { if (!mine) dispatch({ type: "next" }); }}
             onTimeUpdate={(e) => {
               const v = e.currentTarget;
