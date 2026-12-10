@@ -32,18 +32,16 @@ export async function postStory(files: File[], { edit, progress, channelId, atta
     const isVideo = file.type.startsWith("video/");
     if (file.size > MAX_STORY_BYTES) throw new Error(`«${file.name}» больше 3 ГБ — для истории выберите файл поменьше`);
     let upload = file;
-    if (!isVideo) {
-      progress(`Редактируем ${i + 1} из ${files.length}…`);
-      const edited = await edit(file);
-      if (!edited) continue;
-      upload = edited.file === file ? await fileToImageUpload(file, channelId ? MAX_CHANNEL_STORY_DIMENSION : MAX_STORY_DIMENSION) : edited.file;
-      if (edited.sound) {
-        progress(`Загружаем звук ${i + 1} из ${files.length}…`);
-        const sound = await uploadFile(edited.sound, "story-audio");
-        const image = await uploadFile(upload, "image");
-        items.push({ kind: "image", url: image.url, audioUrl: sound.url });
-        continue;
-      }
+    progress(`${isVideo ? "Открываем видео" : "Редактируем"} ${i + 1} из ${files.length}…`);
+    const edited = await edit(file);
+    if (!edited) continue;
+    if (!isVideo) upload = edited.file === file ? await fileToImageUpload(file, channelId ? MAX_CHANNEL_STORY_DIMENSION : MAX_STORY_DIMENSION) : edited.file;
+    if (edited.sound) {
+      progress(`Загружаем звук ${i + 1} из ${files.length}…`);
+      const sound = await uploadFile(edited.sound, "story-audio");
+      const media = await uploadFile(upload, isVideo ? "video" : "image");
+      items.push({ kind: isVideo ? "video" : "image", url: media.url, audioUrl: sound.url });
+      continue;
     }
     progress(`Загружаем ${i + 1} из ${files.length}…`);
     const { url } = await uploadFile(upload, isVideo ? "video" : "image");

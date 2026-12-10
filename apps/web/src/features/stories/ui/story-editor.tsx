@@ -34,6 +34,9 @@ export function StoryEditor({ file, onDone, onAttachment }: { file: File | null;
   const imgInputRef = useRef<HTMLInputElement>(null);
   const soundInputRef = useRef<HTMLInputElement>(null);
   const [bg, setBg] = useState<HTMLImageElement | null>(null);
+  const isVideo = !!file?.type.startsWith("video/");
+  const videoUrl = useMemo(() => (isVideo && file ? URL.createObjectURL(file) : null), [file, isVideo]);
+  useEffect(() => () => { if (videoUrl) URL.revokeObjectURL(videoUrl); }, [videoUrl]);
   const [initialText] = useState<Layer | null>(() => (file ? null : { id: ++uid, type: "text", text: "Текст", x: 0.5, y: 0.5, scale: 1, rotation: 0, color: "#ffffff", bg: false }));
   const [layers, setLayers] = useState<Layer[]>(() => (initialText ? [initialText] : []));
   const [selectedId, setSelectedId] = useState<number | null>(initialText?.id ?? null);
@@ -60,7 +63,7 @@ export function StoryEditor({ file, onDone, onAttachment }: { file: File | null;
   };
 
   useEffect(() => {
-    if (!file) return;
+    if (!file || isVideo) return;
     let alive = true;
     loadImage(objectUrl(file)).then(
       (img) => alive && setBg(img),
@@ -71,7 +74,7 @@ export function StoryEditor({ file, onDone, onAttachment }: { file: File | null;
       alive = false;
       list.forEach((u) => URL.revokeObjectURL(u));
     };
-  }, [file]);
+  }, [file, isVideo]);
 
   useEffect(() => () => { if (soundUrl) URL.revokeObjectURL(soundUrl); }, [soundUrl]);
 
@@ -156,6 +159,10 @@ export function StoryEditor({ file, onDone, onAttachment }: { file: File | null;
   const done = async () => {
     if (busy) return;
     setBusy(true);
+    if (isVideo && file) {
+      onDone({ file, ...(sound ? { sound } : {}) });
+      return;
+    }
     try {
       if (file && !bg) throw new Error("нет фона");
       onDone({ file: await bakeStory(bg, layers, filter), ...(sound ? { sound } : {}) });
@@ -180,16 +187,14 @@ export function StoryEditor({ file, onDone, onAttachment }: { file: File | null;
                 <Icon name="Paperclip" size={18} />
               </button>
             ) : null}
-            <button type="button" className={styles.tool} title="Текст" onClick={addText}>
-              Aa
-            </button>
-            <button type="button" className={styles.tool} title="Эмодзи" aria-label="Эмодзи" onClick={() => {
+            {!isVideo ? <button type="button" className={styles.tool} title="Текст" onClick={addText}>Aa</button> : null}
+            {!isVideo ? <button type="button" className={styles.tool} title="Эмодзи" aria-label="Эмодзи" onClick={() => {
                 setStickersOpen(false);
                 setEmojiOpen((o) => !o);
               }}>
               <Icon name="Smile" size={18} />
-            </button>
-            <button
+            </button> : null}
+            {!isVideo ? <button
               type="button"
               className={styles.tool}
               title="Стикеры"
@@ -200,14 +205,12 @@ export function StoryEditor({ file, onDone, onAttachment }: { file: File | null;
               }}
             >
               <Icon name="Sticker" size={18} />
-            </button>
-            <button type="button" className={styles.tool} title="Картинка" aria-label="Картинка" onClick={() => imgInputRef.current?.click()}>
-              <Icon name="Image" size={18} />
-            </button>
+            </button> : null}
+            {!isVideo ? <button type="button" className={styles.tool} title="Картинка" aria-label="Картинка" onClick={() => imgInputRef.current?.click()}><Icon name="Image" size={18} /></button> : null}
           </div>
           {file ? (
             <button type="button" className={styles.skip} onClick={() => onDone({ file, ...(sound ? { sound } : {}) })}>
-              Пропустить
+              {isVideo ? "Оригинал" : "Пропустить"}
             </button>
           ) : null}
         </div>
@@ -224,8 +227,8 @@ export function StoryEditor({ file, onDone, onAttachment }: { file: File | null;
         ) : null}
 
         <div ref={stageRef} className={file ? styles.stage : `${styles.stage} ${styles.blank}`} onPointerDown={(e) => e.target === e.currentTarget && setSelectedId(null)}>
-          {bg ? <img className={styles.bg} style={{ filter: storyFilterValue(filter) }} src={bg.src} alt="" /> : null}
-          {layers.map((layer) => (
+          {isVideo && videoUrl ? <video className={styles.bg} src={videoUrl} controls playsInline preload="metadata" /> : bg ? <img className={styles.bg} style={{ filter: storyFilterValue(filter) }} src={bg.src} alt="" /> : null}
+          {!isVideo ? layers.map((layer) => (
             <LayerView
               key={layer.id}
               layer={layer}
@@ -242,10 +245,10 @@ export function StoryEditor({ file, onDone, onAttachment }: { file: File | null;
               onTransform={(e) => beginTransform(e, layer)}
               onToggleBg={() => patch(layer.id, { bg: !layer.bg })}
             />
-          ))}
+          )) : null}
         </div>
 
-        {file ? (
+        {file && !isVideo ? (
           <div className={styles.filters} aria-label="Фильтры">
             {STORY_FILTERS.map((item) => (
               <button
@@ -278,7 +281,7 @@ export function StoryEditor({ file, onDone, onAttachment }: { file: File | null;
             <button type="button" onClick={() => soundInputRef.current?.click()}><Icon name="Volume" size={17} />Звук</button>
           </div>
         ) : null}
-        {emojiOpen ? (
+        {!isVideo && emojiOpen ? (
           <div className={styles.emojiPanel}>
             {STORY_EMOJI.map((emoji) => (
               <button
@@ -294,7 +297,7 @@ export function StoryEditor({ file, onDone, onAttachment }: { file: File | null;
             ))}
           </div>
         ) : null}
-        {stickersOpen ? (
+        {!isVideo && stickersOpen ? (
           <StickerPanel
             onPick={async (url) => {
               setStickersOpen(false);
@@ -304,14 +307,14 @@ export function StoryEditor({ file, onDone, onAttachment }: { file: File | null;
             }}
           />
         ) : null}
-        {selected?.type === "text" ? (
+        {!isVideo && selected?.type === "text" ? (
           <div className={styles.colors}>
             {TEXT_COLORS.map((color) => (
               <button key={color} type="button" className={styles.colorDot} style={{ background: color }} aria-label={`Цвет ${color}`} onClick={() => patch(selected.id, { color })} />
             ))}
           </div>
         ) : null}
-        <input
+        {!isVideo ? <input
           ref={imgInputRef}
           type="file"
           accept="image/*"
@@ -323,7 +326,7 @@ export function StoryEditor({ file, onDone, onAttachment }: { file: File | null;
             const img = await loadImage(objectUrl(f)).catch(() => null);
             if (img) addLayer({ type: "image", img, ratio: img.naturalHeight / img.naturalWidth, x: 0.5, y: 0.5, scale: 1, rotation: 0 });
           }}
-        />
+        /> : null}
         <input
           ref={soundInputRef}
           type="file"
