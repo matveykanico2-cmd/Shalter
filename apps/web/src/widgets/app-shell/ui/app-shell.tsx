@@ -221,7 +221,7 @@ export function AppShell({ user, sidebar, side, main, mainOpen }: Props) {
           { icon: "Download", label: "Загрузки", onClick: () => setDownloadsOpen(true) },
           { icon: "Download", label: "Установить Shalter", onClick: openPwaInstallDialog },
         ]} />
-      <Suspense fallback={null}>
+      <Suspense fallback={<OverlayLoading label="Открываем загрузки…" />}>
         {downloadsOpen ? <DownloadsDialog onClose={() => setDownloadsOpen(false)} /> : null}
       </Suspense>
       <PwaInstallDialog />
@@ -242,7 +242,7 @@ export function AppShell({ user, sidebar, side, main, mainOpen }: Props) {
       <LiveHost me={user} />
       <StoryViewerHost me={user} />
       {optionalHostsReady ? (
-        <Suspense fallback={null}>
+        <Suspense fallback={<OverlayLoading />}>
           <PurchaseHost />
           <GiftShopHost />
           <GamesHost />
