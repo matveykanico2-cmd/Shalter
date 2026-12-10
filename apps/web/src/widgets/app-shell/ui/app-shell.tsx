@@ -242,7 +242,7 @@ export function AppShell({ user, sidebar, side, main, mainOpen }: Props) {
       <LiveHost me={user} />
       <StoryViewerHost me={user} />
       {optionalHostsReady ? (
-        <Suspense fallback={<OverlayLoading />}>
+        <Suspense fallback={null}>
           <PurchaseHost />
           <GiftShopHost />
           <GamesHost />
