@@ -235,7 +235,15 @@ export function StoriesBar({ me }: { me: SelfUser }) {
                 <div key={`${file.name}-${file.lastModified}-${i}`} className={styles.mediaSelectionItem}>
                   <span className={styles.mediaSelectionKind}>{file.type.startsWith("video/") ? "Видео" : "Фото"}</span>
                   {file.type.startsWith("video/") ? (
-                    <video src={url} className={styles.mediaSelectionThumb} muted playsInline preload="metadata" />
+                    <video
+                      src={url}
+                      className={styles.mediaSelectionThumb}
+                      muted
+                      playsInline
+                      autoPlay
+                      preload="auto"
+                      onLoadedData={(event) => event.currentTarget.pause()}
+                    />
                   ) : (
                     <img src={url} alt="" className={styles.mediaSelectionThumb} />
                   )}
