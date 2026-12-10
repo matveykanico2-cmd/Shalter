@@ -56,6 +56,35 @@ describe("публикация истории", () => {
     expect(within(grid).getByText("Видео")).toBeTruthy();
   });
 
+  it("открывает редактор для видео до публикации", async () => {
+    const video = new File(["video"], "clip.mp4", { type: "video/mp4", lastModified: 4 });
+    postStory.mockImplementation(async (_files, hooks) => {
+      const edited = await hooks.edit(video);
+      return !!edited;
+    });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { container } = render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter>
+          <StoriesBar me={ME} />
+        </MemoryRouter>
+      </QueryClientProvider>
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Выложить историю$/ }));
+    fireEvent.click(screen.getByRole("button", { name: "История" }));
+    const input = container.querySelector<HTMLInputElement>('input[type="file"]')!;
+    fireEvent.change(input, { target: { files: [video] } });
+    fireEvent.click(await screen.findByRole("button", { name: "Опубликовать историю" }));
+
+    const editor = await screen.findByRole("dialog", { name: "Редактор истории" });
+    expect(editor.querySelector("video[controls]")).toBeTruthy();
+    expect(within(editor).getByRole("button", { name: "Оригинал" })).toBeTruthy();
+    fireEvent.click(within(editor).getByRole("button", { name: "Оригинал" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Редактор истории" })).toBeNull());
+    expect(postStory).toHaveBeenCalledTimes(1);
+  });
+
   it("двойной тап запускает одну публикацию и один редактор", async () => {
     postStory.mockImplementation(async (_files, hooks) => {
       const edited = await hooks.edit(new File(["photo"], "photo.jpg", { type: "image/jpeg", lastModified: 1 }));
