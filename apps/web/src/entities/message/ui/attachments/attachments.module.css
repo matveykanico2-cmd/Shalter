@@ -122,7 +122,8 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  /* Не обрезаем кадр в постере до начала воспроизведения видео. */
+  object-fit: contain;
   background: #0e151e;
   transition: opacity 0.16s ease;
 }

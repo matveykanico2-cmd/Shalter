@@ -42,6 +42,16 @@ describe("загрузка файла (как public/js/lib/upload.js)", () => {
     await expect(big).rejects.toThrow("Файл слишком большой для сервера");
   });
 
+  it("429 и временные сетевые ошибки повторяются с тем же файлом", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const done = uploadFile(file("retry.png"), "image");
+    (await next()).respond(429, { error: "Слишком много запросов" });
+    await vi.advanceTimersByTimeAsync(1000);
+    await vi.waitFor(() => expect(FakeXhr.requests).toHaveLength(2));
+    FakeXhr.requests[1]!.respond(200, { url: "/uploads/retry.png" });
+    await expect(done).resolves.toMatchObject({ url: "/uploads/retry.png" });
+  });
+
   it("отмена обрывает запрос", async () => {
     const controller = new AbortController();
     const done = uploadFile(file(), "image", { signal: controller.signal });

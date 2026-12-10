@@ -3,7 +3,7 @@
 import { withoutPhotoMetadata } from "../lib/strip-exif";
 
 const MAX_PARALLEL = 3;
-const RETRY_DELAYS_MS = [1000, 3000];
+const RETRY_DELAYS_MS = [1000, 3000, 7000, 15000, 30000, 60000];
 // Ни байта за минуту — соединение мертво (сменилась сеть, уснул телефон): обрываем и
 // пробуем снова, а не висим на «загрузке» вечно.
 const STALL_MS = 60_000;
@@ -72,7 +72,7 @@ export async function uploadFile(original: File, kind: UploadKind, { onProgress,
       } catch (err) {
         if (signal?.aborted || !(err instanceof UploadError) || !err.retryable || attempt >= RETRY_DELAYS_MS.length) throw err;
         onProgress?.(0);
-        await new Promise((r) => setTimeout(r, RETRY_DELAYS_MS[attempt]));
+        await waitForRetry(RETRY_DELAYS_MS[attempt]!, signal);
       }
     }
   } finally {
@@ -80,13 +80,35 @@ export async function uploadFile(original: File, kind: UploadKind, { onProgress,
   }
 }
 
+function isRetryableStatus(status: number) {
+  return status === 408 || status === 425 || status === 429 || status >= 500;
+}
+
+/** Ждём паузу или восстановления сети; отмена не должна ждать таймер. */
+function waitForRetry(delay: number, signal?: AbortSignal) {
+  return new Promise<void>((resolve, reject) => {
+    let timer: ReturnType<typeof setTimeout>;
+    const cleanup = () => {
+      clearTimeout(timer);
+      window.removeEventListener("online", done);
+      signal?.removeEventListener("abort", abort);
+    };
+    const done = () => { cleanup(); resolve(); };
+    const abort = () => { cleanup(); reject(new UploadError(UPLOAD_CANCELLED)); };
+    timer = setTimeout(done, delay);
+    window.addEventListener("online", done, { once: true });
+    signal?.addEventListener("abort", abort, { once: true });
+    if (signal?.aborted) abort();
+  });
+}
+
 function failure(status: number, body: { error?: string }) {
-  if (body.error) return new UploadError(body.error, status >= 500);
+  if (body.error) return new UploadError(body.error, isRetryableStatus(status));
   if (status === 413) return new UploadError("Файл слишком большой для сервера");
   if (status === 429) return new UploadError("Слишком много загрузок подряд — подождите минуту");
   if (status === 401) return new UploadError("Сессия истекла — войдите заново");
-  if (status === 502 || status === 503 || status === 504) return new UploadError("Сервер временно недоступен — попробуйте ещё раз", true);
-  return new UploadError(`Не удалось загрузить файл (ошибка ${status})`, status >= 500);
+  if (isRetryableStatus(status)) return new UploadError("Сервер временно недоступен — попробуем загрузить ещё раз", true);
+  return new UploadError(`Не удалось загрузить файл (ошибка ${status})`);
 }
 
 function sendOnce(file: File, kind: UploadKind, onProgress?: (fraction: number) => void, onProcessing?: () => void, signal?: AbortSignal) {
@@ -102,7 +124,11 @@ function sendOnce(file: File, kind: UploadKind, onProgress?: (fraction: number) 
         xhr.abort();
       }, STALL_MS);
     };
-    xhr.addEventListener("loadend", () => clearTimeout(timer));
+    const abortRequest = () => xhr.abort();
+    xhr.addEventListener("loadend", () => {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", abortRequest);
+    });
     // Байты отправлены — дальше сервер дописывает файл (большой в S3 — долго): не торопим.
     xhr.upload.addEventListener("load", () => {
       clearTimeout(timer);
@@ -129,7 +155,7 @@ function sendOnce(file: File, kind: UploadKind, onProgress?: (fraction: number) 
     xhr.addEventListener("abort", () =>
       reject(stalled ? new UploadError("Соединение оборвалось — пробуем ещё раз", true) : new UploadError(UPLOAD_CANCELLED))
     );
-    signal?.addEventListener("abort", () => xhr.abort(), { once: true });
+    signal?.addEventListener("abort", abortRequest, { once: true });
     xhr.send(file);
     watch();
   });
