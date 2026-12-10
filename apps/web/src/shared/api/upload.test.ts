@@ -70,6 +70,21 @@ describe("загрузка файла (как public/js/lib/upload.js)", () => {
     online.mockRestore();
   });
 
+  it("если сервер завис после приёма файла, загрузка повторяется вместо вечной обработки", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const processing = vi.fn();
+    const done = uploadFile(file("document.pdf", "application/pdf"), "file", { onProcessing: processing });
+    const first = await next();
+    first.upload.dispatchEvent(new Event("load"));
+    expect(processing).toHaveBeenCalledOnce();
+
+    await vi.advanceTimersByTimeAsync(5 * 60_000);
+    await vi.advanceTimersByTimeAsync(1000);
+    await vi.waitFor(() => expect(FakeXhr.requests).toHaveLength(2));
+    FakeXhr.requests[1]!.respond(200, { url: "/uploads/retried.pdf" });
+    await expect(done).resolves.toMatchObject({ url: "/uploads/retried.pdf" });
+  });
+
   it("отмена обрывает запрос", async () => {
     const controller = new AbortController();
     const done = uploadFile(file(), "image", { signal: controller.signal });

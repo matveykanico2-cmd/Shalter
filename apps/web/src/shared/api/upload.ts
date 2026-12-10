@@ -8,6 +8,8 @@ const RETRY_WINDOW_MS = 24 * 60 * 60 * 1000;
 // Ни байта за минуту — соединение мертво (сменилась сеть, уснул телефон): обрываем и
 // пробуем снова, а не висим на «загрузке» вечно.
 const STALL_MS = 60_000;
+// После отправки байтов сервер может долго сохранять файл в S3, но не должен зависать бесконечно.
+const RESPONSE_TIMEOUT_MS = 5 * 60_000;
 
 export type UploadKind = "image" | "video" | "file" | "voice" | "video-note" | "gift" | "avatar" | "avatar-video" | "profile-track" | "story-audio";
 
@@ -136,23 +138,22 @@ function sendOnce(file: File, kind: UploadKind, onProgress?: (fraction: number) 
     const xhr = new XMLHttpRequest();
     let stalled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const watch = () => {
+    const watch = (timeout = STALL_MS) => {
       clearTimeout(timer);
       timer = setTimeout(() => {
         stalled = true;
         xhr.abort();
-      }, STALL_MS);
+      }, timeout);
     };
     const abortRequest = () => xhr.abort();
     xhr.addEventListener("loadend", () => {
       clearTimeout(timer);
       signal?.removeEventListener("abort", abortRequest);
     });
-    // Байты отправлены — дальше сервер дописывает файл (большой в S3 — долго): не торопим.
+    // Байты отправлены — сервер сохраняет файл (в том числе в S3). Даём ему до пяти минут,
+    // но не оставляем задачу в вечном состоянии «Обработка».
     xhr.upload.addEventListener("load", () => {
-      // Upload progress заканчивается раньше серверной обработки/записи в S3.
-      // Не оставляем задачу навсегда в «Обработка», если ответ API потерялся.
-      watch();
+      watch(RESPONSE_TIMEOUT_MS);
       onProgress?.(1);
       onProcessing?.();
     });
@@ -174,7 +175,7 @@ function sendOnce(file: File, kind: UploadKind, onProgress?: (fraction: number) 
     });
     xhr.addEventListener("error", () => reject(new UploadError("Не удалось загрузить файл — проверьте соединение", true)));
     xhr.addEventListener("abort", () =>
-      reject(stalled ? new UploadError("Соединение оборвалось — пробуем ещё раз", true) : new UploadError(UPLOAD_CANCELLED))
+      reject(stalled ? new UploadError("Сервер не ответил вовремя — пробуем ещё раз", true) : new UploadError(UPLOAD_CANCELLED))
     );
     signal?.addEventListener("abort", abortRequest, { once: true });
     xhr.send(file);

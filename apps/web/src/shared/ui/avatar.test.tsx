@@ -21,6 +21,11 @@ describe("Avatar", () => {
     expect(container.textContent).toBe("АП");
   });
 
+  it("для виртуального списка можно отключить отложенную загрузку фото", () => {
+    const { container } = render(<Avatar name="Аня" image="/a.png" eager />);
+    expect(container.querySelector("img")?.getAttribute("loading")).toBe("eager");
+  });
+
   it("без смайла — фото, без фото — инициалы", () => {
     const { container, rerender } = render(<Avatar name="Аня Петрова" image="/a.png" />);
     expect(container.querySelector("img")?.getAttribute("src")).toBe("/a.png");
