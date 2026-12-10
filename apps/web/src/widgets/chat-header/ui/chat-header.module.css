@@ -103,9 +103,10 @@
 }
 
 .title > :not(.titleText) {
-  flex: 0 1000 auto;
+  /* Статусные значки не должны схлопываться до нулевой ширины при длинном имени. */
+  flex: 0 0 auto;
   min-width: 0;
-  overflow: hidden;
+  overflow: visible;
 }
 
 /* Секретный чат — название зелёным (.secret-chat-title). */

@@ -81,6 +81,9 @@ export class CallsService {
       const otherId = chat.memberIds.find((id) => id !== uid);
       if (otherId && !(await this.notify.canCall(uid, otherId)) && !inviteOnly) throw new ApiError(403, "Пользователь ограничил звонки");
       if (otherId) {
+        if (!inviteOnly && this.calls.hasActiveCall(otherId)) {
+          throw new ApiError(409, "Линия занята — абонент уже разговаривает");
+        }
         const target = this.users.findById(otherId);
         // Бот не может взять трубку — звонок висел бы «вызовом» вечно.
         if (target?.isBot) throw new ApiError(400, "Боту позвонить нельзя");
@@ -192,8 +195,8 @@ export class CallsService {
           ? "📞 Видеозвонок отклонён"
           : "📞 Звонок отклонён"
         : video
-          ? "📞 Пропущенный видеозвонок"
-          : "📞 Пропущенный звонок";
+          ? "📞 Абонент не ответил на видеозвонок"
+          : "📞 Абонент не ответил на звонок";
     const chat = this.chats.findById(call.chatId);
     if (chat) await sendMessageAndBroadcast(chat, call.callerId, label, { type: "call" }).catch(() => {});
   }

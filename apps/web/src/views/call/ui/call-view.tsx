@@ -6,7 +6,7 @@ import { callApi, CallScreen, decline, getCall, joinCallById, minimize, unminimi
 import { type SelfUser, useSession } from "@/entities/session";
 
 import { navigateBack } from "@/shared/lib/navigate-back";
-import { Button } from "@/shared/ui";
+import { Button, ScreenLoader } from "@/shared/ui";
 
 import styles from "./call-view.module.css";
 
@@ -14,7 +14,7 @@ import styles from "./call-view.module.css";
 export function CallView() {
   const { callId = "" } = useParams();
   const me = useSession().data?.user;
-  if (!me) return null;
+  if (!me) return <ScreenLoader />;
   return <OpenCall key={callId} callId={callId} me={me} />;
 }
 
@@ -86,7 +86,7 @@ function OpenCall({ callId, me }: { callId: string; me: SelfUser }) {
   // успевал исчезнуть, а navigate из effect выполнялся кадром позже — появлялся
   // белый экран после сброса звонка.
   if (endedChatId) return <Navigate to={`/chat/${endedChatId}`} replace />;
-  if (!current) return missing ? <div className={styles.missingPage}><p className={styles.missing}>Звонок не найден или уже завершён.</p><Button variant="secondary" onClick={() => navigateBack(navigate)}>Назад</Button></div> : null;
+  if (!current) return missing ? <div className={styles.missingPage}><p className={styles.missing}>Звонок не найден или уже завершён.</p><Button variant="secondary" onClick={() => navigateBack(navigate)}>Назад</Button></div> : <ScreenLoader />;
   return (
     <CallScreen
       s={current}

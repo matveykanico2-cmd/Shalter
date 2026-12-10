@@ -125,6 +125,17 @@ function useKeyboardViewport() {
   }, []);
 }
 
+function OverlayLoading({ label = "Открываем окно…" }: { label?: string }) {
+  return (
+    <div className={styles.updateOverlay} role="status" aria-live="polite" aria-busy="true">
+      <div className={styles.updateCard}>
+        <span className={styles.updateSpinner} aria-hidden="true" />
+        <strong>{label}</strong>
+      </div>
+    </div>
+  );
+}
+
 const LINKS: { to: string; icon: IconName; label: string; active: (path: string) => boolean }[] = [
   { to: "/", icon: "Send", label: "Чаты", active: (p) => p === "/" || p.startsWith("/chat") },
   { to: "/contacts", icon: "Users", label: "Контакты", active: (p) => p === "/contacts" },

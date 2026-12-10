@@ -199,6 +199,13 @@ describe("звонки в оболочке", () => {
     expect(await screen.findByText("Групповой видеозвонок")).toBeTruthy();
   });
 
+  it("показывает загрузку вместо белого экрана, пока восстанавливает звонок", async () => {
+    fakeApi({ "GET /api/calls": { body: { calls: [] } } });
+    renderApp("/call/cl_loading");
+    expect(screen.getByText("Загрузка…")).toBeTruthy();
+    expect(await screen.findByText("Звонок не найден или уже завершён.")).toBeTruthy();
+  });
+
   it("звонка нет — «Звонок не найден или уже завершён.»", async () => {
     fakeApi({ "GET /api/calls": { body: { calls: [] } } });
     renderApp("/call/cl_gone");
