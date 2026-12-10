@@ -38,14 +38,16 @@ describe("POST /api/calls — цена звонка незнакомцу", () =>
   test("с Premium — бесплатно; в группе цена не берётся; сам вызываемый звонит бесплатно", async () => {
     const { a, b, dm } = await paidPair(5);
     expect((await admin.api.post("/api/premium/grant", { userId: a.id, days: 30 })).status).toBe(200);
-    await startCall(a, dm.id);
+    const firstCall = await startCall(a, dm.id);
     expect(await starsBalance(a)).toBe(0);
     expect(await starsBalance(b)).toBe(0);
+    await patchCall(a, firstCall.id, { status: "ended" });
 
     const [c] = await registerUsers(server().baseUrl, 1);
     const group = await createGroup(c, [b]);
-    await startCall(c, group.id, { ringAll: true });
+    const groupCall = await startCall(c, group.id, { ringAll: true });
     expect(await starsBalance(c)).toBe(0);
+    await patchCall(c, groupCall.id, { status: "ended" });
 
     await startCall(b, dm.id);
     expect(await starsBalance(b)).toBe(0);

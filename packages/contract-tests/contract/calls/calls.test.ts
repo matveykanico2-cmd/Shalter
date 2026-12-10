@@ -107,7 +107,9 @@ describe("POST /api/calls — звонок в личке", () => {
     for (const body of [{ chatId: dm.id }, { chatId: dm.id, kind: "что-угодно" }, { chatId: dm.id, kind: "voice-room" }, { chatId: dm.id, kind: 5 }]) {
       expectError(await a.api.post("/api/calls", body), 400, "Некорректный вид звонка");
     }
-    expect((await startCall(a, dm.id, { kind: "video" })).kind).toBe("video");
+    const videoCall = await startCall(a, dm.id, { kind: "video" });
+    expect(videoCall.kind).toBe("video");
+    await patchCall(a, videoCall.id, { status: "ended" });
     // Так звонит интерфейс («Позвонить» в шапке лички).
     expect((await startCall(a, dm.id, { kind: "audio" })).kind).toBe("audio");
   });
@@ -135,7 +137,8 @@ describe("POST /api/calls — звонок в личке", () => {
     expectError(await c.api.post("/api/calls", { chatId: dmCB.id, kind: "voice" }), 403, "Пользователь ограничил звонки");
 
     await setPrivacy(b, { calls: "nobody", exceptions: { calls: { allow: [c.id], deny: [] } } });
-    await startCall(c, dmCB.id);
+    const contactCall = await startCall(c, dmCB.id);
+    await patchCall(c, contactCall.id, { status: "ended" });
     expectError(await a.api.post("/api/calls", { chatId: dmAB.id, kind: "voice" }), 403, "Пользователь ограничил звонки");
   });
 
@@ -295,21 +298,21 @@ describe("PATCH /api/calls/:id", () => {
 
     ({ a, aWs, call } = await dmCall("video"));
     await patchCall(a, call.id, { status: "missed" });
-    expect((await aWs.waitFor("message:new", (e) => e.message?.type === "call")).message.text).toBe("📞 Пропущенный видеозвонок");
+    expect((await aWs.waitFor("message:new", (e) => e.message?.type === "call")).message.text).toBe("📞 Абонент не ответил на видеозвонок");
 
     ({ a, aWs, call } = await dmCall());
     await patchCall(a, call.id, { status: "missed" });
-    expect((await aWs.waitFor("message:new", (e) => e.message?.type === "call")).message.text).toBe("📞 Пропущенный звонок");
+    expect((await aWs.waitFor("message:new", (e) => e.message?.type === "call")).message.text).toBe("📞 Абонент не ответил на звонок");
 
     // Звонящий сбросил до ответа (status "ended") или completed с durationSec 0 — запись
     // «Пропущенный звонок»; звонящему клиент показывает её как «Отменённый» (callLogInfo).
     ({ a, aWs, call } = await dmCall());
     await patchCall(a, call.id, { status: "ended" });
-    expect((await aWs.waitFor("message:new", (e) => e.message?.type === "call")).message.text).toBe("📞 Пропущенный звонок");
+    expect((await aWs.waitFor("message:new", (e) => e.message?.type === "call")).message.text).toBe("📞 Абонент не ответил на звонок");
 
     ({ a, aWs, call } = await dmCall());
     await patchCall(a, call.id, { status: "completed", durationSec: 0 });
-    expect((await aWs.waitFor("message:new", (e) => e.message?.type === "call")).message.text).toBe("📞 Пропущенный звонок");
+    expect((await aWs.waitFor("message:new", (e) => e.message?.type === "call")).message.text).toBe("📞 Абонент не ответил на звонок");
   });
 
   test("повторное завершение уже завершённого: call:updated есть, второго сообщения нет; вернуть в ongoing нельзя", async () => {
