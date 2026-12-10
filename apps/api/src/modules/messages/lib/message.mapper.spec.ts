@@ -19,6 +19,7 @@ import { TopicsRepository } from "../../topics/topics.repository.js";
 import { MessagesRepository } from "../messages.repository.js";
 import type { Message, NewMessage } from "../model/domain.js";
 import * as edits from "./message-edits.js";
+import { memoizeSecretKeyOf } from "./message.mapper.js";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..", "..", "..", "..", "..", "..");
 const SERVER = path.join(REPO_ROOT, "server");
@@ -119,6 +120,21 @@ function same(m: Message | undefined) {
   const { id: _id, chatId: _chatId, ...rest } = asJson(m) as Message;
   return rest;
 }
+
+describe("memoizeSecretKeyOf", () => {
+  it("получает ключ каждого чата не более одного раза", () => {
+    const calls: string[] = [];
+    const cached = memoizeSecretKeyOf((chatId) => {
+      calls.push(chatId);
+      return chatId === "secret" ? "wrapped-key" : null;
+    });
+    expect(cached("secret")).toBe("wrapped-key");
+    expect(cached("secret")).toBe("wrapped-key");
+    expect(cached("ordinary")).toBeNull();
+    expect(cached("ordinary")).toBeNull();
+    expect(calls).toEqual(["secret", "ordinary"]);
+  });
+});
 
 describe("сообщение совпадает с server/data/messages.js", () => {
   it("создание: те же колонки, шифротекст открывают оба", async () => {
