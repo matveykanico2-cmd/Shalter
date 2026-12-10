@@ -1,88 +1,105 @@
-/* Редактор истории — как .story-editor-* и .story-layer-* в public/styles/components.css. */
+/* Полноэкранный редактор историй: адаптивная сцена 9:16 и прокрутка на низких экранах. */
 .overlay {
   position: fixed;
   inset: 0;
   z-index: 92;
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
-  background: #000;
+  overflow: hidden;
+  background: #080d18;
 }
 .editor {
   display: flex;
   box-sizing: border-box;
-  height: 100%;
+  width: min(100%, 560px);
+  height: 100vh;
+  height: 100dvh;
   min-height: 0;
-  width: 100%;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 8px;
+  gap: 10px;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  -webkit-overflow-scrolling: touch;
+  padding: max(12px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
 }
 .topbar {
   display: flex;
-  width: 100%;
-  max-width: 420px;
+  width: min(100%, 440px);
+  min-height: 40px;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   color: #fff;
   flex: 0 0 auto;
 }
 .iconButton {
   display: inline-flex;
+  flex: 0 0 36px;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
-  border: none;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(255,255,255,.12);
   border-radius: 50%;
-  background: none;
+  background: rgba(255,255,255,.1);
   color: #fff;
   cursor: pointer;
 }
 .tools {
   display: flex;
-  gap: 6px;
-}
-.tool {
-  display: flex;
+  min-width: 0;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
-  border: none;
+  gap: 5px;
+}
+.tool {
+  display: inline-flex;
+  flex: 0 0 36px;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(255,255,255,.1);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255,255,255,.13);
   color: #fff;
   font-weight: 700;
   font-size: 15px;
   cursor: pointer;
+  transition: background .15s ease, transform .15s ease;
 }
+.tool:hover, .iconButton:hover { background: rgba(255,255,255,.22); }
+.tool:active { transform: scale(.94); }
 .skip {
+  flex: 0 0 auto;
+  padding: 8px 2px;
   border: none;
   background: none;
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 13.5px;
+  color: rgba(255,255,255,.88);
+  font: inherit;
+  font-size: 13px;
   cursor: pointer;
 }
 .stage {
   position: relative;
-  width: min(88vw, 320px, calc((100dvh - 220px) * 9 / 16));
-  max-height: calc(100dvh - 220px);
+  width: min(90vw, 420px, calc((100dvh - 270px) * 9 / 16));
+  min-width: min(90vw, 210px);
+  max-height: calc(100dvh - 270px);
   flex: 0 0 auto;
   aspect-ratio: 9 / 16;
   overflow: hidden;
-  border-radius: 16px;
-  background: #111;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: clamp(12px, 2.5vw, 20px);
+  background: #111827;
+  box-shadow: 0 16px 48px rgba(0,0,0,.32);
   touch-action: none;
 }
-/* Текстовая история — белый холст, как drawCover без фото. */
 .blank {
-  background: #ffffff;
+  background: linear-gradient(155deg, #0f172a 0%, #172554 52%, #312e81 100%);
 }
 .bg {
   position: absolute;
@@ -90,15 +107,19 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+  object-position: center;
   pointer-events: none;
 }
 .filters {
   display: flex;
-  width: min(88vw, 420px);
-  gap: 8px;
+  width: min(100%, 440px);
+  min-height: 62px;
+  flex: 0 0 auto;
+  gap: 9px;
   overflow-x: auto;
-  padding: 2px 2px 4px;
+  padding: 2px 2px 5px;
   scrollbar-width: none;
+  overscroll-behavior-x: contain;
 }
 .filters::-webkit-scrollbar { display: none; }
 .filter {
@@ -107,10 +128,11 @@
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  min-width: 58px;
+  min-width: 56px;
+  padding: 0;
   border: 0;
   background: transparent;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(255,255,255,.7);
   font: inherit;
   font-size: 10px;
   cursor: pointer;
@@ -124,48 +146,40 @@
   background: linear-gradient(135deg, #f4a261, #6c63ff 52%, #1d3557);
 }
 .filterActive { color: #fff; font-weight: 700; }
-.filterActive .filterPreview { border-color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,.22); }
+.filterActive .filterPreview { border-color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,.2); }
 .layer {
   position: absolute;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  max-width: 100%;
   cursor: grab;
   touch-action: none;
   user-select: none;
 }
-.selected {
-  outline: 1.5px dashed rgba(255, 255, 255, 0.85);
-  outline-offset: 6px;
-}
+.selected { outline: 1.5px dashed rgba(255,255,255,.85); outline-offset: 6px; }
 .layerText {
+  max-width: 86vw;
   padding: 2px 4px;
   font-weight: 700;
-  white-space: nowrap;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   outline: none;
 }
-.withBg {
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.55);
-  padding: 6px 14px;
-}
-.layerEmoji {
-  line-height: 1;
-}
-.layerImg {
-  display: block;
-  pointer-events: none;
-}
+.layerText[contenteditable="true"] { user-select: text; cursor: text; }
+.withBg { border-radius: 999px; background: rgba(0,0,0,.55); padding: 6px 14px; }
+.layerEmoji { line-height: 1; }
+.layerImg { display: block; max-width: 80vw; object-fit: contain; pointer-events: none; }
 .layerDel {
   position: absolute;
-  top: -10px;
-  right: -10px;
+  top: -12px;
+  right: -12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
-  border: none;
+  width: 26px;
+  height: 26px;
+  border: 2px solid #fff;
   border-radius: 50%;
   background: var(--color-danger);
   color: #fff;
@@ -173,27 +187,27 @@
 }
 .handle {
   position: absolute;
-  right: -8px;
-  bottom: -8px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
+  right: -10px;
+  bottom: -10px;
+  width: 20px;
+  height: 20px;
   border: 2px solid #fff;
+  border-radius: 50%;
   background: var(--color-accent);
   cursor: nwse-resize;
 }
 .bgToggle {
   position: absolute;
-  left: -10px;
-  bottom: -10px;
+  left: -12px;
+  bottom: -12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
-  border: none;
+  width: 24px;
+  height: 24px;
+  border: 1px solid rgba(0,0,0,.15);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255,255,255,.94);
   color: #1b2130;
   font-size: 11px;
   font-weight: 700;
@@ -201,140 +215,159 @@
 }
 .emojiPanel {
   display: grid;
-  grid-template-columns: repeat(10, 1fr);
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 4px;
-  width: min(88vw, 320px);
-  max-height: 140px;
+  width: min(100%, 420px);
+  max-height: min(150px, 22dvh);
+  flex: 0 0 auto;
   overflow-y: auto;
+  border: 1px solid rgba(255,255,255,.1);
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255,255,255,.09);
   padding: 8px;
 }
 .emojiPanel button {
+  min-width: 0;
+  min-height: 34px;
   border: none;
+  border-radius: 8px;
   background: none;
-  font-size: 18px;
-  line-height: 1.6;
+  font-size: 20px;
+  line-height: 1.4;
   cursor: pointer;
 }
-.colors {
-  display: flex;
-  gap: 8px;
-}
+.emojiPanel button:hover { background: rgba(255,255,255,.12); }
+.colors { display: flex; flex: 0 0 auto; gap: 10px; padding: 3px; }
 .colorDot {
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
+  border: 2px solid rgba(255,255,255,.65);
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.6);
   cursor: pointer;
 }
 .done {
-  width: min(88vw, 320px);
-  border: none;
-  border-radius: var(--radius-control);
+  width: min(100%, 420px);
+  min-height: 48px;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 14px;
   background: var(--color-accent);
   color: var(--color-accent-contrast);
-  padding: 12px 16px;
+  padding: 12px 18px;
   font: inherit;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
+  box-shadow: 0 5px 18px color-mix(in srgb, var(--color-accent) 28%, transparent);
 }
-.done:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
+.done:disabled { opacity: .6; cursor: default; }
 .actionFab {
   position: relative;
   display: inline-flex;
+  flex: 0 0 44px;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
-  margin-top: 2px;
-  border: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255,255,255,.18);
   border-radius: 50%;
-  background: #fff;
+  background: rgba(255,255,255,.95);
   color: #101522;
-  box-shadow: 0 5px 22px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 5px 22px rgba(0,0,0,.3);
   cursor: pointer;
 }
 .actionPanel {
   display: grid;
-  grid-template-columns: repeat(2, minmax(130px, 1fr));
-  gap: 6px;
-  width: min(88vw, 320px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  width: min(100%, 420px);
+  flex: 0 0 auto;
+  border: 1px solid rgba(255,255,255,.1);
   border-radius: 16px;
-  background: rgba(24, 29, 42, 0.96);
-  padding: 8px;
+  background: rgba(24,29,42,.97);
+  padding: 9px;
 }
 .actionPanel button {
   display: flex;
   align-items: center;
-  gap: 7px;
-  min-height: 38px;
+  gap: 8px;
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 10px;
   border: none;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255,255,255,.08);
   color: #fff;
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
+  text-align: left;
   cursor: pointer;
 }
-.actionPanel button:hover { background: rgba(255, 255, 255, 0.16); }
+.actionPanel button:hover { background: rgba(255,255,255,.16); }
 .soundChip {
   display: flex;
   align-items: center;
-  gap: 7px;
-  width: min(88vw, 320px);
+  gap: 8px;
+  width: min(100%, 420px);
+  min-height: 40px;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  border: 1px solid rgba(255,255,255,.1);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255,255,255,.1);
   color: #fff;
-  padding: 6px 8px;
+  padding: 6px 9px;
   font-size: 12px;
 }
 .soundChip span { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.soundChip audio { width: 120px; height: 28px; }
-.soundChip button { display: inline-flex; border: none; background: none; color: #fff; cursor: pointer; }
+.soundChip audio { width: min(120px, 32vw); height: 30px; }
+.soundChip button { display: inline-flex; flex: 0 0 auto; border: none; background: none; color: #fff; cursor: pointer; }
 .stickerPanel {
-  width: min(88vw, 320px);
-  max-height: 200px;
+  width: min(100%, 420px);
+  max-height: min(210px, 28dvh);
+  flex: 0 0 auto;
+  box-sizing: border-box;
   overflow-y: auto;
+  border: 1px solid rgba(255,255,255,.1);
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.08);
-  padding: 8px;
+  background: rgba(255,255,255,.08);
+  padding: 9px;
 }
-.stickerPackName {
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 12px;
-  font-weight: 600;
-  margin: 2px 4px 6px;
-}
-.stickerGrid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 4px;
-  margin-bottom: 8px;
-}
+.stickerPackName { color: rgba(255,255,255,.72); font-size: 12px; font-weight: 600; margin: 2px 4px 7px; }
+.stickerGrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-bottom: 8px; }
 .stickerGrid button {
   aspect-ratio: 1;
+  min-width: 0;
   border: none;
   border-radius: 10px;
   background: none;
-  padding: 4px;
+  padding: 5px;
   cursor: pointer;
 }
-.stickerGrid button:hover {
-  background: rgba(255, 255, 255, 0.1);
+.stickerGrid button:hover { background: rgba(255,255,255,.1); }
+.stickerGrid img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.stickerEmpty { margin: 8px; color: rgba(255,255,255,.7); font-size: 13px; text-align: center; }
+
+@media (max-width: 420px) {
+  .editor { gap: 8px; padding-right: 10px; padding-left: 10px; }
+  .topbar { gap: 4px; }
+  .tools { gap: 3px; }
+  .tool { flex-basis: 33px; width: 33px; height: 33px; }
+  .iconButton { flex-basis: 34px; width: 34px; height: 34px; }
+  .skip { font-size: 12px; }
+  .stage { width: min(92vw, calc((100dvh - 250px) * 9 / 16)); max-height: calc(100dvh - 250px); }
+  .filters { min-height: 58px; gap: 6px; }
+  .filter { min-width: 52px; }
+  .filterPreview { width: 38px; height: 38px; }
+  .done { min-height: 46px; }
 }
-.stickerGrid img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
+@media (max-height: 680px) {
+  .editor { gap: 6px; }
+  .stage { width: min(78vw, calc((100dvh - 225px) * 9 / 16)); max-height: calc(100dvh - 225px); }
+  .filters { min-height: 54px; }
+  .filterPreview { width: 34px; height: 34px; }
+  .actionFab { flex-basis: 38px; width: 38px; height: 38px; }
+  .done { min-height: 42px; padding-top: 9px; padding-bottom: 9px; }
 }
-.stickerEmpty {
-  margin: 8px;
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 13px;
-  text-align: center;
+@media (prefers-reduced-motion: reduce) {
+  .tool, .done { transition: none; }
 }
