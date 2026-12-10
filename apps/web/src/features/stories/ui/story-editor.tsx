@@ -274,11 +274,15 @@ export function StoryEditor({ file, onDone, onAttachment }: { file: File | null;
         ) : null}
         {actionsOpen ? (
           <div className={styles.actionPanel} aria-label="Дополнительные действия">
-            <button type="button" onClick={() => { setActionsOpen(false); addText(); }}><Icon name="FileText" size={17} />Текст</button>
-            <button type="button" onClick={() => { setActionsOpen(false); setEmojiOpen(true); }}><Icon name="Smile" size={17} />Эмодзи</button>
-            <button type="button" onClick={() => { setActionsOpen(false); setStickersOpen(true); }}><Icon name="Sticker" size={17} />Анимированный стикер</button>
-            <button type="button" onClick={() => { setActionsOpen(false); imgInputRef.current?.click(); }}><Icon name="Image" size={17} />Фото</button>
-            <button type="button" onClick={() => soundInputRef.current?.click()}><Icon name="Volume" size={17} />Звук</button>
+            {!isVideo ? (
+              <>
+                <button type="button" onClick={() => { setActionsOpen(false); addText(); }}><Icon name="FileText" size={17} />Текст</button>
+                <button type="button" onClick={() => { setActionsOpen(false); setEmojiOpen(true); }}><Icon name="Smile" size={17} />Эмодзи</button>
+                <button type="button" onClick={() => { setActionsOpen(false); setStickersOpen(true); }}><Icon name="Sticker" size={17} />Анимированный стикер</button>
+                <button type="button" onClick={() => { setActionsOpen(false); imgInputRef.current?.click(); }}><Icon name="Image" size={17} />Фото</button>
+              </>
+            ) : null}
+            <button type="button" onClick={() => { setActionsOpen(false); soundInputRef.current?.click(); }}><Icon name="Volume" size={17} />{isVideo ? "Добавить звук" : "Звук"}</button>
           </div>
         ) : null}
         {!isVideo && emojiOpen ? (
