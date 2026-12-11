@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type CSSProperties, type ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 
+import { BotAppButton } from "@/features/bot-app";
 import { useStartCall } from "@/features/call";
 import { ProfileQrDialog } from "@/features/profile-qr";
 import { openStickerPack, openStickerPreview, packSticker, stickerPackQueries } from "@/features/send-message";
@@ -358,6 +359,7 @@ export function UserProfilePanel({ userId, me }: Props) {
       {u.isBanned ? <p className={styles.banned}>🚫 Аккаунт заблокирован администрацией Shalter</p> : null}
 
       <div className={styles.quickActions}>
+        {u.isBot ? <BotAppButton bot={{ id: u.id, name: u.name }} chatId={chats?.find((chat) => chat.otherUser?.id === u.id)?.id ?? null} placement="profile" /> : null}
         <QuickAction icon={isSelf ? "Bookmark" : "MessageSquare"} label={isSelf ? "Избранное" : "Написать"} onClick={() => void startChat()} />
         {!isSelf && !u.isBot && !blocked ? <QuickAction icon="Phone" label="Позвонить" onClick={() => void call("audio")} /> : null}
         {!isSelf && !u.isBot ? <QuickAction icon="Lock" label={blocked ? "Разблокировать" : "Заблокировать"} onClick={() => void toggleBlock()} /> : null}
