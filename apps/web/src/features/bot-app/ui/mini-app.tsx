@@ -21,15 +21,6 @@ function currentTheme(): "light" | "dark" {
   return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-function stripInitData(full: string) {
-  try {
-    const u = new URL(full);
-    u.hash = "";
-    return u.toString();
-  } catch {
-    return full;
-  }
-}
 
 /**
  * Мини-приложение бота во фрейме — порт public/js/components/miniApp.js: мост postMessage
@@ -165,7 +156,8 @@ export function MiniApp({ target, onClose }: { target: MiniAppTarget; onClose: (
             src={session.url}
             title={title}
             sandbox={hosted ? "allow-scripts allow-forms allow-popups allow-modals" : "allow-scripts allow-same-origin allow-forms allow-popups allow-modals"}
-            onLoad={() => setLoaded(true)}
+            onLoad={() => { setError(null); setLoaded(true); }}
+            onError={() => setError("Не удалось загрузить приложение внутри чата. Откройте его в браузере.")}
           />
         ) : null}
         {error ? (
@@ -174,6 +166,7 @@ export function MiniApp({ target, onClose }: { target: MiniAppTarget; onClose: (
             <Button variant="secondary" onClick={retry}>
               Попробовать снова
             </Button>
+            {session ? <Button variant="secondary" onClick={() => openExternally(session.url)}>Открыть в браузере</Button> : null}
           </div>
         ) : !loaded ? (
           <div className={styles.message}>
@@ -203,7 +196,7 @@ export function MiniApp({ target, onClose }: { target: MiniAppTarget; onClose: (
                 setFrameKey((k) => k + 1);
               },
             },
-            { icon: "Globe", label: "Открыть в браузере", onClick: () => session && openExternally(stripInitData(session.url)) },
+            { icon: "Globe", label: "Открыть в браузере", onClick: () => session && openExternally(session.url) },
           ]}
           onClose={() => setMenuAt(null)}
         />
