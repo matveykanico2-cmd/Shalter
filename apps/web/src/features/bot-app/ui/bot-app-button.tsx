@@ -30,7 +30,7 @@ export function BotAppButton({
         aria-label={profile ? "Открыть приложение" : `Открыть приложение: ${app.name}`}
         onClick={() => setOpen(true)}
       >
-        {profile ? <span aria-hidden="true">🤖</span> : <span aria-hidden="true">🤖</span>}
+        <span aria-hidden="true">🤖</span>
         <span className={profile ? styles.profileLabel : styles.headerLabel}>{profile ? "Открыть приложение" : app.name}</span>
       </button>
       {open ? <MiniApp target={{ botId: bot.id, botName: bot.name, chatId, appName: app.name }} onClose={() => setOpen(false)} /> : null}
