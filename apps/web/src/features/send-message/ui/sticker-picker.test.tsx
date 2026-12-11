@@ -12,6 +12,20 @@ afterEach(() => {
 });
 
 describe("панель стикеров", () => {
+  it("ограничивает предпросмотр встроенных паков и открывает полный набор", async () => {
+    fakeApi({ "GET /api/stickers/packs": { body: { packs: [], maxStickers: 30 } }, "POST /api/chats/c_1/typing": { body: { ok: true } } });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <StickerButton chatId="c_1" onSend={vi.fn()} />
+      </QueryClientProvider>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Стикеры" }));
+    const all = await screen.findByRole("button", { name: /Все стикеры ·/ });
+    fireEvent.click(all);
+    expect(await screen.findByRole("dialog", { name: "Shalter" })).toBeTruthy();
+  });
+
   it("заголовок встроенного пака открывает его окно без ленты чата; стикер из окна отправляется", async () => {
     fakeApi({ "GET /api/stickers/packs": { body: { packs: [], maxStickers: 30 } }, "POST /api/chats/c_1/typing": { body: { ok: true } } });
     const onSend = vi.fn();
