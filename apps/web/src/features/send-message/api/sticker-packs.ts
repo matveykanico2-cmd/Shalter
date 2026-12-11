@@ -19,7 +19,7 @@ export const stickerPackQueries = {
     queryOptions({
       queryKey: ["stickers", "packs"],
       queryFn: async ({ signal }) => (await http.get<z.infer<typeof packsListBody>>(packsPath, signal)).packs,
-      staleTime: 60_000,
+      staleTime: 5 * 60_000,
     }),
   /** «Популярные»: чужие паки по числу добавивших (до 20). */
   popular: () =>
