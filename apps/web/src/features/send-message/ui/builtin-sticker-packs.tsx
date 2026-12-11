@@ -5,6 +5,8 @@ import { BUILTIN_STICKER_PACKS } from "../lib/builtin-packs";
 
 import styles from "./sticker-picker.module.css";
 
+const PREVIEW_STICKERS_PER_PACK = 12;
+
 /** Встроенные стикерпаки в панели стикеров: есть у всех, добавлять не нужно; заголовок открывает пак. */
 export function BuiltinStickerPacks({ onPick, onOpen }: { onPick: (s: Sticker) => void; onOpen: (pack: BuiltinStickerPack) => void }) {
   return (
@@ -17,7 +19,7 @@ export function BuiltinStickerPacks({ onPick, onOpen }: { onPick: (s: Sticker) =
             <span className={styles.packMeta}>{pack.stickers.length}</span>
           </button>
           <div className={styles.items}>
-            {pack.stickers.map((s) => (
+            {pack.stickers.slice(0, PREVIEW_STICKERS_PER_PACK).map((s) => (
               <button
                 key={s.id}
                 type="button"
@@ -34,6 +36,11 @@ export function BuiltinStickerPacks({ onPick, onOpen }: { onPick: (s: Sticker) =
               </button>
             ))}
           </div>
+          {pack.stickers.length > PREVIEW_STICKERS_PER_PACK ? (
+            <button type="button" className={styles.manage} onClick={() => onOpen(pack)}>
+              Все стикеры · {pack.stickers.length}
+            </button>
+          ) : null}
         </section>
       ))}
     </>
