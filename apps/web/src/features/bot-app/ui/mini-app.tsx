@@ -145,7 +145,7 @@ export function MiniApp({ target, onClose }: { target: MiniAppTarget; onClose: (
         </div>
         {session ? (
           <button type="button" className={styles.iconButton} title="Открыть в браузере" aria-label="Открыть приложение в браузере" onClick={() => openExternally(session.url)}>
-            <Icon name="ExternalLink" size={18} />
+            <Icon name="Globe" size={18} />
           </button>
         ) : null}
         <button type="button" className={styles.iconButton} title="Ещё" onClick={(e) => setMenuAt({ x: e.clientX, y: e.clientY })}>
