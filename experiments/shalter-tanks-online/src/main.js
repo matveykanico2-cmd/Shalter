@@ -53,7 +53,7 @@ function renderState(s){
   const me=s.players.find(p=>p.id===playerId);if(me){$('#hp-value').textContent=me.hp+'%';$('#hp-bar').style.width=me.hp+'%';$('#player-vehicle').textContent=TANKS[me.kind]?.name||TANKS[selectedTank].name;}
   $('#battle-roster').innerHTML=s.players.map(p=>'<div class="battle-roster-row '+(p.team===0?'blue':'red')+'"><i></i><span>'+escapeHtml(p.name)+'</span><b>'+p.kills+'</b></div>').join('');
   const chatSignature=JSON.stringify(s.chat);if(chatSignature!==chatSeen){chatSeen=chatSignature;$('#chat-log').innerHTML=s.chat.slice(-5).map(c=>'<span><b>'+escapeHtml(c.name)+':</b> '+escapeHtml(c.text)+'</span>').join('');}
-  if(s.blue>=10||s.red>=10){$('#battle-result').classList.remove('hidden');$('#result-title').textContent=s.blue>=10?'ПОБЕДА':'ПОРАЖЕНИЕ';$('#result-copy').textContent='Счёт команды: '+s.blue+' : '+s.red;}
+  if(s.winner===0||s.winner===1){$('#battle-result').classList.remove('hidden');$('#result-title').textContent=s.winner===0?'ПОБЕДА':'ПОРАЖЕНИЕ';$('#result-copy').textContent='Команда '+(s.winner===0?'синих':'красных')+' выиграла раунд. Счёт: '+s.blue+' : '+s.red;}
 }
 $('#chat-form').onsubmit=e=>{e.preventDefault();const text=$('#chat-input').value.trim();if(text&&socket?.readyState===WebSocket.OPEN)socket.send(JSON.stringify({type:'chat',text}));$('#chat-input').value='';};
 function resize(){const dpr=Math.min(devicePixelRatio||1,2),w=canvas.clientWidth,h=canvas.clientHeight;canvas.width=Math.floor(w*dpr);canvas.height=Math.floor(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}

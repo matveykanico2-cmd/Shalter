@@ -1,4 +1,3 @@
-import { createServer } from 'node:http';
 import { WebSocketServer, WebSocket } from 'ws';
 import { createServer as createViteServer, preview } from 'vite';
 
@@ -33,7 +32,7 @@ function makeTank(name,team,isBot=false,kind='wolf'){
     vx:0,vy:0,input:{},lastShot:0,respawnAt:0,path:[],pathAt:0,thinkAt:0,strafe:Math.random()<.5?-1:1,botSkill:.55+Math.random()*.4};
 }
 function createRoom(owner,name,kind='wolf'){
-  const room={code:code(),players:new Map(),sockets:new Set(),bullets:[],chat:[],blue:0,red:0,created:Date.now(),started:true,endsAt:Date.now()+600000,owner:null};
+  const room={code:code(),players:new Map(),sockets:new Set(),bullets:[],chat:[],blue:0,red:0,created:Date.now(),started:true,endsAt:Date.now()+600000,winner:null,resultUntil:0,owner:null};
   const p=makeTank(name,0,false,kind);p.socket=owner;room.owner=p.id;room.players.set(p.id,p);room.sockets.add(owner);owner.room=room.code;owner.playerId=p.id;
   for(let i=0;i<5;i++){const team=i<2?0:1;const bot=makeTank(['Разведчик','Гром','Барс','Сокол','Кедр'][i],team,true);room.players.set(bot.id,bot);}
   rooms.set(room.code,room);return room;
@@ -48,7 +47,7 @@ function addHuman(room,ws,name,kind='wolf'){
   return p;
 }
 function publicPlayer(p){return {id:p.id,name:p.name,team:p.team,isBot:p.isBot,kind:p.kind,x:p.x,y:p.y,angle:p.angle,turret:p.turret,hp:p.hp,alive:p.alive,score:p.score,kills:p.kills,deaths:p.deaths,color:p.color};}
-function snapshot(room){return {type:'state',room:room.code,players:[...room.players.values()].map(publicPlayer),bullets:room.bullets.map(b=>({x:b.x,y:b.y,team:b.team})),blue:room.blue,red:room.red,chat:room.chat.slice(-5),time:Math.max(0,Math.ceil((room.endsAt-Date.now())/1000))};}
+function snapshot(room){return {type:'state',room:room.code,players:[...room.players.values()].map(publicPlayer),bullets:room.bullets.map(b=>({x:b.x,y:b.y,team:b.team})),blue:room.blue,red:room.red,chat:room.chat.slice(-5),time:Math.max(0,Math.ceil((room.endsAt-Date.now())/1000)),winner:room.winner};}
 function broadcast(room){const data=JSON.stringify(snapshot(room));for(const ws of room.sockets)if(ws.readyState===WebSocket.OPEN)ws.send(data);}
 function findPath(start,target){
   const size=WORLD.cell, cols=Math.floor(WORLD.w/size), rows=Math.floor(WORLD.h/size);
@@ -118,7 +117,7 @@ function updateRoom(room,dt,now){
     }
     if(hit)room.bullets.splice(i,1);
   }
-  if(now>room.endsAt||room.blue>=10||room.red>=10){room.endsAt=now+600000;room.blue=0;room.red=0;room.bullets=[];for(const p of room.players.values()){p.hp=100;p.alive=true;p.x=p.team===0?190:1210;p.y=420+Math.random()*70;}}
+  if(room.winner!==null&&now>=room.resultUntil){room.winner=null;room.blue=0;room.red=0;}\n  if(now>room.endsAt||room.blue>=10||room.red>=10){room.winner=room.blue===room.red?null:(room.blue>room.red?0:1);room.resultUntil=now+6000;room.endsAt=now+600000;room.bullets=[];for(const p of room.players.values()){p.hp=100;p.alive=true;p.x=p.team===0?190:1210;p.y=420+Math.random()*70;}}
 }
 const tick=setInterval(()=>{const now=Date.now();for(const room of rooms.values()){updateRoom(room,.05,now);broadcast(room);}},50);
 function handle(ws,msg){
