@@ -27,7 +27,7 @@ export function BotAppButton({
         type="button"
         className={profile ? styles.profileButton : styles.headerButton}
         title={profile ? "Открыть приложение" : app.name}
-        aria-label={profile ? "Открыть приложение" : `Открыть приложение: ${app.name}`}
+        aria-label={profile ? "Открыть приложение" : app.name}
         onClick={() => setOpen(true)}
       >
         <span aria-hidden="true">🤖</span>
