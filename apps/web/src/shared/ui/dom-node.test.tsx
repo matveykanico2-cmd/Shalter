@@ -31,4 +31,28 @@ describe("DomNode viewport", () => {
     expect(host.querySelector("canvas")).toBeTruthy();
     expect(host.hasAttribute("data-in-viewport")).toBe(true);
   });
+  
+  it("использует актуальные данные, если узел изменился до появления в viewport", () => {
+    vi.stubGlobal("IntersectionObserver", ObserverStub);
+    const first = vi.fn(() => {
+      const node = document.createElement("canvas");
+      node.dataset.version = "first";
+      return node;
+    });
+    const latest = vi.fn(() => {
+      const node = document.createElement("canvas");
+      node.dataset.version = "latest";
+      return node;
+    });
+    const { container, rerender } = render(<DomNode viewport create={first} />);
+    rerender(<DomNode viewport create={latest} />);
+    const host = container.firstElementChild!;
+
+    expect(first).not.toHaveBeenCalled();
+    expect(latest).not.toHaveBeenCalled();
+    act(() => notify?.([{ target: host, isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver));
+    expect(first).not.toHaveBeenCalled();
+    expect(latest).toHaveBeenCalledOnce();
+    expect(host.querySelector("canvas")?.getAttribute("data-version")).toBe("latest");
+  });
 });
