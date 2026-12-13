@@ -1,0 +1,89 @@
+# SHALTER TANKS
+
+SHALTER TANKS is the planned 3D browser tank game integrated into the Shalter platform.
+
+## Current integration target
+
+- Repository: `matveykanico2-cmd/Shalter`
+- Working branch: `shalter-tanks`
+- Production branch: `main` (do not modify)
+- Web platform: existing Shalter React/Vite client and NestJS API
+- Native targets after the web game is stable: Android (Capacitor) and desktop (Tauri)
+
+## Product goals
+
+1. PlayCanvas-based 3D battlefield with independently rotating turrets, aiming, projectiles, collision, damage and destruction.
+2. Multiple maps with spawn points, obstacles, cover and map-specific navigation.
+3. Tank tech tree: nation/branch, vehicle tiers, unlock requirements, vehicle stats and garage.
+4. PvP rooms for up to 12 human players, team battles, matchmaking/lobby, reconnect and server-authoritative match results.
+5. Bots for practice and filling empty seats.
+6. Keyboard/mouse, touch joystick/buttons and gamepad controls.
+7. Shared account identity and persistent progression through Shalter services.
+8. Mobile and desktop native shells only after browser gameplay and networking pass acceptance tests.
+
+## Proposed architecture
+
+- `apps/tanks-web/`: isolated browser game client (PlayCanvas + TypeScript + Vite).
+- `apps/tanks-server/`: dedicated authoritative game server and room simulation.
+- `packages/tanks-contract/`: versioned protocol, DTOs and shared validation.
+- Shalter API integration: authenticate through a short-lived game ticket; never expose Shalter session secrets to the game client.
+- Persistent data: player profile, owned vehicles, unlocks, match history and inventory stored server-side.
+- Realtime transport: WebSocket for authoritative state/events. Evaluate WebRTC only if peer-to-peer transport is still useful; competitive outcomes must remain server-authoritative.
+- Assets: versioned game asset bundles served through the configured asset origin/CDN.
+
+The dedicated game server should be isolated from the Shalter chat/API process so match crashes or load spikes cannot take down messaging.
+
+## Server configuration
+
+Do not assume the IP address alone identifies a ready endpoint. Configure the public HTTPS/WSS origin after checking DNS, firewall, TLS certificate and the actual service ports.
+
+Example environment variables (placeholders, not active credentials):
+
+```dotenv
+SHALTER_TANKS_PUBLIC_URL=https://games.example.com
+SHALTER_TANKS_WS_URL=wss://games.example.com/ws
+SHALTER_TANKS_BIND_HOST=127.0.0.1
+SHALTER_TANKS_PORT=3100
+SHALTER_TANKS_MAX_PLAYERS_PER_ROOM=12
+SHALTER_TANKS_AUTH_MODE=shalter-ticket
+```
+
+The supplied VPS address `78.17.98.93` is the intended host candidate. Do not hard-code it into the browser bundle; use a configurable HTTPS/WSS domain.
+
+## Milestones and acceptance criteria
+
+### 0 — Repository and rights audit
+- Keep all work on `shalter-tanks`.
+- Confirm source-code and asset licences before importing third-party files.
+- Keep upstream attribution and notices when reuse is permitted.
+- Verify the existing Shalter games catalog and authentication contracts.
+
+### 1 — Playable browser prototype
+- Load a 3D scene, drive one tank, rotate its turret and fire.
+- Add collision, health, reload and respawn.
+- Add one test map and touch controls.
+- Run locally without requiring the production VPS.
+
+### 2 — Full game loop
+- Garage, tank classes/branches, unlock progression and multiple maps.
+- Bots, team modes, match results and persistent player profile.
+- Performance profiles for desktop and mobile browsers.
+
+### 3 — Online production
+- Authoritative server simulation, rooms up to 12 players, reconnect and anti-cheat validation.
+- HTTPS/WSS, TURN/STUN only where required, monitoring, logs, backups and load tests.
+- Deploy to the VPS only after access and service health are verified.
+
+### 4 — Native applications
+- Android APK/AAB through the existing Capacitor setup.
+- Windows/Linux desktop packages through the existing Tauri setup.
+- Native lifecycle, safe-area, input, graphics and update testing.
+- Reuse the same game client and account/progression services.
+
+## Important upstream dependency gate
+
+The upstream candidate `https://github.com/skilltanki/game` currently reports no repository licence and has no root `LICENSE` file. Its README describes a PlayCanvas PWA and self-hosted Bun/Hono + Redis + MongoDB + MinIO backend, but that is not permission to redistribute its code or assets. Obtain explicit permission or a suitable licence before copying any upstream source or assets. Until then, use this document as the implementation specification and build original code/assets.
+
+## Definition of done
+
+The game is not considered complete merely because the 3D scene loads. Release requires repeatable gameplay, stable 12-player tests, server-side result validation, persistence, mobile/desktop controls, security review, monitoring, deployment documentation and successful native builds.
