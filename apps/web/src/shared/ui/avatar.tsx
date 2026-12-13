@@ -76,7 +76,7 @@ export function Avatar({ name, color, image: photo, emoji: rawEmoji, sticker: st
       ) : !quiet && videoUrl && broken !== photo ? (
         <>
           {loaded !== photo ? fallback : null}
-          <video className={loaded === photo ? styles.video : `${styles.video} ${styles.pendingVideo}`} src={videoUrl} muted loop autoPlay playsInline preload="metadata" onLoadedData={() => setLoaded(photo)} onError={() => setBroken(photo ?? null)} />
+          <video className={loaded === photo ? styles.video : `${styles.video} ${styles.pendingVideo}`} src={videoUrl} muted loop autoPlay playsInline preload="metadata" onLoadedData={() => setLoaded(photo ?? null)} onError={() => setBroken(photo ?? null)} />
         </>
       ) : showSticker ? (
         <span className={styles.stickerWrap} style={{ background }}>
