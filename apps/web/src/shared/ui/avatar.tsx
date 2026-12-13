@@ -74,10 +74,14 @@ export function Avatar({ name, color, image: photo, emoji: rawEmoji, sticker: st
           />
         </>
       ) : !quiet && videoUrl && broken !== photo ? (
-        <video className={styles.video} src={videoUrl} muted loop autoPlay playsInline onError={() => setBroken(photo ?? null)} />
+        <>
+          {loaded !== photo ? fallback : null}
+          <video className={loaded === photo ? styles.video : `${styles.video} ${styles.pendingVideo}`} src={videoUrl} muted loop autoPlay playsInline preload="metadata" onLoadedData={() => setLoaded(photo)} onError={() => setBroken(photo ?? null)} />
+        </>
       ) : showSticker ? (
         <span className={styles.stickerWrap} style={{ background }}>
-          <img className={styles.sticker} src={image} alt="" loading={eager ? "eager" : "lazy"} decoding="async" onError={() => setBroken(image)} />
+          {loaded !== image ? <span className={`${styles.fallback} ${styles.stickerFallback}`} translate="no" style={{ background, fontSize: size * 0.5 }}>{initials(name) || "?"}</span> : null}
+          <img className={loaded === image ? styles.sticker : `${styles.sticker} ${styles.pendingSticker}`} src={image} alt="" loading={eager ? "eager" : "lazy"} decoding="async" onLoad={() => setLoaded(image)} onError={() => setBroken(image)} />
         </span>
       ) : fallback}
       {online ? <span className={styles.online} style={{ width: size * 0.28, height: size * 0.28 }} /> : null}
