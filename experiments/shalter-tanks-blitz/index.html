@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111916" />
+  <title>SHALTER TANKS — Armored Warfare</title>
+</head>
+<body>
+  <div id="app">
+    <div id="garage" class="screen">
+      <header class="topbar"><div class="brand">SHALTER <b>TANKS</b><small>ARMORED WARFARE</small></div><div class="wallet"><span>◈ <strong id="credits">125 000</strong></span><span>✦ <strong>2 500</strong></span></div></header>
+      <main class="garage-layout">
+        <aside class="sidebar"><div class="eyebrow">ВАШ АНГАР</div><h1>Коллекция техники</h1><p class="muted">Выберите машину и отправляйтесь в бой.</p><div id="tank-list" class="tank-list"></div></aside>
+        <section class="showroom"><div class="showroom-top"><span id="nation">СОВЕТСКИЙ СОЮЗ</span><span id="tier">УРОВЕНЬ VI</span></div><div id="tank-preview"></div><div class="tank-name"><div><div class="eyebrow" id="class-name">СРЕДНИЙ ТАНК</div><h2 id="tank-name">Т-34М «ВОЛК»</h2></div><div class="rating">★ <span id="rating">6.0</span></div></div><div class="stats" id="stats"></div><div class="garage-actions"><button id="battle" class="primary">В БОЙ</button><button id="upgrade" class="secondary">УЛУЧШЕНИЯ</button></div></section>
+        <aside class="right-panel"><div class="eyebrow">БОЕВАЯ ИНФОРМАЦИЯ</div><h3>Случайный бой</h3><p class="muted">7 × 7 · Захват базы или уничтожение противника</p><div class="map-card"><div class="map-art"></div><b id="map-name">Красная долина</b><small>ЛЕТНИЙ КЛИМАТ · СРЕДНЯЯ ДИСТАНЦИЯ</small></div><div class="mission"><span>ЕЖЕДНЕВНАЯ ЗАДАЧА</span><b>Нанеси 2 000 единиц урона</b><div class="progress"><i></i></div><small>0 / 2 000</small></div></aside>
+      </main>
+      <footer>SHALTER TANKS · РАННЯЯ РАЗРАБОТКА · ПРОГРЕСС СОХРАНЯЕТСЯ В ЭТОМ БРАУЗЕРЕ</footer>
+    </div>
+    <div id="battle-screen" class="screen hidden">
+      <div id="world"></div><div class="battle-hud"><div class="battle-top"><button id="back" class="glass">← АНГАР</button><div class="teams"><span>ВАША КОМАНДА <b>0 : 0</b> ПРОТИВНИК</span><small>ТРЕНИРОВОЧНЫЙ БОЙ · 7 × 7</small></div><div class="health-box">ПРОЧНОСТЬ <b id="health">100%</b><i><em id="healthbar"></em></i></div></div><div class="crosshair"></div><div id="battle-message">Уничтожьте противника или захватите базу</div><div class="battle-bottom"><div class="control-hint">WASD — движение · МЫШЬ — башня · ЛКМ / ПРОБЕЛ — огонь</div><div class="touch-controls"><div id="joystick" class="joystick"><i></i></div><button id="fire" class="fire">ОГОНЬ</button></div></div></div>
+      <div id="result" class="result hidden"><div class="result-card"><div class="eyebrow">БОЙ ЗАВЕРШЁН</div><h2 id="result-title">ПОБЕДА</h2><p id="result-text">Машина противника уничтожена.</p><button id="again" class="primary">В АНГАР</button></div></div>
+    </div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
