@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 
 type Props = {
   /** Строит узел (анимацию, сцену) — вызывается заново, когда меняется key. */
@@ -19,7 +19,7 @@ export function DomNode({ create, className, label, viewport = false }: Props) {
   const build = useRef(create);
 
   // Keep the factory current without reading or writing refs during render.
-  useEffect(() => {
+  useLayoutEffect(() => {
     build.current = create;
   }, [create]);
 
