@@ -100,3 +100,21 @@ The upstream candidate `https://github.com/skilltanki/game` currently reports no
 ## Definition of done
 
 The game is not considered complete merely because the 3D scene loads. Release requires repeatable gameplay, stable 12-player tests, server-side result validation, persistence, mobile/desktop controls, security review, monitoring, deployment documentation and successful native builds.
+
+## Expanded launch scope (requested)
+
+The first full content release is targeted at:
+
+- **8 nations:** USSR, Germany, USA, United Kingdom, France, Japan, China and Sweden.
+- **20 original maps:** Sandstorm, Black Forest, Northern Frontier, Ghost City, Steelworks, Tropical Island, Mountain Gorge, Seaport, Abandoned Village, Red Valley, Railway Junction, Stone Bridge, Swamp, Frozen Harbor, Military Base, Open Steppe, Night Metropolis, Canal District, Volcanic Rim and Archipelago.
+- **30+ original vehicles for the first substantial release**, with a long-term target of 100+ vehicles. Vehicles are grouped into light, medium, heavy and tank-destroyer classes; artillery is a separate optional mode/design track.
+- **10 progression tiers**, nation-specific research branches, vehicle unlocks, modules and equipment.
+- **Economy:** credits earned in battles and missions, research XP, free XP and optional premium gold. Premium currency must not be required to remain competitive; no pay-to-win stat advantages.
+- **Garage and collection:** owned vehicles, compare view, crew, equipment, camouflage, decals and vehicle statistics.
+- **Modes:** 7v7 random battles, team battles, base capture, training with bots, custom rooms and later clan/tournament modes.
+- **Live services:** daily/weekly missions, achievements, match history, leaderboards, seasons and fair rewards.
+- **Cross-platform:** browser first, then Android APK/AAB and Windows/Linux desktop packages using the existing Capacitor/Tauri shells.
+
+All nation names and vehicle designs are fictionalized/original game content inspired by broad real-world tank design eras. Do not copy protected game assets, maps, names/logos or third-party source code without permission.
+
+This scope is a product target, not a claim that the content is implemented. Implementation remains gated by the repository's active core-migration feature freeze. Do not add gameplay code or alter production behaviour until that freeze is lifted and the API/web contracts are verified.
