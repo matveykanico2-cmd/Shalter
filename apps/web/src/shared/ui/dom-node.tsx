@@ -17,6 +17,10 @@ type Props = {
 export function DomNode({ create, className, label, viewport = false }: Props) {
   const host = useRef<HTMLSpanElement>(null);
   const build = useRef(create);
+  // Lazy nodes may wait outside the viewport while their props change (for example,
+  // a sticker message is edited before it scrolls into view). Build from the latest
+  // render rather than the factory captured on the first render.
+  build.current = create;
   useEffect(() => {
     const el = host.current;
     if (!el) return;
