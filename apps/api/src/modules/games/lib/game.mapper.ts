@@ -10,6 +10,7 @@ export const BUILTIN_GAMES = [
   { id: "builtin-2048", title: "2048", emoji: "🔢", description: "Складывайте плитки до 2048", file: "2048.html" },
   { id: "builtin-snake", title: "Змейка", emoji: "🐍", description: "Классика: собирайте яблоки и растите", file: "snake.html" },
   { id: "builtin-flappy", title: "Shalter Bird", emoji: "🐦", description: "Пролетите между трубами как можно дальше", file: "flappy.html" },
+  { id: "builtin-shalter-tanks", title: "SHALTER TANKS", emoji: "🛡️", description: "3D-танковый бой: уничтожь пять целей на полигоне", file: "shalter-tanks.html" },
 ];
 const GAMES_DIR = path.join(PUBLIC_DIR, "games");
 
