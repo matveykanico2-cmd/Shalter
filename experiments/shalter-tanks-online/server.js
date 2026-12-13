@@ -117,7 +117,8 @@ function updateRoom(room,dt,now){
     }
     if(hit)room.bullets.splice(i,1);
   }
-  if(room.winner!==null&&now>=room.resultUntil){room.winner=null;room.blue=0;room.red=0;}\n  if(now>room.endsAt||room.blue>=10||room.red>=10){room.winner=room.blue===room.red?null:(room.blue>room.red?0:1);room.resultUntil=now+6000;room.endsAt=now+600000;room.bullets=[];for(const p of room.players.values()){p.hp=100;p.alive=true;p.x=p.team===0?190:1210;p.y=420+Math.random()*70;}}
+  if(room.winner!==null&&now>=room.resultUntil){room.winner=null;room.blue=0;room.red=0;}
+  if(now>room.endsAt||room.blue>=10||room.red>=10){room.winner=room.blue===room.red?null:(room.blue>room.red?0:1);room.resultUntil=now+6000;room.endsAt=now+600000;room.bullets=[];for(const p of room.players.values()){p.hp=100;p.alive=true;p.x=p.team===0?190:1210;p.y=420+Math.random()*70;}}
 }
 const tick=setInterval(()=>{const now=Date.now();for(const room of rooms.values()){updateRoom(room,.05,now);broadcast(room);}},50);
 function handle(ws,msg){
