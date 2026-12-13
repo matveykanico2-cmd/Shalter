@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 
 type Props = {
   /** Строит узел (анимацию, сцену) — вызывается заново, когда меняется key. */
@@ -17,6 +17,13 @@ type Props = {
 export function DomNode({ create, className, label, viewport = false }: Props) {
   const host = useRef<HTMLSpanElement>(null);
   const build = useRef(create);
+
+  // Обновляем фабрику после commit, не читая и не меняя ref во время render.
+  // Если узел ещё ждёт viewport, при монтировании он использует самые свежие props.
+  useLayoutEffect(() => {
+    build.current = create;
+  }, [create]);
+
   useEffect(() => {
     const el = host.current;
     if (!el) return;
