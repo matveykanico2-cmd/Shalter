@@ -50,6 +50,19 @@ SHALTER_TANKS_AUTH_MODE=shalter-ticket
 
 The supplied VPS address `78.17.98.93` is the intended host candidate. Do not hard-code it into the browser bundle; use a configurable HTTPS/WSS domain.
 
+## Current implementation status
+
+- [x] Add the project architecture and delivery roadmap.
+- [x] Add an original playable 3D training-range prototype as a Shalter built-in game.
+- [x] Register SHALTER TANKS in the existing authenticated games catalog.
+- [x] Add desktop keyboard/mouse controls and a mobile touch joystick/fire controls.
+- [ ] Verify the game with a full Shalter API + web build and browser/device testing.
+- [ ] Replace the prototype's training targets with complete bot AI and match rules.
+- [ ] Add persistent garage, tank progression, multiple maps and authoritative multiplayer.
+- [ ] Build and test Android and desktop packages.
+
+The current prototype is a first playable slice, not a finished Blitz-scale game. It uses a browser-loaded Three.js module and a client-side training simulation. It does not yet provide real multiplayer, account-backed tank progression, authoritative combat, full mobile camera controls or offline asset packaging. These are explicit next milestones, not features claimed as complete.
+
 ## Milestones and acceptance criteria
 
 ### 0 — Repository and rights audit
