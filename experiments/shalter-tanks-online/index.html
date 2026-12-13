@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101713">
+  <meta name="description" content="Shalter Tanks Online — браузерные танковые сражения с друзьями и AI-ботами.">
+  <title>SHALTER TANKS ONLINE</title>
+</head>
+<body>
+  <div class="grain"></div>
+  <main id="app">
+    <section id="home" class="screen home-screen">
+      <header class="topbar">
+        <a class="brand" href="#"><span>SHALTER</span><b>TANKS</b><small>ONLINE COMBAT SYSTEM</small></a>
+        <div class="top-status"><i></i> СЕРВЕР ДОСТУПЕН <span id="server-status">ПОДКЛЮЧЕНИЕ…</span></div>
+      </header>
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="line"></span> БРОНЯ. ТАКТИКА. КОМАНДА.</div>
+          <h1>СТАЛЬ<br><em>НЕ ПРОЩАЕТ</em><br>ОШИБОК.</h1>
+          <p>Собери экипаж, выбери машину и выходи на поле боя. Играй с друзьями или проверь тактику против умных AI-командиров.</p>
+          <div class="hero-actions">
+            <button id="quick-play" class="btn btn-primary"><span>▶</span> БЫСТРЫЙ БОЙ</button>
+            <button id="open-room" class="btn btn-ghost">СОЗДАТЬ КОМНАТУ <span>↗</span></button>
+          </div>
+          <div class="hero-meta"><span><b>06</b> МАШИН В БОЮ</span><span><b>AI</b> УМНЫЕ БОТЫ</span><span><b>20</b> TICK/S</span></div>
+        </div>
+        <div class="hero-art" aria-label="Иллюстрация танка">
+          <div class="radar"><i></i><b></b></div>
+          <div class="hero-tank">
+            <div class="tank-shadow"></div><div class="track track-left"></div><div class="track track-right"></div>
+            <div class="hull"><span></span><i></i></div><div class="turret"><i></i><b></b></div>
+          </div>
+          <div class="art-label"><b>Т-34М / WOLF</b><span>СРЕДНИЙ ТАНК · УРОВЕНЬ VI</span></div>
+          <div class="art-coordinates">54° 12' 08.4"N<br>37° 36' 41.2"E</div>
+        </div>
+      </div>
+      <section class="bottom-panel">
+        <div class="panel-heading"><div><span class="eyebrow">01 / ВЫБЕРИ МАШИНУ</span><h2>ТВОЙ АРСЕНАЛ</h2></div><span class="panel-note">ТЕХНИКА ДЛЯ ЛЮБОГО СТИЛЯ БОЯ</span></div>
+        <div id="tank-cards" class="tank-cards">
+          <button class="tank-card selected" data-tank="wolf"><span class="tank-card-icon">▰</span><b>Т-34М «ВОЛК»</b><small>СРЕДНИЙ · VI</small><i>54 КМ/Ч</i></button>
+          <button class="tank-card" data-tank="panther"><span class="tank-card-icon">▰</span><b>ПАНТЕРА «РАЙН»</b><small>СРЕДНИЙ · VII</small><i>48 КМ/Ч</i></button>
+          <button class="tank-card" data-tank="liberty"><span class="tank-card-icon">▰</span><b>M4 «LIBERTY»</b><small>СРЕДНИЙ · V</small><i>50 КМ/Ч</i></button>
+          <button class="tank-card" data-tank="lion"><span class="tank-card-icon">▰</span><b>«ЛЬВЁНОК»</b><small>ТЯЖЁЛЫЙ · VI</small><i>34 КМ/Ч</i></button>
+        </div>
+      </section>
+      <footer class="home-footer"><span>SHALTER TANKS ONLINE <b>PRE-ALPHA</b></span><span>ОРИГИНАЛЬНЫЙ ПРОЕКТ · ВСЕ МОДЕЛИ И КАРТЫ СОЗДАНЫ ДЛЯ SHALTER</span><span>BUILD 0.2.0</span></footer>
+    </section>
+
+    <section id="room-screen" class="screen room-screen hidden">
+      <header class="topbar"><a class="brand" href="#"><span>SHALTER</span><b>TANKS</b><small>ONLINE COMBAT SYSTEM</small></a><button id="room-back" class="text-btn">← В АНГАР</button></header>
+      <div class="room-layout">
+        <div class="room-main">
+          <div class="eyebrow">02 / БОЕВОЕ ЛОББИ</div><h1>СОБИРАЕМ<br><em>ЭКИПАЖ</em></h1>
+          <p class="muted">Пригласи друзей по коду комнаты или начинай тренировку против AI.</p>
+          <div class="room-code-box"><span>КОД КОМНАТЫ</span><b id="room-code">------</b><button id="copy-code" class="copy-btn">КОПИРОВАТЬ</button></div>
+          <div class="roster-head"><span>БОЕВОЙ СОСТАВ</span><span id="roster-count">1 / 6</span></div>
+          <div id="roster" class="roster"></div>
+          <div class="room-actions"><button id="launch" class="btn btn-primary">НАЧАТЬ БОЙ <span>→</span></button><button id="leave-room" class="btn btn-ghost">ПОКИНУТЬ КОМНАТУ</button></div>
+        </div>
+        <aside class="room-side"><div class="map-preview"><div class="map-grid"></div><span>КАРТА / 001</span><b>СТАЛЬНАЯ ДОЛИНА</b><small>УМЕРЕННЫЙ КЛИМАТ · СРЕДНЯЯ ДИСТАНЦИЯ</small></div><div class="briefing"><span class="eyebrow">ЗАДАЧА МИССИИ</span><h3>КОМАНДНОЕ СТОЛКНОВЕНИЕ</h3><p>Уничтожьте бронетехнику противника. Боты используют поиск маршрута, укрытия и упреждение выстрела.</p><div class="briefing-stats"><span><b>3 × 3</b> КОМАНДЫ</span><span><b>10:00</b> ЛИМИТ ВРЕМЕНИ</span></div></div></aside>
+      </div>
+    </section>
+
+    <section id="battle-screen" class="screen battle-screen hidden">
+      <canvas id="battlefield"></canvas>
+      <div class="battle-vignette"></div>
+      <header class="battle-hud">
+        <button id="battle-leave" class="hud-back">← В АНГАР</button>
+        <div class="battle-score"><span>СИНИЕ</span><b id="blue-score">0</b><i>:</i><b id="red-score">0</b><span>КРАСНЫЕ</span></div>
+        <div class="battle-room">КОМНАТА <b id="battle-room-code">------</b><small id="battle-clock">10:00</small></div>
+      </header>
+      <div class="battle-left"><div class="mini-title">БОЕВОЙ СОСТАВ</div><div id="battle-roster"></div><div class="kill-feed" id="kill-feed"></div></div>
+      <div class="battle-center"><span class="aim-dot"></span><span class="aim-ring"></span></div>
+      <div class="battle-bottom">
+        <div class="player-status"><span class="status-label">ПРОЧНОСТЬ</span><b id="hp-value">100%</b><div class="hp-track"><i id="hp-bar"></i></div><span id="player-vehicle">Т-34М «ВОЛК»</span></div>
+        <div class="controls-hint">W A S D — ДВИЖЕНИЕ <i>·</i> МЫШЬ — БАШНЯ <i>·</i> ЛКМ / ПРОБЕЛ — ОГОНЬ</div>
+        <div class="battle-chat"><div id="chat-log"><span>СИСТЕМА: связь с командой установлена.</span></div><form id="chat-form"><input id="chat-input" maxlength="100" placeholder="Сообщение команде…"><button>↗</button></form></div>
+      </div>
+      <div id="battle-result" class="result-overlay hidden"><div class="result-card"><span class="eyebrow">ОТЧЁТ О СРАЖЕНИИ</span><h2 id="result-title">ПОБЕДА</h2><p id="result-copy">Команда выполнила задачу.</p><button id="result-home" class="btn btn-primary">В АНГАР</button></div></div>
+      <div class="mobile-controls"><div id="move-stick" class="stick"><i></i></div><button id="mobile-fire" class="mobile-fire">ОГОНЬ</button></div>
+    </section>
+  </main>
+  <div id="join-modal" class="modal hidden"><form id="join-form" class="modal-card"><button type="button" id="modal-close" class="modal-close">×</button><span class="eyebrow">ПОДКЛЮЧЕНИЕ К БОЮ</span><h2>ВОЙТИ В КОМНАТУ</h2><label>ПОЗЫВНОЙ<input id="player-name" maxlength="16" value="Командир" required></label><label>КОД КОМНАТЫ<input id="room-input" maxlength="6" placeholder="НАПРИМЕР, A7K2Q9" autocomplete="off"></label><button class="btn btn-primary" type="submit">ПОДКЛЮЧИТЬСЯ →</button><p id="join-error" class="form-error"></p></form></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
