@@ -18,7 +18,25 @@
 }
 
 .video {
+  position: absolute;
+  inset: 0;
   display: block;
+}
+
+.pendingVideo {
+  opacity: 0;
+}
+
+.stickerWrap > * {
+  grid-area: 1 / 1;
+}
+
+.stickerFallback {
+  z-index: 0;
+}
+
+.pendingSticker {
+  opacity: 0;
 }
 
 .stickerWrap {

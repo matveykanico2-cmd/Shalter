@@ -21,6 +21,21 @@ describe("Avatar", () => {
     expect(container.textContent).toBe("АП");
   });
 
+  it("показывает инициалы под стикером до его загрузки", () => {
+    const { container } = render(<Avatar name="Аня Петрова" emoji="sticker:/sticker.webp" />);
+    expect(container.textContent).toBe("АП");
+    const image = container.querySelector("img")!;
+    fireEvent.load(image);
+    expect(container.textContent).toBe("");
+  });
+
+  it("показывает инициалы под видеоаватаром до первого кадра", () => {
+    const { container } = render(<Avatar name="Аня Петрова" image="video:/avatar.mp4" />);
+    expect(container.textContent).toBe("АП");
+    fireEvent.loadedData(container.querySelector("video")!);
+    expect(container.textContent).toBe("");
+  });
+
   it("для виртуального списка можно отключить отложенную загрузку фото", () => {
     const { container } = render(<Avatar name="Аня" image="/a.png" eager />);
     expect(container.querySelector("img")?.getAttribute("loading")).toBe("eager");
