@@ -578,9 +578,20 @@ async function drainMedia() {
         try {
           response = await fetch(`/api/uploads?${query}`, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/octet-stream' }, body: item.file });
         } catch (error) { throw error; }
-        if (!response.ok) throw new Error(`Media upload failed: ${response.status}`);
+        if (!response.ok) {
+          const detail = await response.clone().json().then((body) => String(body?.error || body?.message || '')).catch(() => '');
+          const retryable = response.status === 401 || response.status === 408 || response.status === 425 || response.status === 429 || response.status >= 500;
+          if (retryable) throw new Error(`Media upload temporarily failed: ${response.status}`);
+          await removeMediaEntry(db, entry.id);
+          await tellWindows({ type: 'shalter:media-failed', chatId: entry.chatId, clientId: entry.id, status: response.status, detail });
+          break;
+        }
         const uploaded = await response.json();
-        if (typeof uploaded.url !== 'string' || !uploaded.url.startsWith('/uploads/')) throw new Error('Invalid upload response');
+        if (typeof uploaded.url !== 'string' || !uploaded.url.startsWith('/uploads/')) {
+          await removeMediaEntry(db, entry.id);
+          await tellWindows({ type: 'shalter:media-failed', chatId: entry.chatId, clientId: entry.id, status: 502, detail: 'Invalid upload response' });
+          break;
+        }
         item.uploaded = { ...uploaded, ...(entry.spoiler && ['image', 'video'].includes(item.kind) ? { spoiler: true } : {}) };
         await saveMediaEntry(db, entry);
         attachments.push(item.uploaded);
@@ -589,7 +600,15 @@ async function drainMedia() {
       try {
         sent = await fetch(entry.path, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...entry.body, attachments }) });
       } catch (error) { throw error; }
-      if (!sent.ok) throw new Error(`Media send failed: ${sent.status}`);
+      if (!sent.ok) {
+        const detail = await sent.clone().json().then((body) => String(body?.error || body?.message || '')).catch(() => '');
+        const attachmentPending = /not.?ready|не готов|обработ|processing|подготов/i.test(detail);
+        const retryable = attachmentPending || sent.status === 401 || sent.status === 408 || sent.status === 425 || sent.status === 429 || sent.status >= 500;
+        if (retryable) throw new Error(`Media send temporarily failed: ${sent.status}`);
+        await removeMediaEntry(db, entry.id);
+        await tellWindows({ type: 'shalter:media-failed', chatId: entry.chatId, clientId: entry.id, status: sent.status, detail });
+        continue;
+      }
       let result = null;
       try { result = await sent.json(); } catch {}
       await removeMediaEntry(db, entry.id);
