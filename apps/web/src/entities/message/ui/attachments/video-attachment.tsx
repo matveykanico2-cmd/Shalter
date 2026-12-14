@@ -105,7 +105,7 @@ function VideoTile({ attachment: a, messageId, sentAt, pendingUpload = false, in
           src={frameSrc.includes("#") ? frameSrc : `${frameSrc.startsWith("blob:") ? frameSrc : withBust(frameSrc, bust)}#t=0.1`}
           // Не открываем десятки metadata-запросов для скрытых ячеек альбома.
           // Для приоритетных/одиночных видео оставляем быстрый первый кадр.
-          preload={priority ? "metadata" : "none"}
+          preload={priority ? "auto" : "none"}
           muted
           playsInline
           onLoadedMetadata={(e) => {
@@ -115,13 +115,14 @@ function VideoTile({ attachment: a, messageId, sentAt, pendingUpload = false, in
             try { e.currentTarget.currentTime = 0.1; } catch { /* кадр появится после загрузки */ }
           }}
           onLoadedData={() => setFrameReady(true)}
+          onSeeked={() => setFrameReady(true)}
           onError={() => setFrameFailed(true)}
         />
       )}
-      {pendingUpload || (!frameFailed && pending) ? (
+      {pendingUpload || (!frameFailed && (pending || !frameReady)) ? (
         <span className={styles.videoStatus} role="status">
           <span className={styles.videoStatusSpinner} aria-hidden="true" />
-          {pendingUpload ? "Видео отправляется" : "Видео обрабатывается"}
+          {pendingUpload ? "Видео отправляется" : pending ? "Видео обрабатывается" : "Загрузка видео"}
         </span>
       ) : frameFailed ? null : (
         <span className={styles.play}>
