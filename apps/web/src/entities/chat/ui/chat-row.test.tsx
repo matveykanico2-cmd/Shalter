@@ -113,6 +113,8 @@ describe("строка чата", () => {
     fireEvent.pointerUp(wrapper, { pointerType: "touch", clientX: 100, clientY: 20 });
     expect(onSwipe).toHaveBeenCalledWith("mute");
     expect(row.style.transform).toBe("");
+    // Браузер генерирует click после pointerup; свайп не должен открыть чат.
+    expect(fireEvent.click(row)).toBe(false);
   });
 
   it("долгое нажатие пальцем по строке открывает меню чата (iPhone не шлёт contextmenu)", () => {
