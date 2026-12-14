@@ -34,7 +34,7 @@ const withBust = (url: string, bust: string) => (bust ? `${url}${url.includes("?
  */
 export function VideoAttachment(props: Props) {
   const { url, previewUrl, thumbUrl } = props.attachment;
-  return <VideoTile key={JSON.stringify([url, previewUrl, thumbUrl])} {...props} />;
+  return <VideoTile key={JSON.stringify([url, previewUrl, thumbUrl, props.attachment.spoiler])} {...props} />;
 }
 
 function VideoTile({ attachment: a, messageId, sentAt, pendingUpload = false, inAlbum, priority = !inAlbum, onOpen, onDoubleTap }: Props) {
