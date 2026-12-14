@@ -252,9 +252,8 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
   const totalSize = virtualizer.getTotalSize();
 
   const scrollToBottom = useCallback(() => {
-    const el = scrollRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, []);
+    virtualizer.scrollToEnd({ behavior: "instant" });
+  }, [virtualizer]);
 
   useImperativeHandle(ref, () => ({
     stickToBottom: () => {
