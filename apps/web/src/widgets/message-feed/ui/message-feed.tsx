@@ -316,10 +316,11 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
         if (stuck.current) {
           const target = Math.max(0, el.scrollHeight - el.clientHeight);
           if (Math.abs(el.scrollTop - target) > 1) el.scrollTop = target;
-        } else if (height !== prev) {
-          const target = el.scrollHeight - fromBottom.current + (prev - height);
-          if (Math.abs(el.scrollTop - target) > 1) el.scrollTop = target;
         }
+        // Если пользователь читает историю, изменение высоты окна (клавиатура,
+        // системные панели) не должно менять scrollTop: виртуализатор сам сохраняет
+        // видимую строку при изменении размеров сообщений. Раньше дополнительная
+        // компенсация через расстояние до низа сдвигала ленту в обе стороны.
         fromBottom.current = el.scrollHeight - el.scrollTop;
       });
     });
