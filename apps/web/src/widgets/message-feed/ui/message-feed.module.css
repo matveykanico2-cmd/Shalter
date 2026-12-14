@@ -15,7 +15,9 @@
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  overflow-anchor: auto;
+  /* Позицию видимой строки контролирует виртуализатор; нативный scroll anchoring
+     поверх него давал двойную компенсацию и мелкие скачки при догрузке медиа. */
+  overflow-anchor: none;
   touch-action: pan-y;
   -webkit-overflow-scrolling: touch;
   /* Поле ввода находится следующим flex-элементом, а не поверх ленты. Старый запас 90px
