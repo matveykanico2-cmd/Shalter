@@ -68,6 +68,8 @@ export function ChatRow({ chat, meId, onMenu, onSwipe, community, openPath }: Pr
     return prefetchChat(client, chat.id);
   };
   const onPointerDown = (e: PointerEvent) => {
+    // Если браузер не прислал click после предыдущего жеста, не блокируем следующий тап.
+    suppressSwipeClick.current = false;
     // Touch pointerdown — это часто начало вертикального свайпа. Сетевой prefetch
     // в этот момент конкурировал с жестом за главный поток на слабых WebView.
     if (onMenu) hold.onPointerDown(e);
