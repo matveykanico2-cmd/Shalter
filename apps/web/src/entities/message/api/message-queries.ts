@@ -67,5 +67,7 @@ export async function loadOlderHistory(client: QueryClient, chatId: string, topi
   if (!current?.hasMore || !first) return false;
   const page = await http.get<HistoryPage>(historyPath(chatId, topic, first));
   client.setQueryData(key, (prev) => (prev ? prependOlder(prev, page) : prev));
-  return page.hasMore;
+  // true означает успешную загрузку страницы. Наличие следующей страницы хранится
+  // отдельно в History.hasMore: последняя страница тоже может содержать искомое сообщение.
+  return true;
 }
