@@ -305,14 +305,11 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
   useEffect(() => {
     const el = scrollRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
-    let height = el.clientHeight;
     let frame = 0;
     const observer = new ResizeObserver(() => {
       if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
-        const prev = height;
-        height = el.clientHeight;
         if (stuck.current) {
           const target = Math.max(0, el.scrollHeight - el.clientHeight);
           if (Math.abs(el.scrollTop - target) > 1) el.scrollTop = target;
