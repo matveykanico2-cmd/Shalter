@@ -61,7 +61,7 @@ export function MessageAttachments({ message, meId, nameOf, userOf, actions, can
         <ImageAttachment attachment={a} pendingUpload={!!message.pending} inAlbum={inAlbum} priority={!inAlbum || i < 2} onOpen={() => onOpenMedia?.(a.url!)} onDoubleTap={onDoubleTap} />
       );
     return tapToLoad ? (
-      <TapToLoad key={i} kind={a.kind === "video" ? "video" : "image"}>
+      <TapToLoad key={`${message.id}:${i}:${a.url ?? a.thumbUrl ?? ""}:${a.spoiler ? 1 : 0}`} kind={a.kind === "video" ? "video" : "image"}>
         {view}
       </TapToLoad>
     ) : (
