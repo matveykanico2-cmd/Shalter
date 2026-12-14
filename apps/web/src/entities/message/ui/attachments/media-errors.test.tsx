@@ -40,6 +40,16 @@ describe("медиа, которое не загрузилось, — «Повт
   });
 
 
+  it("видео без обложки показывает загрузку до декодирования первого кадра", () => {
+    const a: Attachment = { kind: "video", url: "/uploads/no-poster.mp4" };
+    const { container } = render(<VideoAttachment attachment={a} messageId="m1" />);
+    const video = container.querySelector("video")!;
+    expect(screen.getByText("Загрузка видео")).toBeTruthy();
+    fireEvent.loadedMetadata(video);
+    fireEvent.seeked(video);
+    expect(screen.queryByText("Загрузка видео")).toBeNull();
+  });
+
   it("видео: не отдались ни обложка, ни ролик — плашка, нажатие запрашивает заново", () => {
     const a: Attachment = { kind: "video", url: "/uploads/old_0123456789abcdef.mp4", thumbUrl: "/uploads/old_0123456789abcdef.jpg" };
     const { container } = render(<VideoAttachment attachment={a} messageId="m1" />);
