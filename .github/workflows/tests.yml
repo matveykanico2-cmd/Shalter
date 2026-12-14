@@ -12,7 +12,9 @@ on:
 
 concurrency:
   group: tests-${{ github.ref }}
-  cancel-in-progress: true
+  # Не отменяем проверки push в main из-за следующего коммита: иначе тесты
+  # часто завершаются cancelled и у изменений нет подтверждённого результата.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   web:
