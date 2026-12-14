@@ -44,10 +44,12 @@ export function ChatRow({ chat, meId, onMenu, onSwipe, community, openPath }: Pr
   // чата не открывалось вовсе): пропускаем только внутренние кнопки.
   const hold = useLongPress((at) => onMenu?.(at), "[data-no-hold]");
   const swipe = useRef<{ x: number; y: number; active: boolean | null } | null>(null);
-  const [shift, setShift] = useState(0);
+  const rowButton = useRef<HTMLButtonElement>(null);
+  const [swiping, setSwiping] = useState(false);
   const endSwipe = () => {
     swipe.current = null;
-    setShift(0);
+    if (rowButton.current) rowButton.current.style.transform = "";
+    setSwiping(false);
   };
   const client = useQueryClient();
   const hoverPrefetch = useRef<number | null>(null);
@@ -80,8 +82,10 @@ export function ChatRow({ chat, meId, onMenu, onSwipe, community, openPath }: Pr
       s.active = Math.abs(dx) > Math.abs(e.clientY - s.y) && dx < 0;
       if (!s.active) return;
       hold.onPointerCancel();
+      setSwiping(true);
     }
-    setShift(Math.max(-SWIPE_MAX_PX, Math.min(0, dx)));
+    // Не запускаем React render на каждый пиксель жеста: меняем только transform строки.
+    if (rowButton.current) rowButton.current.style.transform = `translateX(${Math.max(-SWIPE_MAX_PX, Math.min(0, dx))}px)`;
   };
   const onPointerUp = (e: PointerEvent) => {
     hold.onPointerUp();
@@ -92,7 +96,6 @@ export function ChatRow({ chat, meId, onMenu, onSwipe, community, openPath }: Pr
     if (dx <= -SWIPE_ACTION_PX * 2) onSwipe?.("archive");
     else if (dx <= -SWIPE_ACTION_PX) onSwipe?.("mute");
   };
-  const swiping = shift < 0;
   // Строка — кнопка, как в chatListItem.js: превью в ней не путается с текстом сообщений в чате.
   const navigate = useNavigate();
   const active = !!useMatch(`/chat/${chat.id}`);
@@ -146,8 +149,8 @@ export function ChatRow({ chat, meId, onMenu, onSwipe, community, openPath }: Pr
         void navigate(openPath ?? `/chat/${chat.id}`);
       }}
       aria-current={active ? "page" : undefined}
+      ref={rowButton}
       className={[styles.row, active ? styles.active : "", onMenu ? styles.withMore : ""].filter(Boolean).join(" ")}
-      style={shift ? { transform: `translateX(${shift}px)` } : undefined}
       draggable={false}
     >
       {chat.isSaved ? (
