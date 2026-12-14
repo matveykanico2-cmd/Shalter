@@ -20,4 +20,13 @@ describe("firstFrame", () => {
     await vi.advanceTimersByTimeAsync(1500);
     await expect(result).resolves.toBe(false);
   });
+
+  it("в старом WebView без requestVideoFrameCallback не считает тайм-аут кадром", async () => {
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => window.setTimeout(() => callback(0), 16));
+    const video = { readyState: 1, videoWidth: 0 } as unknown as HTMLVideoElement;
+    const result = firstFrame(video);
+    await vi.advanceTimersByTimeAsync(1500);
+    await expect(result).resolves.toBe(false);
+    vi.unstubAllGlobals();
+  });
 });

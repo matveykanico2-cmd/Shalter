@@ -122,12 +122,11 @@ export function firstFrame(video: HTMLVideoElement) {
     const timer = setTimeout(() => finish(false), 1500);
     if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(() => finish(true));
     else {
-      // Без requestVideoFrameCallback размер видео бывает виден с опозданием — под конец
-      // ожидания считаем, что кадр есть (как в public/js/lib/recorder.js).
-      const start = Date.now();
+      // В старых WebView нет requestVideoFrameCallback: ждём реального декодированного
+      // кадра, а не считаем истечение таймера успешным стартом записи.
       (function check() {
         if (settled) return;
-        if ((video.readyState >= 2 && video.videoWidth) || Date.now() - start > 1400) return finish(true);
+        if (video.readyState >= 2 && video.videoWidth > 0) return finish(true);
         requestAnimationFrame(check);
       })();
     }
@@ -155,7 +154,14 @@ async function startSquareVideo({ bitrates, maxSec }: (typeof SQUARE_CAPTURE_MOD
     ctx.setTransform(facingBack ? 1 : -1, 0, 0, 1, facingBack ? 0 : SQUARE_SIZE, 0);
     ctx.drawImage(camVideo, (w - side) / 2, (h - side) / 2, side, side, 0, 0, SQUARE_SIZE, SQUARE_SIZE);
   };
-  await firstFrame(camVideo);
+  const gotInitialFrame = await firstFrame(camVideo);
+  if (!gotInitialFrame) {
+    // Не оставляем включёнными камеру и микрофон, если WebView не отдал первый кадр.
+    camStream.getTracks().forEach((track) => track.stop());
+    camVideo.pause();
+    camVideo.srcObject = null;
+    throw new Error("Камера не отдала первый кадр");
+  }
   drawFrame();
 
   let drawing = true;
