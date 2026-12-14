@@ -45,6 +45,7 @@ export function ChatRow({ chat, meId, onMenu, onSwipe, community, openPath }: Pr
   const hold = useLongPress((at) => onMenu?.(at), "[data-no-hold]");
   const swipe = useRef<{ x: number; y: number; active: boolean | null } | null>(null);
   const rowButton = useRef<HTMLButtonElement>(null);
+  const suppressSwipeClick = useRef(false);
   const [swiping, setSwiping] = useState(false);
   const endSwipe = () => {
     swipe.current = null;
@@ -90,6 +91,7 @@ export function ChatRow({ chat, meId, onMenu, onSwipe, community, openPath }: Pr
   const onPointerUp = (e: PointerEvent) => {
     hold.onPointerUp();
     const s = swipe.current;
+    if (s?.active) suppressSwipeClick.current = true;
     endSwipe();
     if (!s?.active) return;
     const dx = e.clientX - s.x;
@@ -132,7 +134,15 @@ export function ChatRow({ chat, meId, onMenu, onSwipe, community, openPath }: Pr
         cancelHoverPrefetch();
         hold.onPointerLeave();
       }}
-      onClickCapture={(e) => void hold.swallow(e)}
+      onClickCapture={(e) => {
+        if (suppressSwipeClick.current) {
+          suppressSwipeClick.current = false;
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+        hold.swallow(e);
+      }}
     >
       {onSwipe ? (
         <div className={styles.swipeActions} aria-hidden="true">
