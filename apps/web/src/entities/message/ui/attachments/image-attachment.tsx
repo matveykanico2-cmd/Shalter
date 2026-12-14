@@ -19,7 +19,7 @@ export function ImageAttachment(props: Props) {
   const { url, thumbUrl, previewPending } = props.attachment;
   // A recycled attachment slot must not carry the previous image's loaded/error state
   // into the next message. VideoAttachment uses the same keyed reset strategy.
-  return <ImageTile key={JSON.stringify([url, thumbUrl, previewPending])} {...props} />;
+  return <ImageTile key={JSON.stringify([url, thumbUrl, previewPending, props.attachment.spoiler])} {...props} />;
 }
 
 function ImageTile({ attachment: a, pendingUpload = false, inAlbum, priority = !inAlbum, onOpen, onDoubleTap }: Props) {
