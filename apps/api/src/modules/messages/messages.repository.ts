@@ -290,28 +290,29 @@ export class MessagesRepository {
       sql`NOT ${listsId(messages.deletedForIds, viewerId)}`,
       or(isNull(messages.visibleToId), eq(messages.visibleToId, viewerId), eq(messages.senderId, viewerId))
     );
-    const rows = this.db
-      .select({ id: messages.id, senderId: messages.senderId, readByIds: messages.readByIds, readTimes: messages.readTimes })
-      .from(messages)
-      .where(and(eq(messages.chatId, chatId), visible, ne(messages.senderId, viewerId), sql`${messages.readByIds} NOT LIKE ${`%"${viewerId}"%`}`))
-      .all();
-    const changedIds: string[] = [];
     const readNow = new Date().toISOString();
-    const now = recordTime ? readNow : null;
-    this.db.transaction((tx) => {
-      for (const row of rows) {
-        const readByIds = parseJson<string[]>(row.readByIds, []);
-        if (readByIds.includes(viewerId)) continue;
-        readByIds.push(viewerId);
-        const readTimes = parseJson<Record<string, string>>(row.readTimes, {});
-        readTimes[viewerId] = readNow;
-        tx.update(messages)
-          .set({ readByIds: JSON.stringify(readByIds), readAt: sql`COALESCE(${messages.readAt}, ${now})`, readTimes: JSON.stringify(readTimes) })
-          .where(eq(messages.id, row.id))
-          .run();
-        changedIds.push(row.id);
-      }
-    });
+    const readTimePath = `$."${viewerId.replaceAll('"', '\\"')}"`;
+    // A chat can contain thousands of unread messages. Updating them one by one kept the
+    // SQLite connection busy for the whole loop and delayed the history response. SQLite's
+    // JSON functions let us preserve each message's existing receipts in one atomic UPDATE.
+    const changed = this.db
+      .update(messages)
+      .set({
+        readByIds: sql`json_insert(COALESCE(${messages.readByIds}, '[]'), '$[#]', ${viewerId})`,
+        readAt: sql`COALESCE(${messages.readAt}, ${recordTime ? readNow : null})`,
+        readTimes: sql`json_set(COALESCE(${messages.readTimes}, '{}'), ${readTimePath}, ${readNow})`,
+      })
+      .where(
+        and(
+          eq(messages.chatId, chatId),
+          visible,
+          ne(messages.senderId, viewerId),
+          sql`${messages.readByIds} NOT LIKE ${`%"${viewerId}"%`}`
+        )
+      )
+      .returning({ id: messages.id })
+      .all()
+      .map((row) => row.id);
     const newest = this.db.select({ at: sql<string | null>`MAX(${messages.createdAt})` }).from(messages).where(and(eq(messages.chatId, chatId), visible)).get()?.at;
     if (newest) {
       this.db
@@ -324,7 +325,7 @@ export class MessagesRepository {
         })
         .run();
     }
-    return changedIds;
+    return changed;
   }
 
   public readersOf(messageId: string): ReadMark[] {
