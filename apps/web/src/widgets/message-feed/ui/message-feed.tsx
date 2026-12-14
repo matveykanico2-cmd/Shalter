@@ -244,6 +244,10 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
     // Виртуализатор также компенсирует уточнение высоты динамических пузырей, поэтому
     // лента не делает отдельный скачок после того, как медиа и Markdown измерились.
     anchorTo: "end",
+    // TanStack handles appends only while the viewport was already at the end;
+    // this avoids competing scrollTop writes during row measurement.
+    followOnAppend: true,
+    scrollEndThreshold: STICK_PX,
   });
   const totalSize = virtualizer.getTotalSize();
 
@@ -280,19 +284,12 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
       setAtBottom(true);
       el.scrollTop = 0;
     }
-    if (!restoredPosition.current) {
-      if (data) {
-        restoredPosition.current = true;
-        // При входе в чат всегда показываем последние сообщения. Старую позицию
-        // сохраняем только для текущей открытой ленты, пока пользователь листает её.
-        if (enteredChat) stuck.current = true;
-      }
-    }
-    if (stuck.current) {
-      const target = Math.max(0, el.scrollHeight - el.clientHeight);
-      // Не трогаем scrollTop без необходимости: повторные записи во время измерения
-      // динамических пузырей вызывали заметное подёргивание на мобильных браузерах.
-      if (Math.abs(el.scrollTop - target) > 1) el.scrollTop = target;
+    if (!restoredPosition.current && data) {
+      restoredPosition.current = true;
+      // Position the first loaded history at its end once. Subsequent row-size
+      // changes and appends are handled by TanStack's end anchoring, not by
+      // repeatedly assigning scrollTop from React layout effects.
+      if (enteredChat) virtualizer.scrollToEnd({ behavior: "instant" });
     }
   }, [data, scrollPositionKey, totalSize, rows.length, virtualizer]);
 
@@ -310,10 +307,9 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
       if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
-        if (stuck.current) {
-          const target = Math.max(0, el.scrollHeight - el.clientHeight);
-          if (Math.abs(el.scrollTop - target) > 1) el.scrollTop = target;
-        }
+        // A viewport resize (for example, opening the mobile keyboard) is not
+        // a list-data change, so explicitly keep only an end-pinned reader at end.
+        if (stuck.current) virtualizer.scrollToEnd({ behavior: "instant" });
         // Если пользователь читает историю, изменение высоты окна (клавиатура,
         // системные панели) не должно менять scrollTop: виртуализатор сам сохраняет
         // видимую строку при изменении размеров сообщений. Раньше дополнительная
@@ -345,13 +341,19 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
     }
   }, [client, chat.id, topic, data?.hasMore]);
 
+  const previousScrollTop = useRef(0);
   const onScroll = () => {
     const el = scrollRef.current;
     if (!el) return;
+    const movingUp = el.scrollTop < previousScrollTop.current - 1;
+    previousScrollTop.current = el.scrollTop;
     fromBottom.current = el.scrollHeight - el.scrollTop;
     const bottom = fromBottom.current - el.clientHeight < STICK_PX;
-    stuck.current = bottom;
-    if (bottom !== atBottom) setAtBottom(bottom);
+    // A deliberate upward gesture must release the end lock immediately, even
+    // inside the threshold; otherwise the next measurement snaps the feed down.
+    stuck.current = bottom && !movingUp;
+    const isAtBottom = stuck.current;
+    if (isAtBottom !== atBottom) setAtBottom(isAtBottom);
     if (el.scrollTop < LOAD_OLDER_PX) void loadOlder();
   };
 
