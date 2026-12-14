@@ -7,6 +7,7 @@ import { MediaViewer } from "@/shared/ui";
 import type { Attachment } from "../../model/attachment";
 import type { FeedMessage } from "../../model/types";
 
+import { ImageAttachment } from "./image-attachment";
 import { VideoAttachment } from "./video-attachment";
 import { VideoNotePlayer } from "./video-note-player";
 import { VoicePlayer } from "./voice-player";
@@ -24,6 +25,21 @@ function failMedia(el: HTMLMediaElement) {
 }
 
 describe("медиа, которое не загрузилось, — «Повторить», а не вечная кнопка", () => {
+  it("новое фото в переиспользованной ячейке сбрасывает состояние предыдущей загрузки", () => {
+    const first: Attachment = { kind: "image", url: "/uploads/first.jpg", thumbUrl: "/uploads/first-thumb.jpg" };
+    const second: Attachment = { kind: "image", url: "/uploads/second.jpg", thumbUrl: "/uploads/second-thumb.jpg" };
+    const { container, rerender } = render(<ImageAttachment attachment={first} />);
+    const firstImage = container.querySelector("img")!;
+    expect(firstImage.getAttribute("src")).toBe("/uploads/first-thumb.jpg");
+    fireEvent.load(firstImage);
+    expect(screen.queryByLabelText("Фото загружается")).toBeNull();
+
+    rerender(<ImageAttachment attachment={second} />);
+    expect(container.querySelector("img")?.getAttribute("src")).toBe("/uploads/second-thumb.jpg");
+    expect(screen.getByLabelText("Фото загружается")).toBeTruthy();
+  });
+
+
   it("видео: не отдались ни обложка, ни ролик — плашка, нажатие запрашивает заново", () => {
     const a: Attachment = { kind: "video", url: "/uploads/old_0123456789abcdef.mp4", thumbUrl: "/uploads/old_0123456789abcdef.jpg" };
     const { container } = render(<VideoAttachment attachment={a} messageId="m1" />);
