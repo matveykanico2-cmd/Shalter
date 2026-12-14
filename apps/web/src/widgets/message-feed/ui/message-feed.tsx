@@ -331,14 +331,16 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
   }, [hasScroller]);
 
   const loadOlder = useCallback(async () => {
-    if (loadingOlderRef.current || !data?.hasMore || !navigator.onLine || Date.now() < retryOlderAt.current) return;
+    if (loadingOlderRef.current || !data?.hasMore || !navigator.onLine || Date.now() < retryOlderAt.current) return false;
     loadingOlderRef.current = true;
     setLoadingOlder(true);
     try {
       await loadOlderHistory(client, chat.id, topic);
+      return true;
     } catch {
       // Не повторяем сбой на каждом событии прокрутки.
       retryOlderAt.current = Date.now() + 2000;
+      return false;
     } finally {
       loadingOlderRef.current = false;
       setLoadingOlder(false);
@@ -388,8 +390,15 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
       setJumpTarget(null);
       return;
     }
+    // Не тратим лимит страниц, пока устройство офлайн или действует пауза после ошибки.
+    if (!navigator.onLine || Date.now() < retryOlderAt.current) return;
+    const targetId = jumpTarget.id;
     setJumpTarget({ ...jumpTarget, pages: jumpTarget.pages + 1 });
-    void loadOlder();
+    void loadOlder().then((loaded) => {
+      // При сетевой ошибке прекращаем автопоиск: иначе эффект быстро расходовал все
+      // 20 страниц на один и тот же неудачный запрос, не оставляя шанса повторить поиск.
+      if (!loaded) setJumpTarget((current) => current?.id === targetId ? null : current);
+    });
   }, [jumpTarget, rows, loadingOlder, data, loadOlder, virtualizer]);
 
   // Esc снимает выбор, если поверх ленты ничего не открыто (как onChatKeydown в chatView.js).
