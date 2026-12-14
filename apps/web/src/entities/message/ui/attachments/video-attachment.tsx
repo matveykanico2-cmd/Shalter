@@ -1,4 +1,4 @@
-import { type CSSProperties, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 
 import { Icon } from "@/shared/ui";
 
@@ -47,11 +47,21 @@ function VideoTile({ attachment: a, messageId, sentAt, pendingUpload = false, in
   // «Повторить» вместо пустого чёрного прямоугольника и значка браузера «видео не открывается».
   const [frameFailed, setFrameFailed] = useState(false);
   const [bust, setBust] = useState("");
-  const [mountedAt] = useState(() => Date.now());
   const sentMs = sentAt ? Date.parse(sentAt) : NaN;
-  // Без даты нельзя надёжно определить возраст задания: не превращаем ролик в
-  // вечный «обрабатывается», если старый клиент не прислал createdAt.
-  const pending = !!a.previewPending && Number.isFinite(sentMs) && mountedAt - sentMs <= PENDING_MAX_MS;
+  const [now, setNow] = useState(() => Date.now());
+  // Таймер снимает «обрабатывается» сам, даже если сообщение больше не перерисовывается.
+  // Без даты нельзя надёжно определить возраст задания: не оставляем вечный спиннер.
+  useEffect(() => {
+    if (!a.previewPending || !Number.isFinite(sentMs)) return;
+    const remaining = sentMs + PENDING_MAX_MS - Date.now();
+    if (remaining <= 0) {
+      setNow(Date.now());
+      return;
+    }
+    const timer = window.setTimeout(() => setNow(Date.now()), remaining);
+    return () => window.clearTimeout(timer);
+  }, [a.previewPending, sentMs]);
+  const pending = !!a.previewPending && Number.isFinite(sentMs) && now - sentMs <= PENDING_MAX_MS;
   const retry = () => {
     setFrameReady(false);
     setPosterBroken(false);
