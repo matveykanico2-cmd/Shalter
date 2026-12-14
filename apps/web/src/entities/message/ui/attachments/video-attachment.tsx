@@ -33,8 +33,10 @@ const withBust = (url: string, bust: string) => (bust ? `${url}${url.includes("?
  * кнопка Play, длительность; пузырь — по форме ролика, вертикальное уже.
  */
 export function VideoAttachment(props: Props) {
-  const { url, previewUrl, thumbUrl } = props.attachment;
-  return <VideoTile key={JSON.stringify([url, previewUrl, thumbUrl, props.attachment.spoiler])} {...props} />;
+  const { url, previewUrl, thumbUrl, posterUrl, previewPending, width, height, spoiler } = props.attachment;
+  // Обложка и метаданные могут появиться после фоновой обработки без смены URL.
+  // Сбрасываем ошибки/размеры старого источника, когда сервер прислал новую версию.
+  return <VideoTile key={JSON.stringify([url, previewUrl, thumbUrl, posterUrl, previewPending, width, height, spoiler])} {...props} />;
 }
 
 function VideoTile({ attachment: a, messageId, sentAt, pendingUpload = false, inAlbum, priority = !inAlbum, onOpen, onDoubleTap }: Props) {
@@ -101,7 +103,9 @@ function VideoTile({ attachment: a, messageId, sentAt, pendingUpload = false, in
           key={bust}
           className={`${styles.poster} ${frameReady ? styles.frameReady : ""}`}
           src={frameSrc.includes("#") ? frameSrc : `${frameSrc.startsWith("blob:") ? frameSrc : withBust(frameSrc, bust)}#t=0.1`}
-          preload="metadata"
+          // Не открываем десятки metadata-запросов для скрытых ячеек альбома.
+          // Для приоритетных/одиночных видео оставляем быстрый первый кадр.
+          preload={priority ? "metadata" : "none"}
           muted
           playsInline
           onLoadedMetadata={(e) => {

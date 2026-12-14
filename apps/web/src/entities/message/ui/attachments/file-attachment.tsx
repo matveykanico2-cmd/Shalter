@@ -28,7 +28,7 @@ export function FileAttachment(props: Props) {
         ) : null}
       </span>
       <span className={styles.fileInfo}>
-        <span className={styles.fileName}>{attachment.name || "Файл"}</span>
+        <span className={styles.fileName} title={attachment.name || "Файл"}>{attachment.name || "Файл"}</span>
         <span className={styles.fileSize}>{attachment.size ? formatSize(attachment.size) : ""}</span>
       </span>
     </>

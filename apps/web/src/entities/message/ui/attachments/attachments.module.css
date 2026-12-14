@@ -398,7 +398,10 @@
 
 .file {
   display: flex;
-  max-width: 260px;
+  width: min(260px, 100%);
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   align-items: center;
   gap: 10px;
   margin-bottom: 4px;
@@ -453,6 +456,8 @@
 
 .fileName,
 .audioTitle {
+  min-width: 0;
+  max-width: 100%;
   overflow: hidden;
   font-size: 14px;
   font-weight: 500;
@@ -470,8 +475,10 @@
 
 .audio {
   display: flex;
-  min-width: 220px;
-  max-width: 300px;
+  width: min(300px, 100%);
+  min-width: min(220px, 100%);
+  max-width: 100%;
+  box-sizing: border-box;
   align-items: center;
   gap: 10px;
   margin-bottom: 4px;

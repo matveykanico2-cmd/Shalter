@@ -52,6 +52,29 @@ describe("медиа, которое не загрузилось, — «Повт
     expect(container.querySelector("img")?.getAttribute("src")).toMatch(/^\/uploads\/old_0123456789abcdef\.jpg\?r=/);
   });
 
+
+  it("видео: новая обложка после ошибки сбрасывает состояние старого источника", () => {
+    const attachment: Attachment = {
+      kind: "video",
+      url: "/uploads/original.mp4",
+      thumbUrl: "/uploads/old-poster.jpg",
+    };
+    const { container, rerender } = render(<VideoAttachment attachment={attachment} messageId="m1" />);
+    fireEvent.error(container.querySelector("img")!);
+    fireEvent.error(container.querySelector("video")!);
+    expect(screen.getByText("Не загрузилось")).toBeTruthy();
+
+    rerender(<VideoAttachment attachment={{ ...attachment, posterUrl: "/uploads/new-poster.jpg" }} messageId="m1" />);
+    expect(screen.queryByText("Не загрузилось")).toBeNull();
+    expect(container.querySelector("img")?.getAttribute("src")).toBe("/uploads/new-poster.jpg");
+  });
+
+  it("видео в неосновной ячейке альбома не начинает загрузку метаданных заранее", () => {
+    const attachment: Attachment = { kind: "video", url: "/uploads/album.mp4" };
+    const { container } = render(<VideoAttachment attachment={attachment} messageId="m1" inAlbum priority={false} />);
+    expect(container.querySelector("video")?.getAttribute("preload")).toBe("none");
+  });
+
   it("видео: «обрабатывается» у старого сообщения — обычная кнопка, у свежего — индикатор", () => {
     const a: Attachment = { kind: "video", url: "/uploads/v_0123456789abcdef.mp4", previewPending: true };
     const { rerender } = render(<VideoAttachment attachment={a} messageId="m1" sentAt={new Date().toISOString()} />);
