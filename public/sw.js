@@ -561,7 +561,7 @@ function saveMediaEntry(db, entry) {
 async function drainMedia() {
   const db = await outboxDb();
   try {
-    for (const entry of await mediaEntries(db)) {
+    entryLoop: for (const entry of await mediaEntries(db)) {
       // Older queue records have no account binding: never replay them with an
       // arbitrary currently signed-in account.
       if (!entry.ownerId) continue;
@@ -584,13 +584,13 @@ async function drainMedia() {
           if (retryable) throw new Error(`Media upload temporarily failed: ${response.status}`);
           await removeMediaEntry(db, entry.id);
           await tellWindows({ type: 'shalter:media-failed', chatId: entry.chatId, clientId: entry.id, status: response.status, detail });
-          break;
+          continue entryLoop;
         }
         const uploaded = await response.json();
         if (typeof uploaded.url !== 'string' || !uploaded.url.startsWith('/uploads/')) {
           await removeMediaEntry(db, entry.id);
           await tellWindows({ type: 'shalter:media-failed', chatId: entry.chatId, clientId: entry.id, status: 502, detail: 'Invalid upload response' });
-          break;
+          continue entryLoop;
         }
         item.uploaded = { ...uploaded, ...(entry.spoiler && ['image', 'video'].includes(item.kind) ? { spoiler: true } : {}) };
         await saveMediaEntry(db, entry);
