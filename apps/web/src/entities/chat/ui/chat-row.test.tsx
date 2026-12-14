@@ -94,6 +94,27 @@ describe("строка чата", () => {
     expect(muted.querySelector('[data-icon="BellOff"]')).toBeNull();
   });
 
+  it("свайп двигает строку без обновления React на каждый пиксель", () => {
+    fakeApi({});
+    const onSwipe = vi.fn();
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter>
+          <ChatRow chat={chat()} meId={ME} onSwipe={onSwipe} />
+        </MemoryRouter>
+      </QueryClientProvider>
+    );
+    const row = screen.getByRole("button", { name: /Дача/ });
+    const wrapper = row.parentElement!;
+    fireEvent.pointerDown(wrapper, { pointerType: "touch", clientX: 200, clientY: 20 });
+    fireEvent.pointerMove(wrapper, { pointerType: "touch", clientX: 100, clientY: 20 });
+    expect(row.style.transform).toBe("translateX(-100px)");
+    fireEvent.pointerUp(wrapper, { pointerType: "touch", clientX: 100, clientY: 20 });
+    expect(onSwipe).toHaveBeenCalledWith("mute");
+    expect(row.style.transform).toBe("");
+  });
+
   it("долгое нажатие пальцем по строке открывает меню чата (iPhone не шлёт contextmenu)", () => {
     vi.useFakeTimers();
     try {
