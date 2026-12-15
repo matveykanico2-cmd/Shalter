@@ -430,7 +430,16 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
       <div className={styles.feed}>
         {history.fetchStatus === "paused" ? (
           <div className={styles.center} role="status">Сообщения загрузятся после подключения</div>
-        ) : <span className={styles.spinner} aria-label="Загрузка" />}
+        ) : (
+          <div className={styles.historySkeleton} role="status" aria-label="Загружаем сообщения">
+            {Array.from({ length: 6 }, (_, index) => (
+              <div key={index} className={index % 2 ? styles.historySkeletonMine : styles.historySkeletonIncoming}>
+                <span />
+                <span />
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     );
   }
