@@ -32,6 +32,17 @@ describe("лента чата: слияние страниц (как refreshMess
     expect(h.firstUnreadId).toBe("b");
   });
 
+  it("останавливает автодогрузку, если старая страница не содержит новых сообщений", () => {
+    const current = mergeLatest(undefined, page([msg("a", 1), msg("b", 2)], { hasMore: true }));
+    const overlapped = prependOlder(current, page([msg("a", 1)], { hasMore: true }));
+    expect(ids(overlapped)).toEqual(["a", "b"]);
+    expect(overlapped.hasMore).toBe(false);
+
+    const empty = prependOlder(current, page([], { hasMore: true }));
+    expect(ids(empty)).toEqual(["a", "b"]);
+    expect(empty.hasMore).toBe(false);
+  });
+
   it("свежая страница не выкидывает подгруженную историю и сохраняет hasMore истории", () => {
     let h = mergeLatest(undefined, page([msg("c", 3), msg("d", 4)], { hasMore: true }));
     h = prependOlder(h, page([msg("a", 1), msg("b", 2)], { hasMore: false }));
