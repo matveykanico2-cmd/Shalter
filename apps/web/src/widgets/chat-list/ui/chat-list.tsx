@@ -313,13 +313,30 @@ export function ChatList({ meId }: { meId: string }) {
   }, [virtualizer, rows.length]);
 
   const virtualRows = virtualizer.getVirtualItems().filter((item) => rows[item.index]);
-  // Некоторые WebView сообщают нулевую высоту колонки при возврате из чата.
-  // Первые строки доступны и до того, как виртуализатор снова измерит область.
-  const visibleRows = virtualRows.length ? virtualRows : rows.slice(0, 12).map((row, index) => ({
-    key: rowKey(row),
-    index,
-    start: index * ROW_HEIGHT,
-  }));
+  // В мобильных WebView виртуализатор иногда на один кадр возвращает пустой диапазон
+  // при быстром инерционном скролле/пересчёте viewport. Раньше fallback рисовал первые
+  // 12 строк у offset=0: при прокрутке в середине экрана это оставляло пустое окно.
+  // Рисуем оценочный диапазон вокруг фактического scrollTop до следующего измерения.
+  const visibleRows = virtualRows.length ? virtualRows : (() => {
+    const scroller = scrollRef.current;
+    const offset = Math.max(0, scroller?.scrollTop ?? 0);
+    const viewport = Math.max(ROW_HEIGHT * 8, scroller?.clientHeight ?? 0);
+    // Use cached measured offsets when available; fixed-height estimates are only
+    // a bootstrap fallback before the virtualizer has measured this list.
+    const measured = virtualizer.getMeasurements().filter((item) =>
+      item.end >= Math.max(0, offset - ROW_HEIGHT * 4) &&
+      item.start <= offset + viewport + ROW_HEIGHT * 4 &&
+      !!rows[item.index]
+    );
+    if (measured.length) return measured;
+    const startIndex = Math.max(0, Math.floor(offset / ROW_HEIGHT) - 4);
+    const endIndex = Math.min(rows.length, startIndex + Math.ceil(viewport / ROW_HEIGHT) + 8);
+    return rows.slice(startIndex, endIndex).map((row, index) => ({
+      key: rowKey(row),
+      index: startIndex + index,
+      start: (startIndex + index) * ROW_HEIGHT,
+    }));
+  })();
 
   const archivedCount = externalChats?.filter((c) => c.archived).length ?? 0;
 
