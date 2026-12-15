@@ -175,7 +175,7 @@ export function StoriesBar({ me }: { me: SelfUser }) {
         {postItem}
         {ownItem}
         {creating ? (
-          <div className={styles.createChoice}>
+          <div className={styles.createChoice} role="group" aria-label="Тип публикации истории">
             <button type="button" className={styles.createAction} title="Статья" onClick={() => void textStory()}>
               <Icon name="FileText" size={18} /> Статья
             </button>
