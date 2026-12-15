@@ -393,7 +393,7 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
     retryOlderAt.current = 0;
     menu.close();
     selection.clear();
-  }, [scrollPositionKey]);
+  }, [scrollPositionKey, menu.close, selection.clear]);
 
   useEffect(() => {
     if (!jumpTarget) return;
