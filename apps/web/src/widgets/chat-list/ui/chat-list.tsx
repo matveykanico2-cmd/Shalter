@@ -4,7 +4,7 @@ import { type DragEvent, lazy, Suspense, useCallback, useEffect, useLayoutEffect
 import { useLocation, useMatch, useNavigate } from "react-router";
 
 import { type ChatFolder, ChatRow, type ChatSummary, chatQueries, chatTitle, hasUnread, sortChats, useChatFolders, useChats } from "@/entities/chat";
-import { communityActivity, communityQueries, type JoinedCommunity, memberChatsOf, setCommunityPanel, useCommunityPanel, useOpenCommunity } from "@/entities/community";
+import { type JoinedCommunity, communityActivity, communityQueries, memberChatsOf, setCommunityPanel, useCommunityPanel, useOpenCommunity } from "@/entities/community";
 import { useSession } from "@/entities/session";
 
 import { openMainMenu } from "@/features/accounts";
@@ -15,7 +15,7 @@ import { NewChatButton } from "@/features/create-chat";
 import { SearchBox, SearchResults } from "@/features/global-search";
 import { StoriesBar } from "@/features/stories";
 
-import { http, useWsEvent, type WsEvents } from "@/shared/api";
+import { type WsEvents, http, useWsEvent } from "@/shared/api";
 import { applyUpdate, useAppUpdate } from "@/shared/lib/app-update";
 import { CHAT_TAB_EVENT } from "@/shared/lib/chat-tab-event";
 import { errorText } from "@/shared/lib/error-text";
