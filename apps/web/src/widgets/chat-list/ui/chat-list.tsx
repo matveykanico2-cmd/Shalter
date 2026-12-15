@@ -13,8 +13,8 @@ import { StoriesBar } from "@/features/stories";
 
 import { chatQueries, type ChatFolder, ChatRow, type ChatSummary, chatTitle, hasUnread, sortChats, useChatFolders, useChats } from "@/entities/chat";
 import { communityActivity, communityQueries, type JoinedCommunity, memberChatsOf, setCommunityPanel, useCommunityPanel, useOpenCommunity } from "@/entities/community";
-import { useSession } from "@/entities/session";
 import { messageQueries } from "@/entities/message";
+import { useSession } from "@/entities/session";
 
 import { http, useWsEvent, type WsEvents } from "@/shared/api";
 import { applyUpdate, useAppUpdate } from "@/shared/lib/app-update";
@@ -162,7 +162,6 @@ export function ChatList({ meId }: { meId: string }) {
   // This overlaps the first history request with the tap animation on mobile.
   const warmChat = useCallback((chatId: string) => {
     void client.prefetchQuery(chatQueries.card(chatId));
-    void client.prefetchQuery(messageQueries.history(chatId));
   }, [client]);
 
   const rows = useMemo<Row[]>(() => {
