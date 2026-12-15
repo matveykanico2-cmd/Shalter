@@ -114,36 +114,39 @@
 }
 /* Выбор при создании истории: текстовый пост или фото/видео. */
 .createChoice {
-  display: flex;
-  flex: 1 1 auto;
-  min-width: 0;
-  max-width: 100%;
-  flex-wrap: wrap;
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: max-content;
+  max-width: calc(100vw - 96px);
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 6px;
-  padding: 5px;
+  align-self: flex-start;
+  gap: 3px;
+  padding: 3px;
   box-sizing: border-box;
   border: 1px solid var(--color-border);
-  border-radius: 14px;
+  border-radius: 999px;
   background: var(--color-surface);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, .12);
 }
 .createAction, .createClose {
   display: inline-flex;
-  flex: 0 1 auto;
+  flex: 0 0 auto;
   align-items: center;
-  gap: 5px;
-  min-height: 34px;
+  justify-content: center;
+  gap: 4px;
+  min-height: 30px;
   border: none;
-  border-radius: 9px;
+  border-radius: 999px;
   background: var(--color-muted-bg);
   color: inherit;
-  padding: 0 9px;
+  padding: 0 10px;
   font: inherit;
   font-size: 12px;
   cursor: pointer;
 }
 .createAction:hover, .createClose:hover { background: var(--color-accent-muted); }
-.createClose { padding: 0 7px; }
+.createClose { min-width: 28px; padding: 0 6px; }
 .createChoice .item {
   width: auto;
   min-width: 56px;
