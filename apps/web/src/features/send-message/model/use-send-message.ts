@@ -77,18 +77,17 @@ export function useSendMessage(chatId: string, meId: string, channel: boolean, t
       const body = { text, replyToId: replyTo?.id ?? null, clientId: localId, attachments, sticker, ...(topic ? { topicId: topic } : {}), ...options };
       const request = messageRequest(chatId, body, channel);
       try {
-        // Сразу начинаем запрос: медленная запись в IndexedDB не должна задерживать отправку.
-        // Promise помечен обработчиком сразу, чтобы быстрый сетевой отказ не стал unhandled,
-        // пока сохраняется офлайн-копия сообщения.
+        // Сразу начинаем запрос: ни IndexedDB, ни предыдущие отправки не блокируют сеть.
+        // Обработчик ставим немедленно, чтобы быстрый отказ не стал unhandled rejection.
         const sending = retryOffline(() => sendMessage(chatId, body, channel));
         void sending.catch(() => {});
-        // Сохраняем до синхронизации: при закрытии вкладки SW сможет повторить тот же clientId.
-        await keepOutgoingMessage({ id: localId, chatId, path: request.path, body: request.body, createdAt: Date.now() });
-        void syncOutgoingMessages();
-        // Не ставим новые сообщения в очередь за предыдущим медленным запросом: каждый запрос
-        // стартует сразу, а clientId обеспечивает безопасный повтор без дубликатов.
+        // Сохраняем офлайн-копию параллельно, не задерживая подтверждение в интерфейсе.
+        // При успехе удалим её после записи; при офлайне передадим SW после записи.
+        const persisted = keepOutgoingMessage({ id: localId, chatId, path: request.path, body: request.body, createdAt: Date.now() });
+        void persisted.catch(() => {});
+        // Не ставим новые сообщения в очередь за предыдущим медленным запросом.
         const { message } = await sending;
-        await forgetOutgoingMessage(localId);
+        void persisted.then(() => forgetOutgoingMessage(localId));
         historyCache.confirmPending(client, chatId, localId, message);
         // «Отправлено» — если звук в настройках не выключен (playSentSound в chatView.js).
         if ((client.getQueryData(settingsQueries.current().queryKey)?.notifications as { sound?: boolean } | undefined)?.sound !== false) playSentSound();
@@ -97,10 +96,10 @@ export function useSendMessage(chatId: string, meId: string, channel: boolean, t
       } catch (err) {
         if (isOffline(err)) {
           // Пузырь остаётся «отправляется»; SW продолжит в фоне и вернёт настоящее сообщение.
-          void syncOutgoingMessages();
+          void persisted.then(() => syncOutgoingMessages());
           return pending;
         }
-        await forgetOutgoingMessage(localId);
+        void persisted.then(() => forgetOutgoingMessage(localId));
         historyCache.dropPending(client, chatId, localId);
         throw err;
       } finally {
