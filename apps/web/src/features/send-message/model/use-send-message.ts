@@ -15,7 +15,6 @@ import { messageRequest, type OutgoingAttachment, sendComment, sendMessage, type
 import { isOffline, retryOffline } from "../lib/retry-offline";
 
 let localSeq = 0;
-const sendTails = new Map<string, Promise<void>>();
 const reconcileTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
 /** Не запускаем полный refetch на каждый чанк альбома или быструю серию сообщений. */
@@ -29,21 +28,6 @@ function scheduleReconcile(client: ReturnType<typeof useQueryClient>, chatId: st
       void client.refetchQueries({ queryKey: messageQueries.chatHistories(chatId), type: "active" });
     }, 500)
   );
-}
-
-/** Медленная сеть не должна переставлять свои сообщения: в один чат отправляем строго по одному. */
-function inSendOrder<T>(chatId: string, send: () => Promise<T>) {
-  const before = sendTails.get(chatId) ?? Promise.resolve();
-  const result = before.catch(() => {}).then(send);
-  const tail = result.then(
-    () => {},
-    () => {},
-  );
-  sendTails.set(chatId, tail);
-  void tail.finally(() => {
-    if (sendTails.get(chatId) === tail) sendTails.delete(chatId);
-  });
-  return result;
 }
 
 /**
@@ -92,13 +76,18 @@ export function useSendMessage(chatId: string, meId: string, channel: boolean, t
       historyCache.addPending(client, chatId, pending);
       const body = { text, replyToId: replyTo?.id ?? null, clientId: localId, attachments, sticker, ...(topic ? { topicId: topic } : {}), ...options };
       const request = messageRequest(chatId, body, channel);
-      // Записываем до fetch: закрытие/выгрузка вкладки не теряет уже нажатое «Отправить».
-      await keepOutgoingMessage({ id: localId, chatId, path: request.path, body: request.body, createdAt: Date.now() });
-      void syncOutgoingMessages();
+      // Сохранение outbox объявлено вне try, чтобы обработчик ошибки мог дождаться его
+      // и корректно удалить/передать запись даже при сетевом отказе.
+      const persisted = keepOutgoingMessage({ id: localId, chatId, path: request.path, body: request.body, createdAt: Date.now() });
+      void persisted.catch(() => {});
       try {
-        // Без сети пузырь ждёт, пока она появится; clientId не даст дубля.
-        const { message } = await inSendOrder(chatId, () => retryOffline(() => sendMessage(chatId, body, channel)));
-        await forgetOutgoingMessage(localId);
+        // Сразу начинаем запрос: ни IndexedDB, ни предыдущие отправки не блокируют сеть.
+        // Обработчик ставим немедленно, чтобы быстрый отказ не стал unhandled rejection.
+        const sending = retryOffline(() => sendMessage(chatId, body, channel));
+        void sending.catch(() => {});
+        // Не ставим новые сообщения в очередь за предыдущим медленным запросом.
+        const { message } = await sending;
+        void persisted.then(() => forgetOutgoingMessage(localId));
         historyCache.confirmPending(client, chatId, localId, message);
         // «Отправлено» — если звук в настройках не выключен (playSentSound в chatView.js).
         if ((client.getQueryData(settingsQueries.current().queryKey)?.notifications as { sound?: boolean } | undefined)?.sound !== false) playSentSound();
@@ -107,10 +96,10 @@ export function useSendMessage(chatId: string, meId: string, channel: boolean, t
       } catch (err) {
         if (isOffline(err)) {
           // Пузырь остаётся «отправляется»; SW продолжит в фоне и вернёт настоящее сообщение.
-          void syncOutgoingMessages();
+          void persisted.then(() => syncOutgoingMessages());
           return pending;
         }
-        await forgetOutgoingMessage(localId);
+        void persisted.then(() => forgetOutgoingMessage(localId));
         historyCache.dropPending(client, chatId, localId);
         throw err;
       } finally {
