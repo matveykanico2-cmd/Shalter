@@ -328,21 +328,23 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
   }, [hasScroller, virtualizer]);
 
   const loadOlder = useCallback(async () => {
-    if (loadingOlderRef.current || !data?.hasMore || !navigator.onLine || Date.now() < retryOlderAt.current) return false;
-    loadingOlderRef.current = true;
+    // Requests belong to a chat/topic. A slow request from the previous chat must
+    // not block pagination in the newly opened one or clear its loading indicator.
+    if (loadingOlderRef.current === scrollPositionKey || !data?.hasMore || !navigator.onLine || Date.now() < retryOlderAt.current) return false;
+    loadingOlderRef.current = scrollPositionKey;
     setLoadingOlder(true);
     try {
       await loadOlderHistory(client, chat.id, topic);
       return true;
     } catch {
       // Не повторяем сбой на каждом событии прокрутки.
-      retryOlderAt.current = Date.now() + 2000;
+      if (activeScrollKey.current === scrollPositionKey) retryOlderAt.current = Date.now() + 2000;
       return false;
     } finally {
-      loadingOlderRef.current = false;
-      setLoadingOlder(false);
+      if (loadingOlderRef.current === scrollPositionKey) loadingOlderRef.current = null;
+      if (activeScrollKey.current === scrollPositionKey) setLoadingOlder(false);
     }
-  }, [client, chat.id, topic, data?.hasMore]);
+  }, [client, chat.id, topic, data?.hasMore, scrollPositionKey]);
 
   const previousScrollTop = useRef(0);
   const onScroll = () => {
