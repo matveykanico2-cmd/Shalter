@@ -476,3 +476,51 @@
 .stickyDay button {
   margin-top: 8px;
 }
+
+
+/* Тёплая подложка истории вместо пустого серого экрана при первом открытии чата. */
+.historySkeleton {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 18px 14px 22px;
+}
+
+.historySkeletonIncoming,
+.historySkeletonMine {
+  display: grid;
+  gap: 7px;
+  width: min(72%, 280px);
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--color-bubble-in) 88%, var(--color-accent) 12%);
+  box-shadow: 0 2px 8px rgb(25 35 65 / 7%);
+}
+
+.historySkeletonMine {
+  align-self: flex-end;
+  background: color-mix(in srgb, var(--color-bubble-out) 90%, var(--color-accent) 10%);
+  border-bottom-right-radius: 6px;
+}
+
+.historySkeletonIncoming { border-bottom-left-radius: 6px; }
+.historySkeletonIncoming span,
+.historySkeletonMine span {
+  display: block;
+  height: 9px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--color-accent) 12%, transparent), color-mix(in srgb, var(--color-accent) 30%, transparent), color-mix(in srgb, var(--color-accent) 12%, transparent));
+  background-size: 220% 100%;
+  animation: history-shimmer 1.4s ease-in-out infinite;
+}
+
+.historySkeleton span:first-child { width: 78%; }
+.historySkeleton span:last-child { width: 46%; opacity: .7; }
+
+@keyframes history-shimmer { to { background-position: -220% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .historySkeleton span { animation: none; }
+}
