@@ -22,7 +22,7 @@ export function ImageAttachment(props: Props) {
   return <ImageTile key={JSON.stringify([url, thumbUrl, previewPending, props.attachment.spoiler])} {...props} />;
 }
 
-function ImageTile({ attachment: a, pendingUpload = false, inAlbum, priority = !inAlbum, onOpen, onDoubleTap }: Props) {
+function ImageTile({ attachment: a, pendingUpload = false, inAlbum, priority = false, onOpen, onDoubleTap }: Props) {
   // Пока worker делает превью (в том числе для HEIC с iPhone), исходник может быть
   // недоступен для браузера. Не показываем битую иконку — дождёмся thumbUrl из WS.
   const processing = a.previewPending === true && !a.thumbUrl;
