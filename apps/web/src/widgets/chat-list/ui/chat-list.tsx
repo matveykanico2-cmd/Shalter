@@ -3,10 +3,6 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { type DragEvent, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useMatch, useNavigate } from "react-router";
 
-import { type ChatFolder, ChatRow, type ChatSummary, chatQueries, chatTitle, hasUnread, sortChats, useChatFolders, useChats } from "@/entities/chat";
-import { type JoinedCommunity, communityActivity, communityQueries, memberChatsOf, setCommunityPanel, useCommunityPanel, useOpenCommunity } from "@/entities/community";
-import { useSession } from "@/entities/session";
-
 import { openMainMenu } from "@/features/accounts";
 import { ChatRowMenu, useChatListActions } from "@/features/chat-actions";
 import { chatAdsQueries, ChatListSponsoredAd, type ServedAd } from "@/features/chat-ads";
@@ -15,7 +11,11 @@ import { NewChatButton } from "@/features/create-chat";
 import { SearchBox, SearchResults } from "@/features/global-search";
 import { StoriesBar } from "@/features/stories";
 
-import { type WsEvents, http, useWsEvent } from "@/shared/api";
+import { type ChatFolder, chatQueries, ChatRow, type ChatSummary, chatTitle, hasUnread, sortChats, useChatFolders, useChats } from "@/entities/chat";
+import { communityActivity, communityQueries, type JoinedCommunity, memberChatsOf, setCommunityPanel, useCommunityPanel, useOpenCommunity } from "@/entities/community";
+import { useSession } from "@/entities/session";
+
+import { http, useWsEvent, type WsEvents } from "@/shared/api";
 import { applyUpdate, useAppUpdate } from "@/shared/lib/app-update";
 import { CHAT_TAB_EVENT } from "@/shared/lib/chat-tab-event";
 import { errorText } from "@/shared/lib/error-text";
@@ -254,7 +254,15 @@ export function ChatList({ meId }: { meId: string }) {
   // прямой переход из меню («Избранное») сохраняет позицию без клика по строке списка.
   useLayoutEffect(() => {
     if (currentId) return;
-    return rememberReturnPosition;
+    // A scroll RAF queued immediately before navigation must not read the hidden
+    // mobile list (zero-sized WebView) and overwrite the position we just saved.
+    return () => {
+      if (scrollFrame.current !== null) {
+        window.cancelAnimationFrame(scrollFrame.current);
+        scrollFrame.current = null;
+      }
+      rememberReturnPosition();
+    };
   }, [currentId, rememberReturnPosition]);
   useLayoutEffect(() => {
     const before = previousChatId.current;

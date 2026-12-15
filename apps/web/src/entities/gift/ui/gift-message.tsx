@@ -108,7 +108,7 @@ export function GiftMessage({ messageId, gift, mine, meta, readByIds }: Props) {
           <Icon name={read ? "CheckCheck" : "Check"} size={14} />
         </span>
       )}
-      <div className={styles.box}>
+      <div className={gift.background ? `${styles.box} ${styles.boxWithBackdrop}` : `${styles.box} ${styles.boxPlain}`}>
         {isExclusive ? (
           <span className={styles.ribbon}>
             {gift.serial} из {fmt(gift.supply)}

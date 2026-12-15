@@ -12,22 +12,70 @@ function jsonHas(id) {
 // самого нового: оконная функция по всем сообщениям всех чатов (ROW_NUMBER … PARTITION
 // BY chatId) на больших аккаунтах занимала больше секунды и держала весь процесс.
 // clearedBefore — отметка очистки истории у этого пользователя ("" — не очищал).
-const lastOfChatStmt = db.prepare(
-  `SELECT * FROM messages
-    WHERE chatId = ? AND threadRootId IS NULL AND deletedForIds NOT LIKE ? AND createdAt > ?
-    ORDER BY createdAt DESC, rowid DESC
-    LIMIT 1`
-);
+// Сводки раньше выполняли два синхронных SQLite-запроса на каждый чат.
+// На аккаунте с сотнями чатов это блокировало event loop и задерживало весь bootstrap.
+// Пакетные CTE оставляют точечный поиск по (chatId, createdAt), но делают всего
+// два запроса на 250 чатов вместо 500 запросов. Лимит параметров SQLite соблюдён.
+const SUMMARY_CHUNK = 250;
 
-// Непрочитанные считаем точечно, по индексу (chatId, createdAt): соединение
-// messages со списком чатов заставляло SQLite читать всю таблицу сообщений.
-const unreadOfChatStmt = db.prepare(
-  `SELECT COUNT(*) AS unread, SUM(CASE WHEN mentionedUserIds LIKE ? THEN 1 ELSE 0 END) AS mentions
-     FROM messages
-    WHERE chatId = ? AND threadRootId IS NULL AND senderId <> ?
-      AND createdAt > ?
-      AND readByIds NOT LIKE ? AND deletedForIds NOT LIKE ?`
-);
+function valuesSql(rows) {
+  return rows.map(() => "(?, ?)").join(", ");
+}
+
+function readLastMessages(chats, notDeleted, chatClears) {
+  const result = new Map();
+  for (let i = 0; i < chats.length; i += SUMMARY_CHUNK) {
+    const chunk = chats.slice(i, i + SUMMARY_CHUNK);
+    const params = [];
+    for (const chat of chunk) params.push(chat.id, chatClears[chat.id] ?? "");
+    params.push(notDeleted);
+    const rows = db.prepare(
+      `WITH selected(chatId, clearedBefore) AS (VALUES ${valuesSql(chunk)})
+       SELECT m.* FROM selected s
+       JOIN messages m ON m.rowid = (
+         SELECT latest.rowid FROM messages latest
+          WHERE latest.chatId = s.chatId
+            AND latest.threadRootId IS NULL
+            AND latest.deletedForIds NOT LIKE ?
+            AND latest.createdAt > s.clearedBefore
+          ORDER BY latest.createdAt DESC, latest.rowid DESC
+          LIMIT 1
+       )`
+    ).all(...params);
+    for (const row of rows) result.set(row.chatId, row);
+  }
+  return result;
+}
+
+function readUnreadCounts(chats, userId, notDeleted, chatClears, watermarks) {
+  const result = new Map();
+  for (let i = 0; i < chats.length; i += SUMMARY_CHUNK) {
+    const chunk = chats.slice(i, i + SUMMARY_CHUNK);
+    const params = [];
+    for (const chat of chunk) {
+      const since = [watermarks.get(chat.id) ?? "", chatClears[chat.id] ?? ""].sort().pop();
+      params.push(chat.id, since);
+    }
+    // SQL placeholder order: mention pattern in SELECT, then sender/read/deleted filters in JOIN.
+    params.push(notDeleted, userId, notDeleted, notDeleted);
+    const rows = db.prepare(
+      `WITH selected(chatId, since) AS (VALUES ${valuesSql(chunk)})
+       SELECT s.chatId, COUNT(m.id) AS unread,
+              SUM(CASE WHEN m.mentionedUserIds LIKE ? THEN 1 ELSE 0 END) AS mentions
+         FROM selected s
+         LEFT JOIN messages m
+           ON m.chatId = s.chatId
+          AND m.threadRootId IS NULL
+          AND m.senderId <> ?
+          AND m.createdAt > s.since
+          AND m.readByIds NOT LIKE ?
+          AND m.deletedForIds NOT LIKE ?
+        GROUP BY s.chatId`
+    ).all(...params);
+    for (const row of rows) result.set(row.chatId, row);
+  }
+  return result;
+}
 
 async function attachSummaries(chats, userId) {
   if (!chats.length) return [];
@@ -45,26 +93,9 @@ async function attachSummaries(chats, userId) {
   const ids = chats.map((c) => c.id);
   const notDeleted = jsonHas(userId);
 
-  const lastByChat = new Map();
-  for (const id of ids) {
-    try {
-      const row = lastOfChatStmt.get(id, notDeleted, chatClears[id] ?? "");
-      if (row) lastByChat.set(id, row);
-    } catch { /* последнего сообщения нет */ }
-  }
-
+  const lastByChat = readLastMessages(chats, notDeleted, chatClears);
   const watermarks = readWatermarksFor(userId);
-
-  const unreadByChat = new Map();
-  for (const chat of chats) {
-    const since = [watermarks.get(chat.id) ?? "", chatClears[chat.id] ?? ""].sort().pop();
-    try {
-      unreadByChat.set(
-        chat.id,
-        unreadOfChatStmt.get(notDeleted, chat.id, userId, since, notDeleted, notDeleted) ?? { unread: 0, mentions: 0 }
-      );
-    } catch { /* непрочитанные = 0 */ }
-  }
+  const unreadByChat = readUnreadCounts(chats, userId, notDeleted, chatClears, watermarks);
 
   const peerIds = new Set();
   for (const chat of chats) {
