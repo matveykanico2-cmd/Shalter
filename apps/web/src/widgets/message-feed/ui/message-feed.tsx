@@ -377,6 +377,24 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
   const [jumpTarget, setJumpTarget] = useState<{ id: string; pages: number } | null>(null);
   const jumpTo = (id: string) => setJumpTarget({ id, pages: 0 });
   const [calendarAt, setCalendarAt] = useState<string | null>(null);
+
+  // The feed component is intentionally kept mounted while navigating between chats.
+  // Clear UI state that belongs to the previous conversation; otherwise an old unread
+  // marker, thread, media viewer or jump target can leak into the newly opened chat.
+  useLayoutEffect(() => {
+    setUnreadId(undefined);
+    setLeftAt(null);
+    setJumpTarget(null);
+    setHighlightId(null);
+    setCalendarAt(null);
+    setViewer(null);
+    setThread(null);
+    setLoadingOlder(false);
+    retryOlderAt.current = 0;
+    menu.close();
+    selection.clear();
+  }, [scrollPositionKey]);
+
   useEffect(() => {
     if (!jumpTarget) return;
     const i = rows.findIndex((r) => r.kind === "message" && r.message.id === jumpTarget.id);
