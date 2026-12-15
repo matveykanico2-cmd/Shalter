@@ -325,7 +325,7 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
       observer.disconnect();
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [hasScroller]);
+  }, [hasScroller, virtualizer]);
 
   const loadOlder = useCallback(async () => {
     if (loadingOlderRef.current || !data?.hasMore || !navigator.onLine || Date.now() < retryOlderAt.current) return false;
