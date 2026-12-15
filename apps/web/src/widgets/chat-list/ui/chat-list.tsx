@@ -321,14 +321,6 @@ export function ChatList({ meId }: { meId: string }) {
     const scroller = scrollRef.current;
     const offset = Math.max(0, scroller?.scrollTop ?? 0);
     const viewport = Math.max(ROW_HEIGHT * 8, scroller?.clientHeight ?? 0);
-    // Use cached measured offsets when available; fixed-height estimates are only
-    // a bootstrap fallback before the virtualizer has measured this list.
-    const measured = virtualizer.getMeasurements().filter((item) =>
-      item.end >= Math.max(0, offset - ROW_HEIGHT * 4) &&
-      item.start <= offset + viewport + ROW_HEIGHT * 4 &&
-      !!rows[item.index]
-    );
-    if (measured.length) return measured;
     const startIndex = Math.max(0, Math.floor(offset / ROW_HEIGHT) - 4);
     const endIndex = Math.min(rows.length, startIndex + Math.ceil(viewport / ROW_HEIGHT) + 8);
     return rows.slice(startIndex, endIndex).map((row, index) => ({
