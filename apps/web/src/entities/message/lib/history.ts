@@ -54,10 +54,14 @@ export function mergeLatest(prev: History | undefined, page: HistoryPage): Histo
 /** Страница истории раньше первой загруженной. */
 export function prependOlder(prev: History, page: HistoryPage): History {
   const known = new Set(prev.messages.map((m) => m.id));
+  const older = page.messages.filter((m) => !known.has(m.id));
+  // A non-advancing cursor can otherwise make the near-top auto-loader request
+  // the exact same page forever (especially when the server returns overlaps).
+  // Stop pagination when the page adds nothing; the current history stays usable.
   return {
     ...prev,
-    messages: uniqueMessages([...page.messages.filter((m) => !known.has(m.id)), ...prev.messages]),
-    hasMore: page.hasMore,
+    messages: uniqueMessages([...older, ...prev.messages]),
+    hasMore: page.hasMore && older.length > 0,
     replyTargets: { ...prev.replyTargets, ...page.replyTargets },
   };
 }
