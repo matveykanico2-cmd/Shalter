@@ -25,6 +25,20 @@ function failMedia(el: HTMLMediaElement) {
 }
 
 describe("медиа, которое не загрузилось, — «Повторить», а не вечная кнопка", () => {
+  it("фото в истории использует lazy loading и низкий приоритет по умолчанию", () => {
+    const a: Attachment = { kind: "image", url: "/uploads/lazy.jpg" };
+    const { container } = render(<ImageAttachment attachment={a} />);
+    const image = container.querySelector("img")!;
+    expect(image.getAttribute("loading")).toBe("lazy");
+    expect(image.getAttribute("fetchpriority")).toBe("low");
+  });
+
+  it("видео в истории не загружает метаданные заранее по умолчанию", () => {
+    const a: Attachment = { kind: "video", url: "/uploads/deferred.mp4" };
+    const { container } = render(<VideoAttachment attachment={a} messageId="m1" />);
+    expect(container.querySelector("video")?.getAttribute("preload")).toBe("none");
+  });
+
   it("новое фото в переиспользованной ячейке сбрасывает состояние предыдущей загрузки", () => {
     const first: Attachment = { kind: "image", url: "/uploads/first.jpg", thumbUrl: "/uploads/first-thumb.jpg" };
     const second: Attachment = { kind: "image", url: "/uploads/second.jpg", thumbUrl: "/uploads/second-thumb.jpg" };
