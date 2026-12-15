@@ -238,7 +238,9 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
     estimateSize: () => ROW_ESTIMATE,
     // Небольшой запас сглаживает быстрый свайп: следующий экран уже измерен,
     // но в DOM не держатся десятки тяжёлых пузырьков с медиа и реакциями.
-    overscan: 6,
+    // При быстром инерционном скролле заранее держим следующий экран сообщений в DOM.
+    // Медиа остаются ленивыми, поэтому дополнительный запас не запускает их загрузку.
+    overscan: 12,
     getItemKey: (i) => rows[i]?.key ?? i,
     // При prepend старой страницы сохраняем первую видимую строку и её смещение.
     // Виртуализатор также компенсирует уточнение высоты динамических пузырей, поэтому
@@ -280,6 +282,7 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
       restoredPosition.current = false;
       stuck.current = true;
       fromBottom.current = 0;
+      previousScrollTop.current = 0;
       setAtBottom(true);
       el.scrollTop = 0;
     }
