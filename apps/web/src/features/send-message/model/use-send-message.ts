@@ -76,15 +76,15 @@ export function useSendMessage(chatId: string, meId: string, channel: boolean, t
       historyCache.addPending(client, chatId, pending);
       const body = { text, replyToId: replyTo?.id ?? null, clientId: localId, attachments, sticker, ...(topic ? { topicId: topic } : {}), ...options };
       const request = messageRequest(chatId, body, channel);
+      // Сохранение outbox объявлено вне try, чтобы обработчик ошибки мог дождаться его
+      // и корректно удалить/передать запись даже при сетевом отказе.
+      const persisted = keepOutgoingMessage({ id: localId, chatId, path: request.path, body: request.body, createdAt: Date.now() });
+      void persisted.catch(() => {});
       try {
         // Сразу начинаем запрос: ни IndexedDB, ни предыдущие отправки не блокируют сеть.
         // Обработчик ставим немедленно, чтобы быстрый отказ не стал unhandled rejection.
         const sending = retryOffline(() => sendMessage(chatId, body, channel));
         void sending.catch(() => {});
-        // Сохраняем офлайн-копию параллельно, не задерживая подтверждение в интерфейсе.
-        // При успехе удалим её после записи; при офлайне передадим SW после записи.
-        const persisted = keepOutgoingMessage({ id: localId, chatId, path: request.path, body: request.body, createdAt: Date.now() });
-        void persisted.catch(() => {});
         // Не ставим новые сообщения в очередь за предыдущим медленным запросом.
         const { message } = await sending;
         void persisted.then(() => forgetOutgoingMessage(localId));
