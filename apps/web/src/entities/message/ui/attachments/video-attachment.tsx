@@ -39,7 +39,7 @@ export function VideoAttachment(props: Props) {
   return <VideoTile key={JSON.stringify([url, previewUrl, thumbUrl, posterUrl, previewPending, width, height, spoiler])} {...props} />;
 }
 
-function VideoTile({ attachment: a, messageId, sentAt, pendingUpload = false, inAlbum, priority = !inAlbum, onOpen, onDoubleTap }: Props) {
+function VideoTile({ attachment: a, messageId, sentAt, pendingUpload = false, inAlbum, priority = false, onOpen, onDoubleTap }: Props) {
   const item = mediaItem(a, { id: messageId });
   const [posterBroken, setPosterBroken] = useState(false);
   const [frameReady, setFrameReady] = useState(false);
