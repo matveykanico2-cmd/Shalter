@@ -13,7 +13,6 @@ import { StoriesBar } from "@/features/stories";
 
 import { chatQueries, type ChatFolder, ChatRow, type ChatSummary, chatTitle, hasUnread, sortChats, useChatFolders, useChats } from "@/entities/chat";
 import { communityActivity, communityQueries, type JoinedCommunity, memberChatsOf, setCommunityPanel, useCommunityPanel, useOpenCommunity } from "@/entities/community";
-import { messageQueries } from "@/entities/message";
 import { useSession } from "@/entities/session";
 
 import { http, useWsEvent, type WsEvents } from "@/shared/api";
