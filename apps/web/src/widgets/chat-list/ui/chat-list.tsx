@@ -3,6 +3,10 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { type DragEvent, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useMatch, useNavigate } from "react-router";
 
+import { type ChatFolder, ChatRow, type ChatSummary, chatQueries, chatTitle, hasUnread, sortChats, useChatFolders, useChats } from "@/entities/chat";
+import { type JoinedCommunity, communityActivity, communityQueries, memberChatsOf, setCommunityPanel, useCommunityPanel, useOpenCommunity } from "@/entities/community";
+import { useSession } from "@/entities/session";
+
 import { openMainMenu } from "@/features/accounts";
 import { ChatRowMenu, useChatListActions } from "@/features/chat-actions";
 import { chatAdsQueries, ChatListSponsoredAd, type ServedAd } from "@/features/chat-ads";
@@ -10,10 +14,6 @@ import { CreateCommunityDialog } from "@/features/community-editor";
 import { NewChatButton } from "@/features/create-chat";
 import { SearchBox, SearchResults } from "@/features/global-search";
 import { StoriesBar } from "@/features/stories";
-
-import { type ChatFolder, ChatRow, type ChatSummary, chatQueries, chatTitle, hasUnread, sortChats, useChatFolders, useChats } from "@/entities/chat";
-import { type JoinedCommunity, communityActivity, communityQueries, memberChatsOf, setCommunityPanel, useCommunityPanel, useOpenCommunity } from "@/entities/community";
-import { useSession } from "@/entities/session";
 
 import { type WsEvents, http, useWsEvent } from "@/shared/api";
 import { applyUpdate, useAppUpdate } from "@/shared/lib/app-update";
