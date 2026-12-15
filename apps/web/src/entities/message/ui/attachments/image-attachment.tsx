@@ -44,9 +44,10 @@ function ImageTile({ attachment: a, pendingUpload = false, inAlbum, priority = !
     return () => window.removeEventListener("online", onOnline);
   }, [failed]);
 
-  // Размер заранее — лента не прыгает, пока фото грузится, а пузырь не шире картинки.
-  // Сервер размеры не всегда присылает — тогда по самой картинке, когда загрузится.
-  const box = inAlbum ? null : (imageBox(a) ?? (natural && imageBox(natural)));
+  // Reserve the same box before and after decoding. Previously the loading class
+  // forced 280×210, then disappeared onLoad and let intrinsic dimensions resize
+  // the message row, making the virtualized feed jump while scrolling.
+  const box = inAlbum ? null : (imageBox(a) ?? (natural && imageBox(natural)) ?? { width: 280, height: 210 });
   const src = sources[attempt.index];
   const url = src && attempt.bust ? `${src}${src.includes("?") ? "&" : "?"}r=${attempt.bust}` : src;
 
