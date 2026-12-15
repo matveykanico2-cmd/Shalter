@@ -573,7 +573,20 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
           </div>
         ) : (
           <div className={showsBotThinking ? `${styles.rows} ${styles.rowsWithThinking}` : styles.rows} style={{ height: totalSize }}>
-            {virtualizer.getVirtualItems().map((item) => {
+            {(virtualizer.getVirtualItems().length ? virtualizer.getVirtualItems() : (() => {
+              // Защита от пустого диапазона виртуализатора на короткий кадр в мобильном
+              // WebView. Не оставляем весь viewport пустым во время быстрого свайпа.
+              const el = scrollRef.current;
+              const offset = Math.max(0, el?.scrollTop ?? 0);
+              const viewport = Math.max(ROW_ESTIMATE * 8, el?.clientHeight ?? 0);
+              const startIndex = Math.max(0, Math.floor(offset / ROW_ESTIMATE) - 5);
+              const endIndex = Math.min(rows.length, startIndex + Math.ceil(viewport / ROW_ESTIMATE) + 10);
+              return rows.slice(startIndex, endIndex).map((row, index) => ({
+                key: row.key,
+                index: startIndex + index,
+                start: (startIndex + index) * ROW_ESTIMATE,
+              }));
+            })()).map((item) => {
               const row = rows[item.index];
               if (!row) return null;
               return (
