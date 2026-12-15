@@ -288,10 +288,11 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
     }
     if (!restoredPosition.current && data) {
       restoredPosition.current = true;
-      // Position the first loaded history at its end once. Subsequent row-size
-      // changes and appends are handled by TanStack's end anchoring, not by
-      // repeatedly assigning scrollTop from React layout effects.
-      if (enteredChat) virtualizer.scrollToEnd({ behavior: "instant" });
+      // Position the first loaded history at its end once. The query may finish
+      // after the chat-switch effect has already run, so this must not depend on
+      // `enteredChat`: otherwise a cold chat opens at the oldest loaded message.
+      // Subsequent row-size changes and appends are handled by TanStack's anchoring.
+      virtualizer.scrollToEnd({ behavior: "instant" });
     }
   }, [data, scrollPositionKey, totalSize, rows.length, virtualizer]);
 
