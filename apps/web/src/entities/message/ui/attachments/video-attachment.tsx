@@ -54,10 +54,7 @@ function VideoTile({ attachment: a, messageId, sentAt, pendingUpload = false, in
   useEffect(() => {
     if (!a.previewPending || !Number.isFinite(sentMs)) return;
     const remaining = sentMs + PENDING_MAX_MS - Date.now();
-    if (remaining <= 0) {
-      setNow(Date.now());
-      return;
-    }
+    if (remaining <= 0) return;
     const timer = window.setTimeout(() => setNow(Date.now()), remaining);
     return () => window.clearTimeout(timer);
   }, [a.previewPending, sentMs]);
