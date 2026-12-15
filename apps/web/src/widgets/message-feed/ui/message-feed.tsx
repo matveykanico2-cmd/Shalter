@@ -579,6 +579,15 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
               const el = scrollRef.current;
               const offset = Math.max(0, el?.scrollTop ?? 0);
               const viewport = Math.max(ROW_ESTIMATE * 8, el?.clientHeight ?? 0);
+              // Prefer cached measured positions because message rows have very
+              // different heights (text, media, attachments). Estimate only before
+              // the virtualizer has measurements for the current history.
+              const measured = virtualizer.getMeasurements().filter((item) =>
+                item.end >= Math.max(0, offset - ROW_ESTIMATE * 5) &&
+                item.start <= offset + viewport + ROW_ESTIMATE * 5 &&
+                !!rows[item.index]
+              );
+              if (measured.length) return measured;
               const startIndex = Math.max(0, Math.floor(offset / ROW_ESTIMATE) - 5);
               const endIndex = Math.min(rows.length, startIndex + Math.ceil(viewport / ROW_ESTIMATE) + 10);
               return rows.slice(startIndex, endIndex).map((row, index) => ({
