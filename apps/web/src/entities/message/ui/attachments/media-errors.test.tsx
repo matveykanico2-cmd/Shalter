@@ -40,6 +40,26 @@ describe("медиа, которое не загрузилось, — «Повт
   });
 
 
+  it("фото без серверных размеров сохраняет размеры заглушки после декодирования", () => {
+    const a: Attachment = { kind: "image", url: "/uploads/no-dimensions.jpg" };
+    const { container } = render(<ImageAttachment attachment={a} />);
+    const image = container.querySelector("img")!;
+    expect(image.style.width).toBe("280px");
+    expect(image.style.height).toBe("210px");
+    fireEvent.load(image);
+    expect(image.style.width).toBe("280px");
+    expect(image.style.height).toBe("210px");
+  });
+
+  it("видео без серверных размеров не меняет размер плитки после metadata", () => {
+    const a: Attachment = { kind: "video", url: "/uploads/no-poster.mp4" };
+    const { container } = render(<VideoAttachment attachment={a} messageId="m1" />);
+    const tile = container.querySelector("button")!;
+    expect(tile.style.aspectRatio).toBe("");
+    fireEvent.loadedMetadata(container.querySelector("video")!);
+    expect(tile.style.aspectRatio).toBe("");
+  });
+
   it("видео без обложки показывает загрузку до декодирования первого кадра", () => {
     const a: Attachment = { kind: "video", url: "/uploads/no-poster.mp4" };
     const { container } = render(<VideoAttachment attachment={a} messageId="m1" />);
