@@ -29,7 +29,6 @@ function ImageTile({ attachment: a, pendingUpload = false, inAlbum, priority = !
   const sources = processing ? [] : [...new Set([a.thumbUrl, a.url].filter((u): u is string => !!u))];
   const [attempt, setAttempt] = useState({ index: 0, bust: "" });
   const [loaded, setLoaded] = useState(false);
-  const [natural, setNatural] = useState<{ width: number; height: number } | null>(null);
   const failed = !processing && attempt.index >= sources.length;
 
   const retry = (e?: MouseEvent) => {
@@ -47,7 +46,7 @@ function ImageTile({ attachment: a, pendingUpload = false, inAlbum, priority = !
   // Reserve the same box before and after decoding. Previously the loading class
   // forced 280×210, then disappeared onLoad and let intrinsic dimensions resize
   // the message row, making the virtualized feed jump while scrolling.
-  const box = inAlbum ? null : (imageBox(a) ?? (natural && imageBox(natural)) ?? { width: 280, height: 210 });
+  const box = inAlbum ? null : (imageBox(a) ?? { width: 280, height: 210 });
   const src = sources[attempt.index];
   const url = src && attempt.bust ? `${src}${src.includes("?") ? "&" : "?"}r=${attempt.bust}` : src;
 
@@ -77,10 +76,7 @@ function ImageTile({ attachment: a, pendingUpload = false, inAlbum, priority = !
             decoding="async"
             fetchPriority={priority ? "high" : "low"}
             style={box ?? undefined}
-            onLoad={(e) => {
-              setLoaded(true);
-              setNatural({ width: e.currentTarget.naturalWidth, height: e.currentTarget.naturalHeight });
-            }}
+            onLoad={() => setLoaded(true)}
             onError={() => {
               if (attempt.index + 1 >= sources.length) notifyMediaError(a.name, "фото");
               setAttempt((s) => ({ ...s, index: s.index + 1 }));
