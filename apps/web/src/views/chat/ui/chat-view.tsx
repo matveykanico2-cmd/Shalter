@@ -53,7 +53,9 @@ export function ChatView() {
   // Пока карточка грузится, чат берём из списка — экран открывается сразу.
   const chat = card.data?.chat ?? listed.data ?? null;
 
-  if (!me) return null;
+  // Session data can briefly be unavailable while React Query restores the cache.
+  // Keep the route visibly loading instead of rendering a blank white chat pane.
+  if (!me) return <ScreenLoader />;
   const unavailable = card.error instanceof ApiError && [403, 404].includes(card.error.status);
   if (!chat || unavailable) {
     const offline = card.fetchStatus === "paused";
