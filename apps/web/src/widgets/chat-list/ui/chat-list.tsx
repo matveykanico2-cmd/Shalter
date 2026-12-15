@@ -254,7 +254,15 @@ export function ChatList({ meId }: { meId: string }) {
   // прямой переход из меню («Избранное») сохраняет позицию без клика по строке списка.
   useLayoutEffect(() => {
     if (currentId) return;
-    return rememberReturnPosition;
+    // A scroll RAF queued immediately before navigation must not read the hidden
+    // mobile list (zero-sized WebView) and overwrite the position we just saved.
+    return () => {
+      if (scrollFrame.current !== null) {
+        window.cancelAnimationFrame(scrollFrame.current);
+        scrollFrame.current = null;
+      }
+      rememberReturnPosition();
+    };
   }, [currentId, rememberReturnPosition]);
   useLayoutEffect(() => {
     const before = previousChatId.current;
