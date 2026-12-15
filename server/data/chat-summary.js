@@ -56,7 +56,8 @@ function readUnreadCounts(chats, userId, notDeleted, chatClears, watermarks) {
       const since = [watermarks.get(chat.id) ?? "", chatClears[chat.id] ?? ""].sort().pop();
       params.push(chat.id, since);
     }
-    params.push(userId, notDeleted, notDeleted, notDeleted);
+    // SQL placeholder order: mention pattern in SELECT, then sender/read/deleted filters in JOIN.
+    params.push(notDeleted, userId, notDeleted, notDeleted);
     const rows = db.prepare(
       `WITH selected(chatId, since) AS (VALUES ${valuesSql(chunk)})
        SELECT s.chatId, COUNT(m.id) AS unread,
@@ -70,7 +71,7 @@ function readUnreadCounts(chats, userId, notDeleted, chatClears, watermarks) {
           AND m.readByIds NOT LIKE ?
           AND m.deletedForIds NOT LIKE ?
         GROUP BY s.chatId`
-    ).all(...params.slice(0, params.length - 4), params[params.length - 1], params[params.length - 4], params[params.length - 3], params[params.length - 2]);
+    ).all(...params);
     for (const row of rows) result.set(row.chatId, row);
   }
   return result;
