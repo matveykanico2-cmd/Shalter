@@ -11,9 +11,10 @@ import { NewChatButton } from "@/features/create-chat";
 import { SearchBox, SearchResults } from "@/features/global-search";
 import { StoriesBar } from "@/features/stories";
 
-import { type ChatFolder, ChatRow, type ChatSummary, chatTitle, hasUnread, sortChats, useChatFolders, useChats } from "@/entities/chat";
+import { chatQueries, type ChatFolder, ChatRow, type ChatSummary, chatTitle, hasUnread, sortChats, useChatFolders, useChats } from "@/entities/chat";
 import { communityActivity, communityQueries, type JoinedCommunity, memberChatsOf, setCommunityPanel, useCommunityPanel, useOpenCommunity } from "@/entities/community";
 import { useSession } from "@/entities/session";
+import { messageQueries } from "@/entities/message";
 
 import { http, useWsEvent, type WsEvents } from "@/shared/api";
 import { applyUpdate, useAppUpdate } from "@/shared/lib/app-update";
@@ -156,6 +157,13 @@ export function ChatList({ meId }: { meId: string }) {
   }, [tabs]);
   // Папку удалили — возвращаемся на «Все».
   const activeTab = tabs.some((t) => t.id === tab) ? tab : "all";
+
+  // Start loading a chat on finger-down, before the click changes routes.
+  // This overlaps the first history request with the tap animation on mobile.
+  const warmChat = useCallback((chatId: string) => {
+    void client.prefetchQuery(chatQueries.card(chatId));
+    void client.prefetchQuery(messageQueries.history(chatId));
+  }, [client]);
 
   const rows = useMemo<Row[]>(() => {
     if (!chats || !externalChats) return [];
@@ -490,6 +498,7 @@ export function ChatList({ meId }: { meId: string }) {
                   data-row-key={rowKey(row)}
                   data-index={item.index}
                   style={{ transform: `translateY(${item.start}px)` }}
+                  onPointerDown={row.kind === "chat" ? () => warmChat(row.chat.id) : undefined}
                   ref={virtualizer.measureElement}
                   className={[styles.rowSlot, dropAt && row.kind === "chat" && dropAt.id === row.chat.id ? (dropAt.after ? styles.dropAfter : styles.dropBefore) : ""].filter(Boolean).join(" ")}
                   {...(row.kind === "chat" && row.chat.pinned ? pinnedDrag(row.chat.id) : {})}
