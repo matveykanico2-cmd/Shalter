@@ -210,8 +210,8 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior-y: contain;
-  /* Сохраняем видимую строку, когда WS обновляет превью/счётчик во время свайпа. */
-  overflow-anchor: auto;
+  /* Единственный владелец компенсации позиции — виртуализатор. */
+  overflow-anchor: none;
   touch-action: pan-y;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
