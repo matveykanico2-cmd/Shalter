@@ -226,7 +226,7 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
     return from < 0 ? 0 : list.slice(from + 1).filter((m) => m.senderId !== meId && m.type !== "system").length;
   }, [data?.messages, leftAt, meId]);
   const [loadingOlder, setLoadingOlder] = useState(false);
-  const loadingOlderRef = useRef(false);
+  const loadingOlderRef = useRef<string | null>(null);
   const retryOlderAt = useRef(0);
   const [highlightId, setHighlightId] = useState<string | null>(null);
   const [viewer, setViewer] = useState<{ items: ViewerItem[]; index: number } | null>(null);
