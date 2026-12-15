@@ -198,6 +198,7 @@ export function ChatList({ meId }: { meId: string }) {
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const scrollFrame = useRef<number | null>(null);
+  const restoreFrame = useRef<number | null>(null);
   const didInitialScroll = useRef(false);
   // eslint-disable-next-line react-hooks/incompatible-library -- виртуализатор сам следит за прокруткой
   const virtualizer = useVirtualizer({
@@ -273,7 +274,8 @@ export function ChatList({ meId }: { meId: string }) {
     // Позицию меняет только виртуализатор. Прямой scrollTop параллельно с ним
     // и нативное scroll anchoring вызывали двойную компенсацию и скачки списка.
     virtualizer.scrollToOffset(saved.offset, { align: "start" });
-    requestAnimationFrame(() => {
+    restoreFrame.current = window.requestAnimationFrame(() => {
+      restoreFrame.current = null;
       const scroller = scrollRef.current;
       const slot =
         scroller && saved.key
@@ -286,6 +288,11 @@ export function ChatList({ meId }: { meId: string }) {
       const correction = slotRect.top - scrollerRect.top - saved.top;
       if (Math.abs(correction) > 1) virtualizer.scrollToOffset(scroller.scrollTop + correction, { align: "start" });
     });
+    // A rapid second navigation must not let an old frame move the newly opened list.
+    return () => {
+      if (restoreFrame.current !== null) window.cancelAnimationFrame(restoreFrame.current);
+      restoreFrame.current = null;
+    };
   }, [currentId, rememberReturnPosition, rows, virtualizer]);
 
   // При первой отрисовке или когда список изменился — прокручиваем к верхнему видимому элементу,
