@@ -68,10 +68,10 @@ function VideoTile({ attachment: a, messageId, sentAt, pendingUpload = false, in
     setFrameFailed(false);
     setBust(Date.now().toString(36));
   };
-  const [shape, setShape] = useState(a.width && a.height ? { w: a.width, h: a.height } : null);
-  // После обработки сервер отдаёт совместимый MP4 в previewUrl. Старый код
-  // пытался показать оригинальный HEVC/MOV из a.url, из-за чего на браузерах
-  // и iPhone появлялась плашка «Не загрузилось», хотя превью уже было готово.
+  // Only dimensions already present in the message payload may size the row.
+  // Learning dimensions from a late poster/metadata event used to resize a tile
+  // after it entered the virtualized list and move every message below it.
+  const shape = a.width && a.height ? { w: a.width, h: a.height } : null;
   const frameSrc = item.url;
 
   let style: CSSProperties | undefined;
@@ -79,9 +79,6 @@ function VideoTile({ attachment: a, messageId, sentAt, pendingUpload = false, in
     style = { aspectRatio: `${shape.w} / ${shape.h}` };
     if (shape.h > shape.w) style = { ...style, ["--video-w" as string]: `${Math.round((VIDEO_MAX_H * shape.w) / shape.h)}px` };
   }
-  const learnShape = (w: number, h: number) => {
-    if (!shape && w > 0 && h > 0) setShape({ w, h });
-  };
 
   return (
     <MediaTile className={inAlbum ? styles.albumTile : styles.videoTile} style={style} spoiler={!!a.spoiler} label={a.name || "Видео"} onOpen={onOpen} onRetry={frameFailed && !pendingUpload ? retry : undefined} onDoubleTap={onDoubleTap}>
@@ -101,10 +98,7 @@ function VideoTile({ attachment: a, messageId, sentAt, pendingUpload = false, in
           decoding="async"
           fetchPriority={priority ? "high" : "low"}
           style={frameReady ? undefined : { opacity: 0.01 }}
-          onLoad={(e) => {
-            learnShape(e.currentTarget.naturalWidth, e.currentTarget.naturalHeight);
-            setFrameReady(true);
-          }}
+          onLoad={() => setFrameReady(true)}
           // Обложка не загрузилась — берём первый кадр самого ролика.
           onError={() => setPosterBroken(true)}
         />
@@ -118,11 +112,9 @@ function VideoTile({ attachment: a, messageId, sentAt, pendingUpload = false, in
           preload={priority ? "auto" : "none"}
           muted
           playsInline
-          onLoadedMetadata={(e) => {
-            learnShape(e.currentTarget.videoWidth, e.currentTarget.videoHeight);
-            // Safari/мобильные WebView иногда оставляют video пустым после metadata.
-            // Явно просим декодировать первый кадр, не начиная воспроизведение.
-            try { e.currentTarget.currentTime = 0.1; } catch { /* кадр появится после загрузки */ }
+          onLoadedMetadata={() => {
+            // Parent dimensions are intentionally immutable while this row is mounted.
+            // The video itself uses object-fit: contain inside the reserved tile.
           }}
           onLoadedData={() => setFrameReady(true)}
           onSeeked={() => setFrameReady(true)}
