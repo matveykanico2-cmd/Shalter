@@ -198,9 +198,9 @@ export function ChatList({ meId }: { meId: string }) {
     count: rows.length,
     getScrollElement: () => scrollRef.current,
     estimateSize: () => ROW_HEIGHT,
-    // Пять строк с каждой стороны скрывают подгрузку при быстром свайпе, не удерживая
-    // десятки превью медиа в DOM на слабом телефоне.
-    overscan: 6,
+    // Держим небольшой запас: строки чатов лёгкие, поэтому их можно заранее
+    // отрисовать и измерить до того, как пользователь долистает до них.
+    overscan: 8,
     getItemKey: (i) => rows[i] ? rowKey(rows[i]) : i,
   });
 
@@ -262,8 +262,8 @@ export function ChatList({ meId }: { meId: string }) {
       ? { key: before, top: 0, offset: 0 }
       : returnPosition.current;
     returnPosition.current = saved;
-    // Нативное значение возвращаем сразу: после display:none оно могло стать нулевым.
-    scrollRef.current.scrollTop = saved.offset;
+    // Позицию меняет только виртуализатор. Прямой scrollTop параллельно с ним
+    // и нативное scroll anchoring вызывали двойную компенсацию и скачки списка.
     virtualizer.scrollToOffset(saved.offset, { align: "start" });
     requestAnimationFrame(() => {
       const scroller = scrollRef.current;
@@ -275,7 +275,8 @@ export function ChatList({ meId }: { meId: string }) {
       const slotRect = slot.getBoundingClientRect();
       const scrollerRect = scroller.getBoundingClientRect();
       if (!slotRect.height && !scrollerRect.height) return;
-      scroller.scrollTop += slotRect.top - scrollerRect.top - saved.top;
+      const correction = slotRect.top - scrollerRect.top - saved.top;
+      if (Math.abs(correction) > 1) virtualizer.scrollToOffset(scroller.scrollTop + correction, { align: "start" });
     });
   }, [currentId, rememberReturnPosition, rows, virtualizer]);
 
@@ -489,7 +490,7 @@ export function ChatList({ meId }: { meId: string }) {
                   data-row-key={rowKey(row)}
                   data-index={item.index}
                   style={{ transform: `translateY(${item.start}px)` }}
-                  ref={row.kind === "chat" ? undefined : virtualizer.measureElement}
+                  ref={virtualizer.measureElement}
                   className={[styles.rowSlot, dropAt && row.kind === "chat" && dropAt.id === row.chat.id ? (dropAt.after ? styles.dropAfter : styles.dropBefore) : ""].filter(Boolean).join(" ")}
                   {...(row.kind === "chat" && row.chat.pinned ? pinnedDrag(row.chat.id) : {})}
                 >
