@@ -6,15 +6,14 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  background: var(--color-surface-alt);
+  background: var(--color-bg);
   color: var(--color-muted);
   contain: strict;
   content-visibility: auto;
-  /* Быстрый lazy-chunk приходит за несколько миллисекунд: не показываем вспышку
-     загрузчика. При настоящем ожидании он появится через короткую паузу. */
-  visibility: hidden;
-  opacity: 0;
-  animation: reveal 0s linear 160ms forwards;
+  /* Показываем состояние загрузки сразу: скрытый fallback оставлял белый экран
+     на слабых устройствах и при медленной загрузке чанка. */
+  visibility: visible;
+  opacity: 1;
 }
 
 .spinner {
@@ -33,13 +32,6 @@
 @keyframes spin {
   to {
     transform: rotate(360deg);
-  }
-}
-
-@keyframes reveal {
-  to {
-    visibility: visible;
-    opacity: 1;
   }
 }
 
