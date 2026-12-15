@@ -37,7 +37,11 @@ describe("публикация истории", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: /Выложить историю$/ }));
-    fireEvent.click(screen.getByRole("button", { name: "История" }));
+    const chooser = screen.getByRole("group", { name: "Тип публикации истории" });
+    expect(within(chooser).getByRole("button", { name: "Статья" })).toBeTruthy();
+    expect(within(chooser).getByRole("button", { name: "История" })).toBeTruthy();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(within(chooser).getByRole("button", { name: "История" }));
     const input = container.querySelector<HTMLInputElement>('input[type="file"]')!;
     fireEvent.change(input, {
       target: {
