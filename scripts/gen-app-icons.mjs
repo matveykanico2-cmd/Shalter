@@ -74,6 +74,14 @@ for (const icon of APP_ICONS) {
   );
 }
 
+// Основные PWA-иконки и favicon также должны совпадать с сезонным знаком.
+const defaultIcon = APP_ICONS.find((i) => i.id === DEFAULT_APP_ICON) ?? APP_ICONS[0];
+await png(appIconSvg(defaultIcon, { shape: "circle" }), 16, out("public/icons", "favicon-16.png"));
+await png(appIconSvg(defaultIcon, { shape: "circle" }), 32, out("public/icons", "favicon-32.png"));
+await png(appIconSvg(defaultIcon, { shape: "square" }), 180, out("public/icons", "apple-touch-icon.png"), { flatten: true });
+await png(appIconSvg(defaultIcon, { shape: "square" }), 192, out("public/icons", "icon-192.png"), { flatten: true });
+await png(appIconSvg(defaultIcon, { shape: "square" }), 512, out("public/icons", "icon-512.png"), { flatten: true });
+
 // Список для Rust: иконки вшиваются в бинарник десктоп-приложения.
 const rs = `// Сгенерировано scripts/gen-app-icons.mjs — не править вручную.
 pub const APP_ICONS: &[(&str, &[u8])] = &[
