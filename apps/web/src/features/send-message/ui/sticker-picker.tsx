@@ -24,6 +24,7 @@ import { StickerPackDialog } from "./sticker-pack-dialog";
 import styles from "./sticker-picker.module.css";
 
 const ACTION_PING_MS = 2500;
+const PREVIEW_STICKERS_PER_PACK = 12;
 
 type OpenedPack = { pack?: StickerPack; builtin?: BuiltinStickerPack };
 
@@ -146,7 +147,7 @@ function StickerPanel({
   };
 
   const body = useRef<HTMLDivElement>(null);
-  const jump = (id: string) => body.current?.querySelector<HTMLElement>(`[data-pack="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "start", behavior: "smooth" });
+  const jump = (id: string) => body.current?.querySelector<HTMLElement>(`[data-pack="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "start", behavior: "auto" });
 
   return (
     <div className={styles.panel}>
@@ -178,7 +179,7 @@ function StickerPanel({
                 <span className={styles.packMeta}>{pack.stickers.length}</span>
               </button>
               <div className={styles.items}>
-                {pack.stickers.map((s) => (
+                {pack.stickers.slice(0, PREVIEW_STICKERS_PER_PACK).map((s) => (
                   <button
                     key={s.id}
                     type="button"
@@ -195,6 +196,15 @@ function StickerPanel({
                   </button>
                 ))}
               </div>
+              {pack.stickers.length > PREVIEW_STICKERS_PER_PACK ? (
+                <button
+                  type="button"
+                  className={styles.manage}
+                  onClick={() => onOpenPack({ pack })}
+                >
+                  Все стикеры · {pack.stickers.length}
+                </button>
+              ) : null}
             </section>
           </Fragment>
         ))}
