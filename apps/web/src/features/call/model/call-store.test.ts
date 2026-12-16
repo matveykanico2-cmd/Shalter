@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ws } from "@/shared/api";
-import { fakeApi, FakePeer, FakeTrack, fakeRtc, FakeSocket, fakeSocket } from "@/shared/lib/test";
+import { fakeApi, FakePeer, fakeRtc, FakeSocket, fakeSocket, FakeTrack } from "@/shared/lib/test";
 
 import { flipCamera, getCall, hangup, joinCallById, joinVoiceRoom, placeCall, toggleMute } from "./call-store";
 
