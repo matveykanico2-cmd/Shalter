@@ -36,9 +36,11 @@ describe("список чатов прошлого запуска (localCache.js
 
   it("bootstrap не делает длинную серию повторов на первом экране", () => {
     const options = bootstrapQuery(new QueryClient(), "u_1");
-    expect(options.retry?.(0, new Error("network"))).toBe(true);
-    expect(options.retry?.(1, new Error("network"))).toBe(false);
-    expect(options.retryDelay?.(0)).toBe(750);
-    expect(options.retryDelay?.(1)).toBe(750);
+    expect(typeof options.retry).toBe("function");
+    if (typeof options.retry === "function") {
+      expect(options.retry(0, new Error("network"))).toBe(true);
+      expect(options.retry(1, new Error("network"))).toBe(false);
+    }
+    expect(options.retryDelay).toBe(750);
   });
 });
