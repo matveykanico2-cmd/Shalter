@@ -7,8 +7,10 @@ export const createQueryClient = () =>
     defaultOptions: {
       queries: {
         staleTime: 60_000,
-        // 4xx — ответ сервера, повтор его не изменит; сеть и 5xx — пробуем ещё.
-        retry: (count, err) => !(err instanceof ApiError && err.status < 500) && count < 2,
+        // Повторяем сетевую/серверную ошибку только один раз: длинная цепочка
+        // таймаутов оставляла мобильный экран загрузки на десятки секунд.
+        retry: (count, err) => !(err instanceof ApiError && err.status < 500) && count < 1,
+        retryDelay: 750,
       },
     },
   });
