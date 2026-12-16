@@ -1,3 +1,8 @@
+import { ws } from "@/shared/api";
+import { fakeApi, FakePeer, FakeTrack, fakeRtc, FakeSocket, fakeSocket } from "@/shared/lib/test";
+
+import { flipCamera, getCall, hangup, joinCallById, joinVoiceRoom, placeCall, toggleMute } from "./call-store";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const getFlippedTrackMock = vi.hoisted(() => vi.fn());
@@ -5,11 +10,6 @@ vi.mock("@/shared/lib/media/camera-switch", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/shared/lib/media/camera-switch")>();
   return { ...actual, getFlippedTrack: getFlippedTrackMock };
 });
-
-import { ws } from "@/shared/api";
-import { fakeApi, FakePeer, FakeTrack, fakeRtc, FakeSocket, fakeSocket } from "@/shared/lib/test";
-
-import { flipCamera, getCall, hangup, joinCallById, joinVoiceRoom, placeCall, toggleMute } from "./call-store";
 
 const ME = { id: "u_me0000000", name: "Аня" };
 const BORIS = { id: "u_boris0000", name: "Борис", avatarColor: "#123456" };
