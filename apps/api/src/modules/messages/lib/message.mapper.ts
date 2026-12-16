@@ -8,6 +8,15 @@ import type { Message, MessageRow, Reaction } from "../model/domain.js";
 /** Обёрнутый ключ секретного чата или null, если чат не секретный. */
 export type SecretKeyOf = (chatId: string) => string | null;
 
+/** Ключ чата неизменен в пределах одного чтения страницы — не обращаемся к БД на каждое сообщение. */
+export function memoizeSecretKeyOf(secretKeyOf: SecretKeyOf): SecretKeyOf {
+  const keys = new Map<string, string | null>();
+  return (chatId) => {
+    if (!keys.has(chatId)) keys.set(chatId, secretKeyOf(chatId));
+    return keys.get(chatId) ?? null;
+  };
+}
+
 // Повреждённый JSON в колонке не валит запрос: подставляется запасное значение.
 function safeParse<T>(val: string | null | undefined, fallback: T): T {
   if (val === null || val === undefined || val === "") return fallback;

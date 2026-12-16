@@ -3,7 +3,7 @@ import { and, asc, count, desc, eq, gt, inArray, isNull, lt, ne, or, sql, type S
 import { textCrypto } from "../../legacy/legacy.js";
 import { InjectDb, type Db } from "../db/db.module.js";
 import { chatReads, chats, messages } from "../db/schema.js";
-import { sealAttachments, sealText, toMessage } from "./lib/message.mapper.js";
+import { memoizeSecretKeyOf, sealAttachments, sealText, toMessage } from "./lib/message.mapper.js";
 import type { DeletedMessageRefs, Message, MessageRow, MessagesPage, NewMessage, ReadMark } from "./model/domain.js";
 
 /** topic: undefined — весь чат; null — тема «Общее» (без topicId); строка — одна тема. */
@@ -42,7 +42,11 @@ export class MessagesRepository {
   }
 
   private toMessages(rows: MessageRow[]): Message[] {
-    return rows.map((row) => toMessage(row, this.secretKeyOf));
+    // Все строки страницы принадлежат одному чату. Для секретных сообщений
+    // расшифровка текста и голосовых использует один и тот же ключ: читаем его
+    // из chats один раз, а не выполняем отдельный SELECT для каждого сообщения.
+    const secretKeyOf = memoizeSecretKeyOf(this.secretKeyOf);
+    return rows.map((row) => toMessage(row, secretKeyOf));
   }
 
   public findById(id: string): Message | undefined {
