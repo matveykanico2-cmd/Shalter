@@ -986,30 +986,45 @@ export async function toggleCamera() {
 
 export async function flipCamera() {
   if (!state || state.switchingCamera) return;
-  const oldTrack = state.localStream?.getVideoTracks()[0] ?? null;
-  state.switchingCamera = true;
+  const requestedState = state;
+  const oldTrack = requestedState.localStream?.getVideoTracks()[0] ?? null;
+  requestedState.switchingCamera = true;
   notify();
-  const { track: newTrack, error } = await getFlippedTrack({ currentTrack: oldTrack, wantBack: !state.facingBack, video: HD_VIDEO });
-  if (!state) {
+  const { track: newTrack, error } = await getFlippedTrack({ currentTrack: oldTrack, wantBack: !requestedState.facingBack, video: HD_VIDEO });
+
+  // За время запроса пользователь мог завершить звонок или начать другой.
+  // Не переносим трек из старой камеры в новую сессию.
+  if (state !== requestedState || requestedState.phase === "ended") {
     newTrack?.stop();
     return;
   }
-  state.switchingCamera = false;
+
+  requestedState.switchingCamera = false;
   if (!newTrack) {
+    // Некоторые Android WebView отпускают старый camera track при переключении.
+    // Не оставляем <video> навсегда на остановленном треке: выключаем камеру
+    // и даём пользователю включить её заново, сохранив звук звонка.
+    if (oldTrack && oldTrack.readyState !== "live") {
+      requestedState.localStream?.removeTrack(oldTrack);
+      requestedState.cameraOn = false;
+      requestedState.peers.forEach(applyOutgoing);
+      broadcastMedia();
+    }
     flashCameraError(error ?? "Не удалось переключить камеру");
     return;
   }
+
   hintVideoTrack(newTrack, "motion");
-  state.facingBack = !state.facingBack;
-  state.cameraError = null;
+  requestedState.facingBack = !requestedState.facingBack;
+  requestedState.cameraError = null;
   // Меняем трек внутри того же потока: <video> не перезагружается и не мигает чёрным.
-  if (state.localStream) {
-    state.localStream.addTrack(newTrack);
-    if (oldTrack) state.localStream.removeTrack(oldTrack);
+  if (requestedState.localStream) {
+    requestedState.localStream.addTrack(newTrack);
+    if (oldTrack) requestedState.localStream.removeTrack(oldTrack);
   } else {
-    state.localStream = new MediaStream([newTrack]);
+    requestedState.localStream = new MediaStream([newTrack]);
   }
-  state.peers.forEach(applyOutgoing);
+  requestedState.peers.forEach(applyOutgoing);
   oldTrack?.stop();
   notify();
 }
