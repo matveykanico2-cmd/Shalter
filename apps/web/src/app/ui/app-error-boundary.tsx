@@ -40,6 +40,7 @@ export function AppErrorScreen() {
 
   return (
     <main className={styles.screen} role="alert">
+      <div aria-hidden="true" className={styles.holidayMark}>❄ ✦ 🎄 ✦ ❄</div>
       <h1>Не удалось открыть экран</h1>
       <p>Проверьте подключение к интернету и попробуйте ещё раз. После восстановления сети загрузка повторится автоматически. Ваши сообщения и данные аккаунта не потеряны.</p>
       <button type="button" onClick={() => window.location.reload()}>
