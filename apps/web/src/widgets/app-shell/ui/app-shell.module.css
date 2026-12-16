@@ -334,3 +334,59 @@
 @media (max-width: 720px) {
   .holidayDecor { opacity: .65; }
 }
+
+
+/* Новогодняя гирлянда и несколько праздничных деталей по краям экрана. */
+.holidayTree,
+.holidayGift,
+.holidaySnowThird {
+  position: absolute;
+  display: block;
+  line-height: 1;
+  filter: drop-shadow(0 2px 8px rgba(20, 35, 60, .16));
+  user-select: none;
+}
+.holidayTree {
+  left: 18px;
+  bottom: 82px;
+  font-size: 25px;
+  transform: rotate(-7deg);
+}
+.holidayGift {
+  right: 22px;
+  top: 48%;
+  font-size: 20px;
+  transform: rotate(9deg);
+}
+.holidaySnowThird {
+  left: 13%;
+  top: 36%;
+  color: #a9d8ff;
+  font-size: 18px;
+  animation: holiday-drift 5s ease-in-out infinite alternate-reverse;
+}
+.holidayLights {
+  position: absolute;
+  top: 0;
+  left: 8%;
+  width: 84%;
+  height: 24px;
+  opacity: .78;
+  background:
+    radial-gradient(circle at 5% 65%, #ef7777 0 3px, transparent 4px),
+    radial-gradient(circle at 22% 78%, #f6d36b 0 3px, transparent 4px),
+    radial-gradient(circle at 40% 62%, #80d5a5 0 3px, transparent 4px),
+    radial-gradient(circle at 60% 78%, #91baff 0 3px, transparent 4px),
+    radial-gradient(circle at 78% 62%, #ef9ad0 0 3px, transparent 4px),
+    radial-gradient(circle at 95% 78%, #f6d36b 0 3px, transparent 4px);
+  border-top: 1px solid color-mix(in srgb, var(--color-muted) 24%, transparent);
+  pointer-events: none;
+}
+@media (max-width: 720px) {
+  .holidayTree { bottom: 78px; left: 8px; font-size: 19px; }
+  .holidayGift { right: 8px; font-size: 17px; }
+  .holidayLights { left: 12%; width: 76%; opacity: .55; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .holidaySnowThird { animation: none; }
+}
