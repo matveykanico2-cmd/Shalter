@@ -371,3 +371,7 @@
 @media (prefers-reduced-motion: reduce) {
   .tool, .done { transition: none; }
 }
+
+/* Нативные элементы управления видео должны оставаться доступными на сенсорных экранах. */
+.videoStage { touch-action: pan-y; }
+.videoStage .bg { pointer-events: auto; }
