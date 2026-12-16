@@ -30,7 +30,9 @@ function background(i: AppIcon, shape: "circle" | "square", gradId: string) {
   const defs = to
     ? `<defs><linearGradient id="${gradId}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs>`
     : "";
-  return defs + (shape === "circle" ? `<circle cx="256" cy="256" r="256" fill="${fill}"/>` : `<rect width="512" height="512" fill="${fill}"/>`);
+  const base = defs + (shape === "circle" ? `<circle cx="256" cy="256" r="256" fill="${fill}"/>` : `<rect width="512" height="512" fill="${fill}"/>`);
+  return base;
+}
 }
 
 type SvgOptions = { shape?: "circle" | "square"; withGlyph?: boolean; withBackground?: boolean; glyphScale?: number };
@@ -46,5 +48,12 @@ export function appIconSvg(icon: string | AppIcon, options: SvgOptions | "circle
       ? glyph(i)
       : `<g transform="translate(${(256 - 231 * k).toFixed(2)} ${(256 - 284 * k).toFixed(2)}) scale(${k})">${glyph(i)}</g>`
     : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${withBackground ? background(i, shape, `g-${i.id}`) : ""}${g}</svg>`;
+  const holiday = `<g aria-hidden="true">
+    <path d="M302 112 346 24Q363 8 386 20L423 47Q439 62 425 79L360 139Z" fill="#e53945" stroke="#fff" stroke-width="12" stroke-linejoin="round"/>
+    <path d="M300 111Q355 91 405 112L391 144Q344 125 288 149Z" fill="#fff" stroke="#e8edf5" stroke-width="8" stroke-linejoin="round"/>
+    <circle cx="426" cy="49" r="19" fill="#fff"/>
+    <path d="M90 95l8 18 18 8-18 8-8 18-8-18-18-8 18-8zM420 245l7 16 16 7-16 7-7 16-7-16-16-7 16-7zM100 390l6 14 14 6-14 6-6 14-6-14-14-6 14-6z" fill="#fff" opacity=".92"/>
+    <circle cx="445" cy="365" r="7" fill="#f8d56b"/><circle cx="72" cy="250" r="6" fill="#f8d56b"/>
+  </g>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${withBackground ? background(i, shape, `g-${i.id}`) : ""}${g}${withGlyph ? holiday : ""}</svg>`;
 }
