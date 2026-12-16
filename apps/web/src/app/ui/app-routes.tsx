@@ -44,11 +44,9 @@ const FolderInviteView = lazyLoadedView(() => import("@/views/folder-invite").th
 // Пока чанк экрана грузится, занимаем всю отведённую ему область. Пустой fallback на
 // /settings оставлял под ним список и домашний экран с «Выберите чат».
 const RouteLoader = () => (
-  <div className={styles.routeLoader} role="status" aria-label="Загрузка">
-    <span />
-    <div className={styles.routeSkeleton} aria-hidden="true">
-      <i /><i /><i />
-    </div>
+  <div className={styles.routeLoader} role="status" aria-label="Загрузка раздела">
+    <span className={styles.routeProgress} aria-hidden="true" />
+    <div className={styles.routeLoadingLabel}>Открываем раздел…</div>
   </div>
 );
 const lazyView = (node: ReactNode) => <Suspense fallback={<RouteLoader />}>{node}</Suspense>;
