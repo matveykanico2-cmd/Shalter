@@ -119,6 +119,8 @@
     #boot-splash .bs-shield-line { fill: none; stroke: var(--bs-fg); stroke-width: 5; stroke-linejoin: round; stroke-dasharray: 300; stroke-dashoffset: 300; animation: bs-draw 0.6s ease-out 0.45s forwards; }
     #boot-splash .bs-shield-fill { fill: var(--bs-fg); opacity: 0; transform-box: fill-box; transform-origin: center; animation: bs-fill 0.35s ease-out 0.9s forwards; }
     #boot-splash .bs-dot { fill: var(--bs-dot); opacity: 0; transform-box: fill-box; transform-origin: center; animation: bs-type 1.2s ease-in-out 1.1s infinite; }
+    #boot-splash .bs-holiday-hat { fill: #e53945; stroke: #fff; stroke-width: 3; stroke-linejoin: round; }
+    #boot-splash .bs-holiday-trim, #boot-splash .bs-holiday-pom { fill: #fff; }
     #boot-splash .bs-dot:nth-of-type(2) { animation-delay: 1.25s; }
     #boot-splash .bs-dot:nth-of-type(3) { animation-delay: 1.4s; }
     /* «Shalter»: буквы встают в строку, а когда приложение загрузилось — разлетаются (скрипт ниже) */
@@ -185,6 +187,9 @@
         <path class="bs-halo" d="M60 12 100 26V58C100 84 83 101 60 110 37 101 20 84 20 58V26Z"/>
         <path class="bs-shield-fill" d="M60 12 100 26V58C100 84 83 101 60 110 37 101 20 84 20 58V26Z"/>
         <path class="bs-shield-line" d="M60 12 100 26V58C100 84 83 101 60 110 37 101 20 84 20 58V26Z"/>
+        <path class="bs-holiday-hat" d="M62 25 83 4Q90 -1 96 5L105 15Q110 21 104 26L84 43Z"/>
+        <path class="bs-holiday-trim" d="M62 25Q82 16 102 28L96 39Q79 30 58 39Z"/>
+        <circle class="bs-holiday-pom" cx="106" cy="13" r="7"/>
         <circle class="bs-dot" cx="45" cy="60" r="6"/>
         <circle class="bs-dot" cx="60" cy="60" r="6"/>
         <circle class="bs-dot" cx="75" cy="60" r="6"/>
