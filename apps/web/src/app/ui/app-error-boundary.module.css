@@ -38,3 +38,10 @@
   font-weight: 600;
   cursor: pointer;
 }
+
+.holidayMark {
+  margin-bottom: 4px;
+  color: #e0b84f;
+  font-size: 24px;
+  letter-spacing: 5px;
+}
