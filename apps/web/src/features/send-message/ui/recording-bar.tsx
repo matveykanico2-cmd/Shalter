@@ -247,14 +247,14 @@ function RoundPreview({ stream, onFlip }: { stream: MediaStream; onFlip: () => v
     el.srcObject = stream;
     // autoplay с камеры Android WebView соблюдает не всегда — запускаем сами; до первого
     // кадра прячем, иначе виден чёрный круг.
-    el.play()
-      .catch(() => {})
-      .finally(() => setReady(true));
+    // Do not reveal an empty camera surface just because play() settled;
+    // wait until WebView has decoded the first real frame.
+    el.play().catch(() => {});
   }, [stream]);
   return (
     <div className={styles.round}>
       <div className={styles.roundWrap}>
-        <video ref={video} className={ready ? styles.roundVideo : `${styles.roundVideo} ${styles.preparing}`} autoPlay muted playsInline />
+        <video ref={video} className={ready ? styles.roundVideo : `${styles.roundVideo} ${styles.preparing}`} autoPlay muted playsInline onLoadedData={() => setReady(true)} onPlaying={() => setReady(true)} />
         <button type="button" className={styles.flip} title="Другая камера" onClick={onFlip}>
           <Icon name="RotateCw" size={18} />
         </button>
