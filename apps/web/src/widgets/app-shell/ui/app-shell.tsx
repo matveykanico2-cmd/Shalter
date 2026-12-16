@@ -187,6 +187,12 @@ export function AppShell({ user, sidebar, side, main, mainOpen }: Props) {
         <span className={styles.holidayGift}>🎁</span>
         <span className={styles.holidaySnowThird}>❅</span>
         <span className={styles.holidayLights} />
+        <span className={styles.holidayFlake}>❄</span>
+        <span className={styles.holidayFlake}>✧</span>
+        <span className={styles.holidayFlake}>❅</span>
+        <span className={styles.holidayOrnament}>🔔</span>
+        <span className={styles.holidayOrnament}>⭐</span>
+        <span className={styles.holidayOrnament}>🧦</span>
       </div>
       {/* «Сейчас играет» — над всем приложением, как в ВК и Telegram: звук не прерывается при переходах. */}
       <div className={styles.media}>

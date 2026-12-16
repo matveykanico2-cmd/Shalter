@@ -50,7 +50,8 @@
 
 .message {
   border-radius: 12px;
-  contain: layout paint style;
+  /* Paint containment can leave recycled rows blank for a frame during fast WebView scrolls. */
+  contain: layout style;
   transition: background-color 0.18s;
 }
 

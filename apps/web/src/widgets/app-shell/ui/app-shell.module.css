@@ -390,3 +390,50 @@
 @media (prefers-reduced-motion: reduce) {
   .holidaySnowThird { animation: none; }
 }
+
+
+/* More festive accents; all decorations stay outside the interaction layer. */
+.holidayFlake,
+.holidayOrnament {
+  position: absolute;
+  display: block;
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+  text-shadow: 0 2px 12px rgba(90, 150, 220, .22);
+}
+.holidayFlake {
+  color: #d8efff;
+  font-size: 17px;
+  animation: holiday-float 8s ease-in-out infinite alternate;
+}
+.holidayFlake:nth-of-type(9) { top: 19%; left: 27%; animation-delay: -3s; }
+.holidayFlake:nth-of-type(10) { top: 62%; left: 7%; color: #f5d47a; font-size: 14px; animation-delay: -5s; }
+.holidayFlake:nth-of-type(11) { top: 78%; right: 23%; color: #b7dcff; font-size: 20px; animation-delay: -1s; }
+.holidayOrnament {
+  font-size: 19px;
+  filter: drop-shadow(0 2px 7px rgba(20, 35, 60, .18));
+  animation: holiday-sway 5s ease-in-out infinite alternate;
+}
+.holidayOrnament:nth-of-type(12) { top: 17%; right: 13%; animation-delay: -2s; }
+.holidayOrnament:nth-of-type(13) { top: 68%; right: 7%; font-size: 17px; animation-delay: -4s; }
+.holidayOrnament:nth-of-type(14) { top: 35%; left: 6%; font-size: 18px; animation-delay: -1s; }
+@keyframes holiday-float {
+  from { transform: translate3d(0, -5px, 0) rotate(-8deg); opacity: .48; }
+  to { transform: translate3d(3px, 7px, 0) rotate(10deg); opacity: .9; }
+}
+@keyframes holiday-sway {
+  from { transform: translateY(-2px) rotate(-9deg); }
+  to { transform: translateY(3px) rotate(9deg); }
+}
+@media (prefers-reduced-motion: reduce), (pointer: coarse) {
+  .holidayFlake,
+  .holidayOrnament {
+    animation: none;
+  }
+}
+@media (max-width: 720px) {
+  .holidayFlake:nth-of-type(10) { left: 3%; }
+  .holidayOrnament:nth-of-type(12) { right: 5%; }
+  .holidayOrnament:nth-of-type(14) { left: 3%; }
+}
