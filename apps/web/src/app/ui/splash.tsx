@@ -8,6 +8,9 @@ export const Splash = () => (
     <svg className={styles.logo} viewBox="0 0 120 120" aria-hidden="true">
       <path className={styles.halo} d={SHIELD} />
       <path className={styles.shield} d={SHIELD} />
+      <path className={styles.hat} d="M62 25 83 4Q90 -1 96 5L105 15Q110 21 104 26L84 43Z" />
+      <path className={styles.hatTrim} d="M62 25Q82 16 102 28L96 39Q79 30 58 39Z" />
+      <circle className={styles.hatPom} cx="106" cy="13" r="7" />
       <circle className={styles.dot} cx="45" cy="60" r="6" />
       <circle className={styles.dot} cx="60" cy="60" r="6" />
       <circle className={styles.dot} cx="75" cy="60" r="6" />

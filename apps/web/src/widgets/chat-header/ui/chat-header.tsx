@@ -153,6 +153,7 @@ export function ChatHeader({ chat, members, me, typing, hideMembers = false, onS
             <span className={styles.titleText}>
               <EmojiText text={title} />
             </span>
+            <span className={styles.holidaySparkle} aria-hidden="true" title="С Новым годом!">✦</span>
             {!chat.isSaved && (chat.type === "dm" ? other?.isVerified : chat.isVerified) ? (
               <span className={styles.verified} role="img" aria-label="Аккаунт подтверждён администрацией Shalter" title="Аккаунт подтверждён администрацией Shalter">
                 <Icon name="Verified" size={15} />

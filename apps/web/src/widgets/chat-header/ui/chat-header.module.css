@@ -309,3 +309,23 @@
     flex-wrap: wrap;
   }
 }
+
+
+/* Маленькая праздничная искра рядом с названием чата. */
+.holidaySparkle {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  color: #e8b94f;
+  font-size: 13px;
+  line-height: 1;
+  filter: drop-shadow(0 0 4px rgba(232, 185, 79, .35));
+  animation: chat-holiday-twinkle 2.8s ease-in-out infinite alternate;
+}
+@keyframes chat-holiday-twinkle {
+  from { opacity: .55; transform: scale(.85) rotate(-12deg); }
+  to { opacity: 1; transform: scale(1.12) rotate(12deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .holidaySparkle { animation: none; }
+}

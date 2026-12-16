@@ -1,9 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ws } from "@/shared/api";
-import { fakeApi, FakePeer, fakeRtc, FakeSocket, fakeSocket } from "@/shared/lib/test";
+import { fakeApi, FakePeer, fakeRtc, FakeSocket, fakeSocket, FakeTrack } from "@/shared/lib/test";
 
-import { getCall, hangup, joinCallById, joinVoiceRoom, placeCall, toggleMute } from "./call-store";
+import { flipCamera, getCall, hangup, joinCallById, joinVoiceRoom, placeCall, toggleMute } from "./call-store";
+
+const getFlippedTrackMock = vi.hoisted(() => vi.fn());
+vi.mock("@/shared/lib/media/camera-switch", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/shared/lib/media/camera-switch")>();
+  return { ...actual, getFlippedTrack: getFlippedTrackMock };
+});
 
 const ME = { id: "u_me0000000", name: "Аня" };
 const BORIS = { id: "u_boris0000", name: "Борис", avatarColor: "#123456" };
@@ -100,6 +106,46 @@ describe("звонок", () => {
     const offer = sentSignals().find((m) => m.kind === "offer")!.data as { sdp: string };
     expect(offer.sdp).toContain("stereo=0");
     expect(offer.sdp).not.toContain("usedtx=1");
+  });
+
+  it("если Android WebView останавливает старый camera track и переключение не удалось, выключает камеру вместо серого кадра", async () => {
+    fakeApi({
+      "POST /api/calls": { body: { call: { ...CALL, kind: "video" } } },
+      "GET /api/chats/c_1": chatRoute,
+      "POST /api/calls/cl_1/answer": { body: { ok: true } },
+      "PATCH /api/calls/cl_1": { body: { call: CALL } },
+    });
+    await placeCall("c_1", "video", ME);
+    const oldTrack = getCall()!.localStream!.getVideoTracks()[0]!;
+    oldTrack.stop();
+    getFlippedTrackMock.mockResolvedValueOnce({ error: "Не удалось переключить камеру" });
+
+    await flipCamera();
+
+    expect(getCall()).toMatchObject({ cameraOn: false, switchingCamera: false });
+    expect(getCall()?.localStream?.getVideoTracks()).toHaveLength(0);
+    expect(getCall()?.cameraError).toBe("Не удалось переключить камеру");
+  });
+
+  it("не применяет камеру, полученную после завершения звонка", async () => {
+    fakeApi({
+      "POST /api/calls": { body: { call: { ...CALL, kind: "video" } } },
+      "GET /api/chats/c_1": chatRoute,
+      "POST /api/calls/cl_1/answer": { body: { ok: true } },
+      "PATCH /api/calls/cl_1": { body: { call: CALL } },
+    });
+    await placeCall("c_1", "video", ME);
+    let resolveFlip!: (value: { track: FakeTrack }) => void;
+    getFlippedTrackMock.mockReturnValueOnce(new Promise((resolve) => { resolveFlip = resolve; }));
+    const switching = flipCamera();
+    await hangup();
+    const lateTrack = new FakeTrack("video");
+    resolveFlip({ track: lateTrack });
+
+    await switching;
+
+    expect(lateTrack.readyState).toBe("ended");
+    expect(getCall()).toBeNull();
   });
 
   it("медленная сеть: делает до трёх перезапусков ICE и не роняет звонок преждевременно", async () => {

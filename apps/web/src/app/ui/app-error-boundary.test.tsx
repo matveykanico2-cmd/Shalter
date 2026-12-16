@@ -10,7 +10,7 @@ function Broken(): never {
 afterEach(() => vi.restoreAllMocks());
 
 describe("AppErrorBoundary", () => {
-  it("заменяет упавший экран безопасным перезапуском", () => {
+  it("заменяет упавший экран безопасным повтором загрузки", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     render(
       <AppErrorBoundary>
@@ -19,6 +19,7 @@ describe("AppErrorBoundary", () => {
     );
 
     expect(screen.getByRole("alert")).toHaveProperty("textContent", expect.stringContaining("Не удалось открыть экран"));
-    expect(screen.getByRole("button", { name: "Перезапустить" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Повторить загрузку" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Назад" })).toBeTruthy();
   });
 });
