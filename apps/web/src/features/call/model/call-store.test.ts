@@ -1,9 +1,9 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import { ws } from "@/shared/api";
 import { fakeApi, FakePeer, FakeTrack, fakeRtc, FakeSocket, fakeSocket } from "@/shared/lib/test";
 
 import { flipCamera, getCall, hangup, joinCallById, joinVoiceRoom, placeCall, toggleMute } from "./call-store";
-
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const getFlippedTrackMock = vi.hoisted(() => vi.fn());
 vi.mock("@/shared/lib/media/camera-switch", async (importOriginal) => {
