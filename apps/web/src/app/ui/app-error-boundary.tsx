@@ -28,13 +28,22 @@ export class AppErrorBoundary extends Component<Props, State> {
 
 /** Также используется errorElement роутера для ошибок внутри экранов. */
 export function AppErrorScreen() {
-  useEffect(() => hideBootSplash(), []);
+  useEffect(() => {
+    hideBootSplash();
+
+    // Если ошибка вызвана временным обрывом сети, не оставляем пользователя
+    // на экране ошибки после восстановления соединения.
+    const retryWhenOnline = () => window.location.reload();
+    window.addEventListener("online", retryWhenOnline, { once: true });
+    return () => window.removeEventListener("online", retryWhenOnline);
+  }, []);
+
   return (
     <main className={styles.screen} role="alert">
       <h1>Не удалось открыть экран</h1>
-      <p>Перезапустите приложение. Ваши сообщения и данные аккаунта не потеряны.</p>
+      <p>Проверьте подключение к интернету и попробуйте ещё раз. После восстановления сети загрузка повторится автоматически. Ваши сообщения и данные аккаунта не потеряны.</p>
       <button type="button" onClick={() => window.location.reload()}>
-        Перезапустить
+        Повторить загрузку
       </button>
       <button type="button" onClick={() => browserNavigateBack()}>
         Назад
