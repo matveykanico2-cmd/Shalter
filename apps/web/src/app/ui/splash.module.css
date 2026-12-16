@@ -74,3 +74,6 @@
     animation: none;
   }
 }
+
+.hat { fill: #e53945; stroke: #fff; stroke-width: 3; stroke-linejoin: round; }
+.hatTrim, .hatPom { fill: #fff; }
