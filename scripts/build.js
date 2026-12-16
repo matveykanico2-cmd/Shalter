@@ -13,6 +13,8 @@ const WEB_DIST = path.join(WEB_DIR, "dist");
 const PACKS_DIR = path.join(ROOT, "public", "dist", "packs");
 
 function build() {
+  // Иконки приложения генерируются из единого SVG-каталога для веба и нативных платформ.
+  execFileSync(process.execPath, ["scripts/gen-app-icons.mjs"], { cwd: ROOT, stdio: "inherit" });
   // SKIP_WEB_BUILD=1 — сборка уже есть (CI собрал её отдельным шагом), только дообработка.
   if (process.env.SKIP_WEB_BUILD !== "1") {
     execFileSync(process.platform === "win32" ? "npm.cmd" : "npm", ["run", "build", "-w", "@shalter/web"], { cwd: ROOT, stdio: "inherit" });
