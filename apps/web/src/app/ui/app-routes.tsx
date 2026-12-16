@@ -23,15 +23,19 @@ import { AtUsername } from "./at-username";
 // Экраны загружаются отдельными чанками; остальные разделы подгружаются только при открытии.
 const QrScanView = lazyLoadedView(() => import("@/views/qr-scan").then((m) => m.QrScanView));
 const loadChat = () => import("@/views/chat");
+const loadCalls = () => import("@/views/calls");
+const loadSettings = () => import("@/views/settings");
+const loadContacts = () => import("@/views/contacts");
+const loadArchive = () => import("@/views/archive");
 const ChatView = lazyLoadedView(() => loadChat().then((m) => m.ChatView));
 const CallView = lazyLoadedView(() => import("@/views/call").then((m) => m.CallView));
 const CallJoinView = lazyLoadedView(() => import("@/views/call").then((m) => m.CallJoinView));
-const CallsView = lazyLoadedView(() => import("@/views/calls").then((m) => m.CallsView));
+const CallsView = lazyLoadedView(() => loadCalls().then((m) => m.CallsView));
 const UsernameView = lazyLoadedView(() => import("@/views/username").then((m) => m.UsernameView));
 const JoinView = lazyLoadedView(() => import("@/views/join").then((m) => m.JoinView));
-const SettingsView = lazyLoadedView(() => import("@/views/settings").then((m) => m.SettingsView));
-const ContactsView = lazyLoadedView(() => import("@/views/contacts").then((m) => m.ContactsView));
-const ArchiveView = lazyLoadedView(() => import("@/views/archive").then((m) => m.ArchiveView));
+const SettingsView = lazyLoadedView(() => loadSettings().then((m) => m.SettingsView));
+const ContactsView = lazyLoadedView(() => loadContacts().then((m) => m.ContactsView));
+const ArchiveView = lazyLoadedView(() => loadArchive().then((m) => m.ArchiveView));
 const NearbyView = lazyLoadedView(() => import("@/views/nearby").then((m) => m.NearbyView));
 const DiscoverChannelsView = lazyLoadedView(() => import("@/views/discover-channels").then((m) => m.DiscoverChannelsView));
 const CommunityView = lazyLoadedView(() => import("@/views/community").then((m) => m.CommunityView));
@@ -95,7 +99,18 @@ export function AppRoutes({ user }: { user: SelfUser }) {
       // одновременно и не отнимают кадры у текущего списка.
       // Подготавливаем только самый частый экран в простое: остальные разделы
       // загружаются по факту перехода и не конкурируют со стартовым экраном.
-      timers.push(window.setTimeout(() => void loadChat().catch(() => {}), 0));
+      timers.push(window.setTimeout(() => {
+        // Common bottom-navigation screens are warmed after the first paint.
+        // On fast connections this prevents a full-pane Suspense fallback when
+        // users quickly switch between Chats, Contacts, Calls and Archive.
+        void Promise.all([
+          loadChat(),
+          loadContacts(),
+          loadCalls(),
+          loadArchive(),
+          loadSettings(),
+        ].map((request) => request.catch(() => null)));
+      }, 0));
     };
     if ("requestIdleCallback" in window) {
       const id = window.requestIdleCallback(prefetch, { timeout: 500 });
