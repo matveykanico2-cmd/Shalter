@@ -300,3 +300,37 @@
     display: block;
   }
 }
+
+/* Ненавязчивое новогоднее настроение: декоративный слой не перехватывает касания. */
+.holidayDecor {
+  position: fixed;
+  inset: 0;
+  z-index: 180;
+  overflow: hidden;
+  pointer-events: none;
+  color: #dcecff;
+}
+.holidayStar,
+.holidaySnow,
+.holidayConfetti,
+.holidaySnowSecond {
+  position: absolute;
+  display: block;
+  line-height: 1;
+  text-shadow: 0 2px 12px rgba(90, 150, 220, .2);
+  animation: holiday-drift 7s ease-in-out infinite alternate;
+}
+.holidayStar { top: 16px; right: 24px; color: #f5c85b; font-size: 24px; }
+.holidaySnow { top: 72px; left: 18px; font-size: 19px; animation-delay: -2s; }
+.holidayConfetti { right: 12%; bottom: 86px; color: #ef8791; font-size: 22px; animation-delay: -4s; }
+.holidaySnowSecond { top: 42%; right: 8px; font-size: 15px; animation-delay: -1s; }
+@keyframes holiday-drift {
+  from { transform: translate3d(0, -4px, 0) rotate(-12deg); opacity: .48; }
+  to { transform: translate3d(4px, 8px, 0) rotate(16deg); opacity: .9; }
+}
+@media (prefers-reduced-motion: reduce), (pointer: coarse) {
+  .holidayStar, .holidaySnow, .holidayConfetti, .holidaySnowSecond { animation: none; }
+}
+@media (max-width: 720px) {
+  .holidayDecor { opacity: .65; }
+}
