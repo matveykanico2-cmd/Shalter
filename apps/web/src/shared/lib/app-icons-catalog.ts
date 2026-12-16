@@ -33,7 +33,6 @@ function background(i: AppIcon, shape: "circle" | "square", gradId: string) {
   const base = defs + (shape === "circle" ? `<circle cx="256" cy="256" r="256" fill="${fill}"/>` : `<rect width="512" height="512" fill="${fill}"/>`);
   return base;
 }
-}
 
 type SvgOptions = { shape?: "circle" | "square"; withGlyph?: boolean; withBackground?: boolean; glyphScale?: number };
 
