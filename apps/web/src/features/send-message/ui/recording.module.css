@@ -206,3 +206,16 @@
 .recordButton:hover {
   color: var(--color-accent);
 }
+
+
+@media (pointer: coarse) {
+  .roundVideo {
+    transition: none;
+    transform: none;
+  }
+
+  .flip {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
