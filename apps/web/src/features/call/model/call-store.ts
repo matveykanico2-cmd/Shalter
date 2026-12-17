@@ -116,8 +116,16 @@ export const getCall = (): CallState | null => snapshot;
 
 function sendSignal(toUserId: string, kind: string, data: unknown) {
   if (!state) return;
-  if (ws.isOpen()) ws.send({ type: "call:signal:send", callId: state.call.id, toUserId, kind, data });
-  else callApi.sendSignal(state.call.id, toUserId, kind, data).catch(() => {});
+  if (ws.isOpen()) {
+    try {
+      ws.send({ type: "call:signal:send", callId: state.call.id, toUserId, kind, data });
+      return;
+    } catch {
+      // WebSocket может выглядеть открытым в момент смены сети. В таком случае
+      // отправляем сигнал по HTTP, чтобы не потерять SDP/ICE на мобильном переходе.
+    }
+  }
+  callApi.sendSignal(state.call.id, toUserId, kind, data).catch(() => {});
 }
 
 function applyOutgoing(pc: RTCPeerConnection) {
@@ -856,19 +864,32 @@ function refreshCameraCount() {
 }
 
 async function resolveParticipants(call: Call, members: CallPeer[]) {
-  const resolved = await Promise.all(
-    call.participantIds.map((id) => members.find((m) => m.id === id) ?? callApi.user(id).then((r) => r.user, () => undefined))
+  return Promise.all(
+    call.participantIds.map((id) =>
+      members.find((m) => m.id === id) ??
+      callApi.user(id).then((r) => r.user, () => ({ id, name: "Собеседник" }))
+    )
   );
-  return resolved.filter((m): m is CallPeer => m !== undefined);
 }
 
 const peerOf = (me: CallPeer): CallPeer => ({ id: me.id, name: me.name, avatarColor: me.avatarColor, avatarImage: me.avatarImage });
 
 /** Позвонить в чат; ringAll — в группе звонят всем. Возвращает id звонка для экрана /call/:id. */
 export async function placeCall(chatId: string, kind: CallKind, me: CallPeer, { ringAll = false, inviteOnly = false }: { ringAll?: boolean; inviteOnly?: boolean } = {}) {
-  const [{ call }, { chat, members }] = await Promise.all([callApi.place(chatId, kind, ringAll, inviteOnly), callApi.chat(chatId)]);
-  const participants = await resolveParticipants(call, members);
-  await join({ call, chatTitle: chat.title, chatType: chat.type, participants, me: peerOf(me) });
+  // Создание звонка и загрузка карточки чата независимы. Если второй запрос
+  // потерялся на слабой сети, не оставляем уже созданный звонок без клиента.
+  const [{ call }, chatData] = await Promise.all([
+    callApi.place(chatId, kind, ringAll, inviteOnly),
+    callApi.chat(chatId).catch(() => null),
+  ]);
+  const participants = await resolveParticipants(call, chatData?.members ?? []);
+  await join({
+    call,
+    chatTitle: chatData?.chat.title ?? null,
+    chatType: chatData?.chat.type ?? "dm",
+    participants,
+    me: peerOf(me),
+  });
   return call.id;
 }
 
@@ -941,9 +962,16 @@ export function joinCallByLink(token: string, me: CallPeer): Promise<void> {
   if (joining?.callId === `link:${token}`) return joining.done;
   const done = (async () => {
     const { call } = await callApi.joinByLink(token);
-    const { chat, members } = await callApi.chat(call.chatId);
-    const participants = await resolveParticipants(call, members);
-    await join({ call, chatTitle: chat.title, chatType: chat.type, participants, me: peerOf(me), joinedByLink: true });
+    const chatData = await callApi.chat(call.chatId).catch(() => null);
+    const participants = await resolveParticipants(call, chatData?.members ?? []);
+    await join({
+      call,
+      chatTitle: chatData?.chat.title ?? null,
+      chatType: chatData?.chat.type ?? "dm",
+      participants,
+      me: peerOf(me),
+      joinedByLink: true,
+    });
   })().finally(() => {
     if (joining?.done === done) joining = null;
   });
@@ -955,9 +983,16 @@ export function joinCallByLink(token: string, me: CallPeer): Promise<void> {
 export async function joinVoiceRoom(chatId: string, me: CallPeer) {
   if (state?.isRoom && state.call.chatId === chatId) return state.call.id;
   const { call } = await callApi.joinRoom(chatId);
-  const { chat, members } = await callApi.chat(chatId);
-  const participants = await resolveParticipants(call, members);
-  await join({ call, chatTitle: chat.title, chatType: chat.type, participants, me: peerOf(me), isRoom: true });
+  const chatData = await callApi.chat(chatId).catch(() => null);
+  const participants = await resolveParticipants(call, chatData?.members ?? []);
+  await join({
+    call,
+    chatTitle: chatData?.chat.title ?? "Голосовой чат",
+    chatType: chatData?.chat.type ?? "group",
+    participants,
+    me: peerOf(me),
+    isRoom: true,
+  });
   return call.id;
 }
 
