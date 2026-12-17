@@ -8,8 +8,10 @@ import { closeContactEditor, closeUserProfile, useContactEditor, useOpenedProfil
 import { lazyView } from "@/shared/lib/lazy-view";
 import { Dialog } from "@/shared/ui";
 
-const EditContactDialog = lazyView(() => import("./edit-contact-dialog").then((m) => m.EditContactDialog));
-const UserProfilePanel = lazyView(() => import("./user-profile-panel").then((m) => m.UserProfilePanel));
+const loadEditContactDialog = () => import("./edit-contact-dialog");
+const loadUserProfilePanel = () => import("./user-profile-panel");
+const EditContactDialog = lazyView(() => loadEditContactDialog().then((m) => m.EditContactDialog));
+const UserProfilePanel = lazyView(() => loadUserProfilePanel().then((m) => m.UserProfilePanel));
 
 /** Панель профиля, открытая через openUserProfile(id) откуда угодно, — одна на приложение. */
 export function UserProfileHost() {
@@ -18,6 +20,18 @@ export function UserProfileHost() {
   const me = useSession().data?.user;
   const client = useQueryClient();
   useEffect(() => () => closeContactEditor(), []);
+  // Профиль содержит вкладки, подарки и медиа. Готовим его код в простое,
+  // чтобы первое открытие панели не начиналось с загрузки JS-чанка.
+  useEffect(() => {
+    const warm = () => void Promise.allSettled([loadUserProfilePanel(), loadEditContactDialog()]);
+    const idle = (window as Window & { requestIdleCallback?: (cb: () => void, options?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void }).requestIdleCallback;
+    if (idle) {
+      const id = idle(warm, { timeout: 1800 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = window.setTimeout(warm, 1200);
+    return () => window.clearTimeout(timer);
+  }, []);
   if (!me) return null;
   // key: другой человек — своё состояние (вкладка, окна поверх).
   return (
