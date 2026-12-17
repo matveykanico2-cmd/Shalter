@@ -378,3 +378,42 @@
 
   .navBar .nav:hover:not(:disabled) { transform: scale(1.04); }
 }
+
+
+/* Seekable playback progress for the video viewer. */
+.videoProgress {
+  position: absolute;
+  right: 12px;
+  bottom: 42px;
+  left: 12px;
+  z-index: 3;
+  height: 12px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 28%);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.videoProgress::before {
+  position: absolute;
+  top: 4px;
+  right: 0;
+  left: 0;
+  height: 4px;
+  border-radius: inherit;
+  background: rgb(255 255 255 / 32%);
+  content: "";
+}
+.videoProgress span {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  display: block;
+  height: 4px;
+  border-radius: inherit;
+  background: #fff;
+  pointer-events: none;
+}
+.videoProgress:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
