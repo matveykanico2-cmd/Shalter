@@ -125,7 +125,9 @@ export function AppRoutes({ user }: { user: SelfUser }) {
     timerId = window.setTimeout(scheduleNext, 250);
     return () => {
       cancelled = true;
-      if (idleId !== undefined) idleWindow.cancelIdleCallback?.(idleId);
+      if (idleId !== undefined && typeof idleWindow.cancelIdleCallback === "function") {
+        idleWindow.cancelIdleCallback(idleId);
+      }
       if (timerId !== undefined) window.clearTimeout(timerId);
     };
   }, []);
