@@ -375,9 +375,14 @@ export function StoryEditor({ file, onDone, onAttachment }: { file: File | null;
         <button type="button" className={styles.actionFab} title="Добавить" aria-label="Добавить" onClick={() => setActionsOpen((open) => !open)}>
           <Icon name={actionsOpen ? "X" : "Plus"} size={22} />
         </button>
-        <button type="button" className={styles.done} disabled={busy} onClick={() => void done()}>
-          {busy ? "Сохраняем…" : "Готово"}
-        </button>
+        <div className={styles.footerActions}>
+          <button type="button" className={styles.draftButton} disabled={busy || draftSaved} onClick={() => void saveDraft()}>
+            {busy ? "Сохраняем…" : draftSaved ? "Черновик сохранён" : "В черновик"}
+          </button>
+          <button type="button" className={styles.done} disabled={busy} onClick={() => void done()}>
+            {busy ? "Сохраняем…" : "Готово"}
+          </button>
+        </div>
       </div>
     </div>,
     document.body
