@@ -44,7 +44,10 @@ export function StoryEditor({ file, onDone, onAttachment }: { file: File | null;
   const [selectedId, setSelectedId] = useState<number | null>(initialText?.id ?? null);
   const [editingId, setEditingId] = useState<number | null>(initialText?.id ?? null);
   const [emojiOpen, setEmojiOpen] = useState(false);
-  const [stickersOpen, setStickersOpen] = useState(false);\n  const [masksOpen, setMasksOpen] = useState(false);\n  const [maskQuery, setMaskQuery] = useState("");\n  const [draftSaved, setDraftSaved] = useState(false);
+  const [stickersOpen, setStickersOpen] = useState(false);
+  const [masksOpen, setMasksOpen] = useState(false);
+  const [maskQuery, setMaskQuery] = useState("");
+  const [draftSaved, setDraftSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [actionsOpen, setActionsOpen] = useState(false);
   const [attachmentsOpen, setAttachmentsOpen] = useState(false);
@@ -158,7 +161,21 @@ export function StoryEditor({ file, onDone, onAttachment }: { file: File | null;
     });
   };
 
-  const saveDraft = async () => {\n    if (busy) return;\n    setBusy(true);\n    try {\n      const image = isVideo && file ? file : await bakeStory(bg, layers, filter);\n      await saveStoryDraft({ file: image, name: file?.name ?? "Текстовая история", createdAt: Date.now() });\n      setDraftSaved(true);\n    } catch {\n      setDraftSaved(false);\n    } finally {\n      setBusy(false);\n    }\n  };\n\n  const done = async () => {
+  const saveDraft = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const image = isVideo && file ? file : await bakeStory(bg, layers, filter);
+      await saveStoryDraft({ file: image, name: file?.name ?? "Текстовая история", createdAt: Date.now() });
+      setDraftSaved(true);
+    } catch {
+      setDraftSaved(false);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const done = async () => {
     if (busy) return;
     setBusy(true);
     if (isVideo && file) {
@@ -303,7 +320,19 @@ export function StoryEditor({ file, onDone, onAttachment }: { file: File | null;
             ))}
           </div>
         ) : null}
-        {!isVideo && masksOpen ? (\n          <div className={styles.stickerPanel} aria-label="Маски историй">\n            <input className={styles.maskSearch} value={maskQuery} onChange={(event) => setMaskQuery(event.target.value)} placeholder="Поиск масок по названию…" aria-label="Поиск масок" />\n            <div className={styles.maskResults}>\n              {STORY_MASKS.filter((mask) => `${mask.name} ${mask.description} ${mask.category}`.toLowerCase().includes(maskQuery.toLowerCase())).map((mask) => (\n                <button key={mask.id} type="button" className={styles.maskItem} title={mask.description} onClick={() => { addLayer({ type: "emoji", text: mask.emoji, x: 0.5, y: 0.38, scale: 1.7, rotation: 0 }); setMasksOpen(false); }}>\n                  <span>{mask.emoji}</span><strong>{mask.name}</strong><small>{mask.description}</small>\n                </button>\n              ))}\n            </div>\n          </div>\n        ) : null}\n        {!isVideo && stickersOpen ? (
+        {!isVideo && masksOpen ? (
+          <div className={styles.stickerPanel} aria-label="Маски историй">
+            <input className={styles.maskSearch} value={maskQuery} onChange={(event) => setMaskQuery(event.target.value)} placeholder="Поиск масок по названию…" aria-label="Поиск масок" />
+            <div className={styles.maskResults}>
+              {STORY_MASKS.filter((mask) => `${mask.name} ${mask.description} ${mask.category}`.toLowerCase().includes(maskQuery.toLowerCase())).map((mask) => (
+                <button key={mask.id} type="button" className={styles.maskItem} title={mask.description} onClick={() => { addLayer({ type: "emoji", text: mask.emoji, x: 0.5, y: 0.38, scale: 1.7, rotation: 0 }); setMasksOpen(false); }}>
+                  <span>{mask.emoji}</span><strong>{mask.name}</strong><small>{mask.description}</small>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
+        {!isVideo && stickersOpen ? (
           <StickerPanel
             onPick={async (url) => {
               setStickersOpen(false);
