@@ -69,7 +69,7 @@ export function MediaViewer({ items, index, canDownload = true, onClose }: Props
     events.forEach((event) => el.addEventListener(event, sync));
     sync();
     return () => events.forEach((event) => el.removeEventListener(event, sync));
-  }, [at, attempt, item?.kind, src]);
+  }, [at, attempt, item?.kind]);
 
   const seekVideo = (clientX: number, target: HTMLElement) => {
     const el = media.current;
