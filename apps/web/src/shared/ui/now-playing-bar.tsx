@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useSyncExternalStore } from "react";
 import { useNavigate } from "react-router";
 
 import { nowPlaying } from "../lib/media/now-playing";
@@ -11,41 +11,72 @@ const clock = (sec: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
 
-/** «Сейчас играет» — полоской над всем приложением (AudioPlayerBar в public/js/components/audioPlayerBar.js, .shell-media-bar). */
+/** «Сейчас играет» — общий управляемый плеер для аудио и видеосообщений. */
 export function NowPlayingBar() {
   const { np, rate, paused } = useSyncExternalStore(nowPlaying.subscribe, nowPlaying.get);
   const navigate = useNavigate();
   const fill = useRef<HTMLSpanElement>(null);
-  const [time, setTime] = useState("");
+  const progress = useRef<HTMLDivElement>(null);
+  const time = useRef<HTMLSpanElement>(null);
   const media = np?.media ?? null;
   const known = np?.durationSec ?? 0;
 
-  // Полоса и таймер — каждым кадром, пока играет.
+  // Обновляем только DOM-узлы во время RAF: не заставляем всё приложение
+  // перерисовываться 60 раз в секунду из-за одного таймера плеера.
   useEffect(() => {
     if (!media) return;
     let raf = 0;
     const tick = () => {
-      // У записей из браузера (WebM) длительность файла неизвестна — берём из сообщения.
-      const dur = Number.isFinite(media.duration) && media.duration > 0 ? media.duration : known;
-      if (fill.current) fill.current.style.transform = `scaleX(${dur ? Math.min(1, media.currentTime / dur) : 0})`;
-      setTime(dur ? `${clock(media.currentTime)} / ${clock(dur)}` : clock(media.currentTime));
-      if (!media.paused) raf = requestAnimationFrame(tick);
+      const actual = Number.isFinite(media.duration) && media.duration > 0 ? media.duration : 0;
+      const duration = actual || known;
+      const current = Number.isFinite(media.currentTime) ? media.currentTime : 0;
+      const ratio = duration ? Math.min(1, Math.max(0, current / duration)) : 0;
+      if (fill.current) fill.current.style.transform = `scaleX(${ratio})`;
+      if (time.current) time.current.textContent = duration ? `${clock(current)} / ${clock(duration)}` : clock(current);
+      if (progress.current) progress.current.setAttribute("aria-valuenow", String(Math.round(ratio * 100)));
+      if (!media.paused && !media.ended) raf = requestAnimationFrame(tick);
     };
-    tick();
     const restart = () => {
       cancelAnimationFrame(raf);
       tick();
     };
-    media.addEventListener("play", restart);
-    media.addEventListener("seeked", restart);
+    const events = ["play", "playing", "pause", "ended", "timeupdate", "seeking", "seeked", "loadedmetadata", "durationchange", "waiting", "stalled", "error"] as const;
+    events.forEach((event) => media.addEventListener(event, restart));
+    restart();
     return () => {
       cancelAnimationFrame(raf);
-      media.removeEventListener("play", restart);
-      media.removeEventListener("seeked", restart);
+      events.forEach((event) => media.removeEventListener(event, restart));
     };
   }, [media, known]);
 
   if (!np || !media) return null;
+  const seek = (clientX: number, element: HTMLElement) => {
+    const duration = Number.isFinite(media.duration) && media.duration > 0 ? media.duration : known;
+    const rect = element.getBoundingClientRect();
+    if (!duration || !rect.width) return;
+    media.currentTime = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) * duration;
+  };
+  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    seek(event.clientX, event.currentTarget);
+  };
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) seek(event.clientX, event.currentTarget);
+  };
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const duration = Number.isFinite(media.duration) && media.duration > 0 ? media.duration : known;
+    if (!duration) return;
+    const step = event.shiftKey ? 30 : 5;
+    if (event.key === "ArrowLeft") media.currentTime = Math.max(0, media.currentTime - step);
+    else if (event.key === "ArrowRight") media.currentTime = Math.min(duration, media.currentTime + step);
+    else if (event.key === "Home") media.currentTime = 0;
+    else if (event.key === "End") media.currentTime = duration;
+    else return;
+    event.preventDefault();
+  };
+
   const playing = !paused;
   return (
     <div className={styles.slot}>
@@ -62,7 +93,7 @@ export function NowPlayingBar() {
           <span className={styles.title}>{np.title || "Аудио"}</span>
           <span className={styles.subtitle}>
             <span>{np.subtitle}</span>
-            <span className={styles.time}>{time}</span>
+            <span ref={time} className={styles.time} />
           </span>
         </button>
         <button type="button" className={styles.rate} title="Скорость воспроизведения" onClick={() => nowPlaying.cycleRate()}>
@@ -72,7 +103,19 @@ export function NowPlayingBar() {
           <Icon name="X" size={18} />
         </button>
       </div>
-      <div className={styles.progress}>
+      <div
+        ref={progress}
+        className={styles.progress}
+        role="slider"
+        tabIndex={0}
+        aria-label="Позиция воспроизведения"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={0}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onKeyDown={onKeyDown}
+      >
         <span ref={fill} className={styles.fill} />
       </div>
     </div>
