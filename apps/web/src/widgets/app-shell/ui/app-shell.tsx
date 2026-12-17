@@ -11,6 +11,7 @@ import { StoryViewerHost } from "@/features/stories";
 import type { SelfUser } from "@/entities/session";
 
 import { useAppUpdate } from "@/shared/lib/app-update";
+import { isLowEndDevice } from "@/shared/lib/device-profile";
 import { Avatar, Icon, type IconName, NowPlayingBar } from "@/shared/ui";
 
 import styles from "./app-shell.module.css";
