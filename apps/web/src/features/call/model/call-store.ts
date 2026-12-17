@@ -257,7 +257,9 @@ function createPeer(otherUserId: string, { answering = false } = {}) {
     watchdog = setTimeout(handleStuck, delay);
   };
   function handleStuck() {
-    if (!state || pc.connectionState === "connected" || pc.connectionState === "closed") return;
+    // connectionState может ещё оставаться connected после потери ICE на смене Wi-Fi/LTE.
+    // Для реального восстановления проверяем именно ICE-состояние, иначе watchdog не сработает.
+    if (!state || looksConnected() || pc.connectionState === "closed") return;
     if (!pc.currentRemoteDescription) {
       setStatus("connecting");
       armWatchdog(CONNECT_TIMEOUT_MS);
@@ -311,7 +313,7 @@ function createPeer(otherUserId: string, { answering = false } = {}) {
     }
     notify();
   };
-  const looksConnected = () => pc.connectionState === "connected" || pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed";
+  const looksConnected = () => pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed";
   const onStateChange = () => {
     if (!state) return;
     state.connectedPeers = { ...state.connectedPeers, [otherUserId]: looksConnected() };
@@ -328,7 +330,13 @@ function createPeer(otherUserId: string, { answering = false } = {}) {
       }
     } else {
       setStatus("reconnecting");
-      armWatchdog(pc.connectionState === "failed" || pc.iceConnectionState === "failed" ? 0 : CONNECT_TIMEOUT_MS);
+      armWatchdog(
+        pc.iceConnectionState === "failed" || pc.connectionState === "failed"
+          ? 0
+          : pc.iceConnectionState === "disconnected"
+            ? RESTART_GRACE_MS
+            : CONNECT_TIMEOUT_MS,
+      );
     }
     notify();
   };
