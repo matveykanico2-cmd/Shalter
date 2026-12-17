@@ -19,6 +19,7 @@ export const userQueries = {
       queryFn: ({ signal }) => http.get<UserProfile>(`/api/users/${encodeURIComponent(userId)}`, signal),
       // Как PROFILE_TTL_MS в public/js/components/infoPanel.js.
       staleTime: 30_000,
+      gcTime: 15 * 60_000,
     }),
   /** Свои контакты (GET /api/contacts) — из них выбирают участников и собеседника. */
   contacts: () =>
