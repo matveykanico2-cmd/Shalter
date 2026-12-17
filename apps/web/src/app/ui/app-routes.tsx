@@ -13,6 +13,7 @@ import { ShareInboxHost, ShareRoute } from "@/features/share-inbox";
 
 import type { SelfUser } from "@/entities/session";
 
+import { isLowEndDevice } from "@/shared/lib/device-profile";
 import { lazyView as lazyLoadedView } from "@/shared/lib/lazy-view";
 import { DESKTOP_QUERY, isSidePath, setMainPath } from "@/shared/lib/side-panel";
 import { useMediaQuery } from "@/shared/lib/use-media-query";
@@ -85,42 +86,43 @@ const mainRoutes = () => [
 export function AppRoutes({ user }: { user: SelfUser }) {
   const location = useLocation();
   const desktop = useMediaQuery(DESKTOP_QUERY);
-  // Экран чата — заранее, в простое: первый открытый чат не ждёт загрузки кода.
+  // Warm route chunks only during idle time. On constrained devices we keep
+  // the initial transfer to the chat screen; on capable devices chunks are
+  // loaded one at a time so they do not compete with rendering or media traffic.
   useEffect(() => {
-    const timers: number[] = [];
-    const prefetch = () => {
-      const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-      // На 2G/3G и при Save-Data не конкурируем с текущими чатами за канал.
-      if (connection?.saveData || connection?.effectiveType === "slow-2g" || connection?.effectiveType === "2g" || connection?.effectiveType === "3g") return;
-      // На слабом устройстве заранее готовим только код чата. Так первый чат
-      // открывается без пустого экрана, но четыре тяжёлых раздела не грузятся
-      // одновременно и не отнимают кадры у текущего списка.
-      // Подготавливаем только самый частый экран в простое: остальные разделы
-      // загружаются по факту перехода и не конкурируют со стартовым экраном.
-      timers.push(window.setTimeout(() => {
-        // Common bottom-navigation screens are warmed after the first paint.
-        // On fast connections this prevents a full-pane Suspense fallback when
-        // users quickly switch between Chats, Contacts, Calls and Archive.
-        void Promise.all([
-          loadChat(),
-          loadContacts(),
-          loadCalls(),
-          loadArchive(),
-          loadSettings(),
-        ].map((request) => request.catch(() => null)));
-      }, 0));
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    const slowNetwork = connection?.saveData === true || /^(slow-2g|2g|3g)$/.test(connection?.effectiveType ?? "");
+    if (slowNetwork) return;
+
+    const constrainedDevice = isLowEndDevice();
+    const queue = constrainedDevice
+      ? [loadChat]
+      : [loadChat, loadContacts, loadCalls, loadArchive, loadSettings];
+    let index = 0;
+    let cancelled = false;
+    let idleId: number | undefined;
+    let timerId: number | undefined;
+
+    const scheduleNext = () => {
+      if (cancelled || index >= queue.length) return;
+      if ("requestIdleCallback" in window) {
+        idleId = window.requestIdleCallback(runNext, { timeout: 1_500 });
+      } else {
+        timerId = window.setTimeout(runNext, 700);
+      }
     };
-    if ("requestIdleCallback" in window) {
-      const id = window.requestIdleCallback(prefetch, { timeout: 500 });
-      return () => {
-        window.cancelIdleCallback(id);
-        timers.forEach((timer) => window.clearTimeout(timer));
-      };
-    }
-    const t = setTimeout(prefetch, 120);
+    const runNext = () => {
+      if (cancelled || index >= queue.length) return;
+      const load = queue[index++];
+      void load().catch(() => null).finally(scheduleNext);
+    };
+
+    // Let the first screen paint before scheduling any optional route code.
+    timerId = window.setTimeout(scheduleNext, 250);
     return () => {
-      clearTimeout(t);
-      timers.forEach((timer) => window.clearTimeout(timer));
+      cancelled = true;
+      if (idleId !== undefined && "cancelIdleCallback" in window) window.cancelIdleCallback(idleId);
+      if (timerId !== undefined) window.clearTimeout(timerId);
     };
   }, []);
   const side = desktop && isSidePath(location.pathname);
