@@ -13,12 +13,15 @@ export const chatQueries = {
     queryOptions({
       queryKey: [...baseKey, "list"],
       queryFn: async ({ signal }) => (await http.get<{ chats: ChatSummary[] }>("/api/chats", signal)).chats,
-      staleTime: 30_000,
+      staleTime: 60_000,
+      gcTime: 15 * 60_000,
     }),
   /** Папки чатов (GET /api/folders) — вкладки над списком. */
   folders: () =>
     queryOptions({
       queryKey: [...baseKey, "folders"],
+      gcTime: 15 * 60_000,
+      staleTime: 60_000,
       queryFn: async ({ signal }) => (await http.get<{ folders: ChatFolder[] }>("/api/folders", signal)).folders,
     }),
   /** Открытый чат: сам чат, участники, команды бота (GET /api/chats/:id). */
@@ -28,7 +31,8 @@ export const chatQueries = {
       queryFn: ({ signal }) => http.get<ChatCard>(`/api/chats/${encodeURIComponent(chatId)}`, signal),
       // Шапка и участники уже обновляются по WS. Не дёргаем API при каждом
       // возврате в чат: это убирает видимые скачки имени/медиа на медленной сети.
-      staleTime: 30_000,
+      staleTime: 60_000,
+      gcTime: 15 * 60_000,
       refetchOnWindowFocus: false,
     }),
 };
