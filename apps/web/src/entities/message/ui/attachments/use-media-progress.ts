@@ -1,25 +1,31 @@
 import { type RefObject, useEffect, useState } from "react";
 
 /**
- * Играет ли и сколько прошло — для кнопки, полоски и таймера плеера. failed — файл не
- * загрузился (нет доступа, удалён, нет сети): плеер показывает «Повторить», а не вечную кнопку.
+ * Единое состояние HTML audio/video для полосы, таймера и кнопки повтора.
+ * Учитывает сетевые паузы и смену источника, чтобы плеер не оставался в вечной
+ * загрузке и не показывал ошибку после успешной повторной загрузки.
  */
 export function useMediaProgress(ref: RefObject<HTMLMediaElement | null>, knownDuration = 0) {
   const [state, setState] = useState({ playing: false, current: 0, duration: knownDuration, failed: false });
   useEffect(() => {
     const media = ref.current;
     if (!media) return;
-    const sync = () =>
+    const sync = () => {
+      const actualDuration = Number.isFinite(media.duration) && media.duration > 0 ? media.duration : 0;
       setState({
         playing: !media.paused && !media.ended,
-        current: media.ended ? 0 : media.currentTime,
-        duration: knownDuration > 0 ? knownDuration : Number.isFinite(media.duration) && media.duration > 0 ? media.duration : 0,
+        current: media.ended ? 0 : Number.isFinite(media.currentTime) ? media.currentTime : 0,
+        duration: actualDuration || knownDuration,
         failed: !!media.error,
       });
-    const events = ["play", "pause", "ended", "timeupdate", "seeking", "loadedmetadata", "error", "loadstart"] as const;
+    };
+    const events = [
+      "play", "playing", "pause", "ended", "timeupdate", "seeking", "seeked",
+      "loadedmetadata", "durationchange", "canplay", "waiting", "stalled",
+      "error", "emptied", "loadstart", "abort",
+    ] as const;
     for (const ev of events) media.addEventListener(ev, sync);
-    // Плеер смонтировали заново, а запись уже играет (общий плеер) или уже не загрузилась — сразу её состояние.
-    if (!media.paused || media.currentTime > 0 || media.error) sync();
+    sync();
     return () => {
       for (const ev of events) media.removeEventListener(ev, sync);
     };
@@ -32,7 +38,7 @@ export function useSeek(ref: RefObject<HTMLMediaElement | null>, duration: numbe
   const seek = (e: React.PointerEvent<HTMLElement>) => {
     const el = ref.current;
     const rect = e.currentTarget.getBoundingClientRect();
-    if (!el || !rect.width || !duration) return;
+    if (!el || !rect.width || !Number.isFinite(duration) || duration <= 0) return;
     el.currentTime = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width)) * duration;
   };
   return {
