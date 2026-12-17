@@ -67,6 +67,8 @@ type State = CallState & {
   screenAudio: { ctx: AudioContext; track: MediaStreamTrack; mixed: MediaStreamTrack | undefined } | null;
   /** Сигналы приходят и по сокету, и опросом — второй раз не применяем. */
   handled: Set<string>;
+  /** Сигналы, которые уже применяются; WS и HTTP polling могут принести один id одновременно. */
+  processing: Set<string>;
   pendingIce: Map<string, RTCIceCandidateInit[]>;
   pageExitHandled: boolean;
   /** Поправка часов устройства к серверному времени звонка. */
@@ -114,8 +116,16 @@ export const getCall = (): CallState | null => snapshot;
 
 function sendSignal(toUserId: string, kind: string, data: unknown) {
   if (!state) return;
-  if (ws.isOpen()) ws.send({ type: "call:signal:send", callId: state.call.id, toUserId, kind, data });
-  else callApi.sendSignal(state.call.id, toUserId, kind, data).catch(() => {});
+  if (ws.isOpen()) {
+    try {
+      ws.send({ type: "call:signal:send", callId: state.call.id, toUserId, kind, data });
+      return;
+    } catch {
+      // WebSocket может выглядеть открытым в момент смены сети. В таком случае
+      // отправляем сигнал по HTTP, чтобы не потерять SDP/ICE на мобильном переходе.
+    }
+  }
+  callApi.sendSignal(state.call.id, toUserId, kind, data).catch(() => {});
 }
 
 function applyOutgoing(pc: RTCPeerConnection) {
@@ -228,7 +238,7 @@ function createPeer(otherUserId: string, { answering = false } = {}) {
   let restartAttempts = 0;
   let iceRestartPending = false;
   let watchdog: ReturnType<typeof setTimeout> | undefined;
-  let previousPackets = { received: 0, lost: 0, sentBytes: 0, at: 0 };
+  let previousPackets = { received: 0, lost: 0, outboundSent: 0, remoteLost: 0, sentBytes: 0, at: 0 };
   // Сеть часто даёт один удачный замер между потерями. Не возвращаем полный
   // битрейт мгновенно: это вызывает «пилу» качества на мобильном интернете.
   let goodQualitySamples = 0;
@@ -247,7 +257,9 @@ function createPeer(otherUserId: string, { answering = false } = {}) {
     watchdog = setTimeout(handleStuck, delay);
   };
   function handleStuck() {
-    if (!state || pc.connectionState === "connected" || pc.connectionState === "closed") return;
+    // connectionState может ещё оставаться connected после потери ICE на смене Wi-Fi/LTE.
+    // Для реального восстановления проверяем именно ICE-состояние, иначе watchdog не сработает.
+    if (!state || looksConnected() || pc.connectionState === "closed") return;
     if (!pc.currentRemoteDescription) {
       setStatus("connecting");
       armWatchdog(CONNECT_TIMEOUT_MS);
@@ -301,7 +313,7 @@ function createPeer(otherUserId: string, { answering = false } = {}) {
     }
     notify();
   };
-  const looksConnected = () => pc.connectionState === "connected" || pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed";
+  const looksConnected = () => pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed";
   const onStateChange = () => {
     if (!state) return;
     state.connectedPeers = { ...state.connectedPeers, [otherUserId]: looksConnected() };
@@ -318,7 +330,13 @@ function createPeer(otherUserId: string, { answering = false } = {}) {
       }
     } else {
       setStatus("reconnecting");
-      armWatchdog(pc.connectionState === "failed" || pc.iceConnectionState === "failed" ? 0 : CONNECT_TIMEOUT_MS);
+      armWatchdog(
+        pc.iceConnectionState === "failed" || pc.connectionState === "failed"
+          ? 0
+          : pc.iceConnectionState === "disconnected"
+            ? RESTART_GRACE_MS
+            : CONNECT_TIMEOUT_MS,
+      );
     }
     notify();
   };
@@ -328,6 +346,8 @@ function createPeer(otherUserId: string, { answering = false } = {}) {
       const stats = await pc.getStats();
       let received = 0;
       let lost = 0;
+      let outboundSent = 0;
+      let remoteLost = 0;
       let rtt = 0;
       let jitter = 0;
       let sentBytes = 0;
@@ -337,17 +357,35 @@ function createPeer(otherUserId: string, { answering = false } = {}) {
           lost += Number(report.packetsLost) || 0;
           jitter = Math.max(jitter, (Number(report.jitter) || 0) * 1000);
         }
-        if (report.type === "outbound-rtp" && report.kind === "video") sentBytes += Number(report.bytesSent) || 0;
+        // remote-inbound-rtp — отчёт собеседника о потерях НАШЕГО исходящего потока.
+        // Без него адаптация смотрела только на входящий канал и могла не замечать,
+        // что именно наша мобильная отдача перегружена.
+        if (report.type === "remote-inbound-rtp") {
+          remoteLost += Math.max(0, Number(report.packetsLost) || 0);
+          rtt = Math.max(rtt, Number(report.roundTripTime) || 0);
+        }
+        if (report.type === "outbound-rtp") {
+          outboundSent += Number(report.packetsSent) || 0;
+          if (report.kind === "video") sentBytes += Number(report.bytesSent) || 0;
+        }
         if (report.type === "candidate-pair" && report.state === "succeeded" && (report.nominated ?? true)) rtt = Math.max(rtt, Number(report.currentRoundTripTime) || 0);
       }
-      const packetDelta = received + lost - previousPackets.received - previousPackets.lost;
-      const loss = packetDelta > 0 ? Math.max(0, lost - previousPackets.lost) / packetDelta : 0;
+      const inboundReceivedDelta = Math.max(0, received - previousPackets.received);
+      const inboundLostDelta = Math.max(0, lost - previousPackets.lost);
+      const inboundDelta = inboundReceivedDelta + inboundLostDelta;
+      const outboundSentDelta = Math.max(0, outboundSent - previousPackets.outboundSent);
+      const remoteLostDelta = Math.max(0, remoteLost - previousPackets.remoteLost);
+      const inboundLoss = inboundDelta > 0 ? inboundLostDelta / inboundDelta : 0;
+      const outboundLoss = outboundSentDelta > 0 ? remoteLostDelta / outboundSentDelta : 0;
+      // Для выбора качества учитываем худшее направление: upload И download.
+      const loss = Math.max(inboundLoss, outboundLoss);
+      const packetDelta = Math.max(inboundDelta, outboundSentDelta);
       const now = Date.now();
       const elapsedMs = previousPackets.at ? Math.max(1, now - previousPackets.at) : 0;
       const bitrateKbps = elapsedMs && sentBytes >= previousPackets.sentBytes
         ? Math.round(((sentBytes - previousPackets.sentBytes) * 8) / elapsedMs)
         : null;
-      previousPackets = { received, lost, sentBytes, at: now };
+      previousPackets = { received, lost, outboundSent, remoteLost, sentBytes, at: now };
       const rttMs = rtt * 1000;
       const level = qualityLevel(loss, rtt, jitter);
       state.qualityReports.set(otherUserId, { level, rttMs: rttMs || null, packetLossPct: packetDelta > 0 ? Math.round(loss * 1000) / 10 : null, jitterMs: jitter || null, videoBitrateKbps: bitrateKbps });
@@ -463,19 +501,25 @@ async function flushIce(owner: State, userId: string, pc: RTCPeerConnection) {
   }
 }
 
-async function handleSignal(sig: Signal) {
-  if (!state || sig.callId !== state.call.id || state.handled.has(sig.id)) return;
+async function handleSignal(sig: Signal): Promise<boolean> {
+  if (!state || sig.callId !== state.call.id) return false;
+  if (state.handled.has(sig.id)) return true;
+  // Один и тот же сигнал одновременно приходит по WebSocket и из HTTP-поллинга.
+  // Не помечаем его обработанным до успешного применения SDP/ICE: временная ошибка
+  // не должна навсегда потерять offer или answer.
+  if (state.processing.has(sig.id)) return false;
   const owner = state;
-  state.handled.add(sig.id);
+  owner.processing.add(sig.id);
   const data = sig.data as never;
+  let applied = false;
   try {
     if (sig.kind === "offer") {
       await state.mediaReady;
-      if (state !== owner) return;
+      if (state !== owner) return false;
       const pc = state.peers.get(sig.fromUserId) ?? createPeer(sig.fromUserId, { answering: true });
       await pc.setRemoteDescription(new RTCSessionDescription(data));
       await flushIce(owner, sig.fromUserId, pc);
-      if (state !== owner) return;
+      if (state !== owner) return false;
       adoptTransceivers(pc);
       const answer = tuneOpusSdp(await pc.createAnswer());
       await pc.setLocalDescription(answer);
@@ -523,9 +567,14 @@ async function handleSignal(sig: Signal) {
         notify();
       }
     }
+    applied = true;
   } catch {
-    // Устаревший или битый сигнал — пропускаем.
+    // Не подтверждаем обработку: HTTP polling повторит сигнал после временной ошибки.
+  } finally {
+    owner.processing.delete(sig.id);
+    if (applied && state === owner) owner.handled.add(sig.id);
   }
+  return applied;
 }
 
 function omit<T extends object, K extends keyof T>(obj: T, keys: readonly K[]): Omit<T, K> {
@@ -606,6 +655,7 @@ async function join({ call, chatTitle, chatType, participants, me, isRoom = fals
     offered: new Set(),
     mediaReady,
     handled: new Set(),
+    processing: new Set(),
     pendingIce: new Map(),
     pageExitHandled: false,
     serverClockOffsetMs: Number.isFinite(Date.parse(call.startedAt)) ? Date.parse(call.startedAt) - Date.now() : 0,
@@ -645,17 +695,22 @@ async function join({ call, chatTitle, chatType, participants, me, isRoom = fals
     }
   }, 1000);
   let after = 0;
+  let pollInFlight = false;
   const poll = setInterval(() => {
-    if (!state) return;
-    void callApi.pollSignals(state.call.id, after).then(
-      async ({ signals }) => {
-        for (const sig of signals) {
-          after = Math.max(after, sig.seq);
-          await handleSignal(sig);
-        }
-      },
-      () => {}
-    );
+    if (state !== mine || pollInFlight) return;
+    pollInFlight = true;
+    void callApi.pollSignals(mine.call.id, after).then(async ({ signals }) => {
+      for (const sig of signals) {
+        if (state !== mine) break;
+        const applied = await handleSignal(sig);
+        // Не перепрыгиваем через сигнал, который ещё не удалось применить: SDP/ICE
+        // должны сохранять порядок, а следующий запрос повторит его с тем же seq.
+        if (!applied) break;
+        after = Math.max(after, sig.seq);
+      }
+    }).catch(() => {}).finally(() => {
+      pollInFlight = false;
+    });
   }, POLL_MS);
   const onPageExit = () => {
     if (state !== mine || mine.pageExitHandled || mine.phase === "ended") return;
@@ -695,7 +750,7 @@ async function join({ call, chatTitle, chatType, participants, me, isRoom = fals
     mine.connectionError = null;
     notify();
     for (const [userId, pc] of mine.peers) {
-      if (pc.connectionState === "connected" || pc.connectionState === "closed") continue;
+      if (pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed" || pc.connectionState === "closed") continue;
       try { pc.restartIce(); } catch { /* Старые WebView не умеют restartIce. */ }
       void restartOffer(userId);
     }
@@ -817,19 +872,32 @@ function refreshCameraCount() {
 }
 
 async function resolveParticipants(call: Call, members: CallPeer[]) {
-  const resolved = await Promise.all(
-    call.participantIds.map((id) => members.find((m) => m.id === id) ?? callApi.user(id).then((r) => r.user, () => undefined))
+  return Promise.all(
+    call.participantIds.map((id) =>
+      members.find((m) => m.id === id) ??
+      callApi.user(id).then((r) => r.user, () => ({ id, name: "Собеседник" }))
+    )
   );
-  return resolved.filter((m): m is CallPeer => m !== undefined);
 }
 
 const peerOf = (me: CallPeer): CallPeer => ({ id: me.id, name: me.name, avatarColor: me.avatarColor, avatarImage: me.avatarImage });
 
 /** Позвонить в чат; ringAll — в группе звонят всем. Возвращает id звонка для экрана /call/:id. */
 export async function placeCall(chatId: string, kind: CallKind, me: CallPeer, { ringAll = false, inviteOnly = false }: { ringAll?: boolean; inviteOnly?: boolean } = {}) {
-  const [{ call }, { chat, members }] = await Promise.all([callApi.place(chatId, kind, ringAll, inviteOnly), callApi.chat(chatId)]);
-  const participants = await resolveParticipants(call, members);
-  await join({ call, chatTitle: chat.title, chatType: chat.type, participants, me: peerOf(me) });
+  // Создание звонка и загрузка карточки чата независимы. Если второй запрос
+  // потерялся на слабой сети, не оставляем уже созданный звонок без клиента.
+  const [{ call }, chatData] = await Promise.all([
+    callApi.place(chatId, kind, ringAll, inviteOnly),
+    callApi.chat(chatId).catch(() => null),
+  ]);
+  const participants = await resolveParticipants(call, chatData?.members ?? []);
+  await join({
+    call,
+    chatTitle: chatData?.chat.title ?? null,
+    chatType: chatData?.chat.type ?? "dm",
+    participants,
+    me: peerOf(me),
+  });
   return call.id;
 }
 
@@ -902,9 +970,16 @@ export function joinCallByLink(token: string, me: CallPeer): Promise<void> {
   if (joining?.callId === `link:${token}`) return joining.done;
   const done = (async () => {
     const { call } = await callApi.joinByLink(token);
-    const { chat, members } = await callApi.chat(call.chatId);
-    const participants = await resolveParticipants(call, members);
-    await join({ call, chatTitle: chat.title, chatType: chat.type, participants, me: peerOf(me), joinedByLink: true });
+    const chatData = await callApi.chat(call.chatId).catch(() => null);
+    const participants = await resolveParticipants(call, chatData?.members ?? []);
+    await join({
+      call,
+      chatTitle: chatData?.chat.title ?? null,
+      chatType: chatData?.chat.type ?? "dm",
+      participants,
+      me: peerOf(me),
+      joinedByLink: true,
+    });
   })().finally(() => {
     if (joining?.done === done) joining = null;
   });
@@ -916,9 +991,16 @@ export function joinCallByLink(token: string, me: CallPeer): Promise<void> {
 export async function joinVoiceRoom(chatId: string, me: CallPeer) {
   if (state?.isRoom && state.call.chatId === chatId) return state.call.id;
   const { call } = await callApi.joinRoom(chatId);
-  const { chat, members } = await callApi.chat(chatId);
-  const participants = await resolveParticipants(call, members);
-  await join({ call, chatTitle: chat.title, chatType: chat.type, participants, me: peerOf(me), isRoom: true });
+  const chatData = await callApi.chat(chatId).catch(() => null);
+  const participants = await resolveParticipants(call, chatData?.members ?? []);
+  await join({
+    call,
+    chatTitle: chatData?.chat.title ?? "Голосовой чат",
+    chatType: chatData?.chat.type ?? "group",
+    participants,
+    me: peerOf(me),
+    isRoom: true,
+  });
   return call.id;
 }
 

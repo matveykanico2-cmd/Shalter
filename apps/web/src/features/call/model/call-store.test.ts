@@ -148,6 +148,27 @@ describe("звонок", () => {
     expect(getCall()).toBeNull();
   });
 
+  it("повторяет SDP-сигнал после временной ошибки WebRTC вместо потери сигнала", async () => {
+    fakeApi({
+      "POST /api/calls": { body: { call: CALL } },
+      "GET /api/chats/c_1": chatRoute,
+      "POST /api/calls/cl_1/answer": { body: { ok: true } },
+      "GET /api/calls/cl_1/signal?after=0": { body: { signals: [signal("answer", { type: "answer", sdp: "v=0" }, 1)] } },
+      "PATCH /api/calls/cl_1": { body: { call: CALL } },
+    });
+    await placeCall("c_1", "audio", ME);
+    const peer = FakePeer.instances[0]!;
+    const applySdp = vi.spyOn(peer, "setRemoteDescription").mockRejectedValueOnce(new Error("temporary WebView negotiation error"));
+
+    FakeSocket.last().receive({ type: "call:signal", signal: signal("answer", { type: "answer", sdp: "v=0" }, 1) });
+    await vi.waitFor(() => expect(applySdp).toHaveBeenCalledTimes(1));
+
+    // HTTP polling возвращает тот же сигнал; после неудачной попытки он не должен
+    // быть отмечен обработанным и должен успешно примениться повторно.
+    await vi.waitFor(() => expect(applySdp).toHaveBeenCalledTimes(2), { timeout: 3500 });
+    expect(peer.currentRemoteDescription).toMatchObject({ type: "answer" });
+  });
+
   it("медленная сеть: делает до трёх перезапусков ICE и не роняет звонок преждевременно", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
@@ -204,6 +225,34 @@ describe("звонок", () => {
 
       peer.connect();
       expect(getCall()).toMatchObject({ connectionStatus: "connected", connectionError: null });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("восстанавливает ICE, даже если WebRTC connectionState ещё показывает connected", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      fakeApi({
+        "POST /api/calls": { body: { call: CALL } },
+        "GET /api/chats/c_1": chatRoute,
+        "PATCH /api/calls/cl_1": { body: { call: CALL } },
+      });
+      await placeCall("c_1", "audio", ME);
+      const peer = FakePeer.instances[0]!;
+      const restartIce = vi.spyOn(peer, "restartIce");
+      FakeSocket.last().receive({ type: "call:signal", signal: signal("answer", { type: "answer", sdp: "v=0" }, 1) });
+      await vi.waitFor(() => expect(peer.currentRemoteDescription).toMatchObject({ type: "answer" }));
+      peer.connect();
+
+      // При переключении Wi-Fi/LTE некоторые WebView обновляют ICE раньше
+      // агрегированного connectionState, который ещё некоторое время равен connected.
+      peer.connectionState = "connected";
+      peer.iceConnectionState = "disconnected";
+      peer.oniceconnectionstatechange?.();
+      expect(getCall()).toMatchObject({ connectionStatus: "reconnecting" });
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(restartIce).toHaveBeenCalledTimes(1);
     } finally {
       vi.useRealTimers();
     }
