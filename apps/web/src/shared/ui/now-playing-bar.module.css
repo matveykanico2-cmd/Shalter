@@ -1,10 +1,9 @@
-/* Как .audio-bar в public/styles/components.css. */
+/* Общая панель «Сейчас играет» и доступная полоса перемотки. */
 .slot {
   position: relative;
   z-index: 3;
   flex-shrink: 0;
 }
-
 .bar {
   display: flex;
   height: 48px;
@@ -15,7 +14,6 @@
   background: color-mix(in srgb, var(--color-surface) 88%, transparent);
   backdrop-filter: blur(18px) saturate(150%);
 }
-
 .toggle {
   display: inline-flex;
   width: 36px;
@@ -29,11 +27,7 @@
   color: var(--color-accent);
   cursor: pointer;
 }
-
-.toggle:last-child {
-  color: var(--color-muted);
-}
-
+.toggle:last-child { color: var(--color-muted); }
 .info {
   display: flex;
   min-width: 0;
@@ -48,7 +42,6 @@
   text-align: left;
   cursor: pointer;
 }
-
 .title {
   max-width: 100%;
   overflow: hidden;
@@ -57,7 +50,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-
 .subtitle {
   display: flex;
   max-width: 100%;
@@ -67,11 +59,7 @@
   font-size: 13px;
   white-space: nowrap;
 }
-
-.time {
-  font-family: var(--font-mono);
-}
-
+.time { font-family: var(--font-mono); }
 .rate {
   min-width: 36px;
   flex-shrink: 0;
@@ -85,24 +73,42 @@
   font-weight: 600;
   cursor: pointer;
 }
-
-.rate:hover {
-  background: var(--color-accent-soft);
-}
-
+.rate:hover { background: var(--color-accent-soft); }
 .progress {
+  position: relative;
+  z-index: 1;
+  height: 8px;
+  margin-top: -3px;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: pan-y;
+  outline-offset: 2px;
+}
+.progress::before {
   position: absolute;
+  top: 3px;
   right: 0;
-  bottom: 0;
   left: 0;
   height: 2px;
-  overflow: hidden;
+  background: var(--panel-border);
+  content: "";
 }
-
 .fill {
+  position: absolute;
+  top: 3px;
+  left: 0;
   display: block;
-  height: 100%;
+  width: 100%;
+  height: 2px;
   background: var(--color-accent);
   transform: scaleX(0);
   transform-origin: left;
+  pointer-events: none;
+}
+.progress:hover::before,
+.progress:focus-visible::before,
+.progress:hover .fill,
+.progress:focus-visible .fill {
+  height: 4px;
+  top: 2px;
 }
