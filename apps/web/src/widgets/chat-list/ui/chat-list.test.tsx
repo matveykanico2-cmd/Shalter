@@ -285,6 +285,20 @@ describe("список чатов и сокет", () => {
     expect(within(row).getByText("3")).toBeTruthy();
   });
 
+  it("не откатывает превью и порядок чата, если ответ сверки старее WS-события", async () => {
+    const a = chat({ title: "Первый", lastMessage: message("a", "предыдущее", "2026-10-22T10:00:00.000Z") });
+    const b = chat({ title: "Второй", lastMessage: message("b", "старое", "2026-10-21T10:00:00.000Z") });
+    fakeApi({ "GET /api/chats": { body: { chats: [a, b] } } });
+    const { client } = renderList([a, b]);
+    const live = message(b.id, "новое из WS", "2026-10-23T10:00:00.000Z");
+    client.setQueryData(chatQueries.list().queryKey, [a, { ...b, lastMessage: live }]);
+
+    const result = await client.fetchQuery({ ...chatQueries.list(), staleTime: 0 });
+    expect(result.find((chat) => chat.id === b.id)?.lastMessage?.text).toBe("новое из WS");
+    expect(titles()).toEqual(["Второй", "Первый"]);
+    expect(screen.getByText("новое из WS")).toBeTruthy();
+  });
+
   it("не переставляет строки под пальцем во время прокрутки; применяет новый порядок после паузы", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"] });
     const a = chat({ title: "Первый", lastMessage: message("a", "старое", "2026-10-22T10:00:00.000Z") });
