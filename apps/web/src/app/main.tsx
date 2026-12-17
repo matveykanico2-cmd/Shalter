@@ -10,6 +10,14 @@ import { capturePwaInstallPrompt } from "@/shared/lib/pwa-install";
 
 import { App } from "./app";
 
+// Сезонный декор включается только в новогодний период и не меняет выбранную тему.
+const seasonNow = new Date();
+const seasonMonth = seasonNow.getMonth();
+const seasonDay = seasonNow.getDate();
+if ((seasonMonth === 11 && seasonDay >= 15) || (seasonMonth === 0 && seasonDay <= 10)) {
+  document.documentElement.setAttribute("data-winter-season", "");
+}
+
 const root = document.getElementById("root");
 if (!root) throw new Error("Нет корневого узла #root");
 
