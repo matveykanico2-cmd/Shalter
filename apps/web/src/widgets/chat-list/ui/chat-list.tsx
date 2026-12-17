@@ -136,6 +136,10 @@ export function ChatList({ meId }: { meId: string }) {
   const { pathname } = useLocation();
   const lastPath = useRef(pathname);
   const returnPosition = useRef<{ key: string | null; top: number; offset: number } | null>(null);
+  // Keep row order stable during momentum scrolling; previews and unread counts remain live.
+  const [listScrolling, setListScrolling] = useState(false);
+  const scrollOrder = useRef<string[] | null>(null);
+  const scrollIdleTimer = useRef<number | null>(null);
   useEffect(() => {
     if (lastPath.current === pathname) return;
     lastPath.current = pathname;
@@ -163,7 +167,7 @@ export function ChatList({ meId }: { meId: string }) {
     void client.prefetchQuery(chatQueries.card(chatId));
   }, [client]);
 
-  const rows = useMemo<Row[]>(() => {
+  const sortedRows = useMemo<Row[]>(() => {
     if (!chats || !externalChats) return [];
     if (showArchive) return sortChats(externalChats.filter((c) => c.archived)).map((chat) => ({ kind: "chat", chat }));
     let list = sortChats(chatsInTab(activeTab, externalChats, folders));
@@ -195,6 +199,22 @@ export function ChatList({ meId }: { meId: string }) {
     if (out.length && listAd && activeTab === "all" && !showArchive && !unreadOnly) out.splice(Math.min(2, out.length), 0, { kind: "ad", ad: listAd });
     return out;
   }, [chats, externalChats, folders, activeTab, showArchive, unreadOnly, currentId, communities, listAd]);
+
+  // A new message may change activity order while the user is mid-swipe. Keep the
+  // current order until scrolling settles, then apply the newest activity order once.
+  const rows = useMemo<Row[]>(() => {
+    if (!listScrolling || !scrollOrder.current) return sortedRows;
+    const pending = new Map(sortedRows.map((row) => [rowKey(row), row]));
+    const stable: Row[] = [];
+    for (const key of scrollOrder.current) {
+      const row = pending.get(key);
+      if (row) {
+        stable.push(row);
+        pending.delete(key);
+      }
+    }
+    return [...stable, ...pending.values()];
+  }, [sortedRows, listScrolling]);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const scrollFrame = useRef<number | null>(null);
@@ -247,8 +267,20 @@ export function ChatList({ meId }: { meId: string }) {
       rememberReturnPosition();
     });
   }, [rememberReturnPosition]);
+  const handleListScroll = useCallback(() => {
+    if (!scrollOrder.current) scrollOrder.current = sortedRows.map(rowKey);
+    setListScrolling(true);
+    rememberDuringScroll();
+    if (scrollIdleTimer.current !== null) window.clearTimeout(scrollIdleTimer.current);
+    scrollIdleTimer.current = window.setTimeout(() => {
+      scrollIdleTimer.current = null;
+      scrollOrder.current = null;
+      setListScrolling(false);
+    }, 700);
+  }, [rememberDuringScroll, sortedRows]);
   useEffect(() => () => {
     if (scrollFrame.current !== null) window.cancelAnimationFrame(scrollFrame.current);
+    if (scrollIdleTimer.current !== null) window.clearTimeout(scrollIdleTimer.current);
   }, []);
   // Cleanup layout-эффекта выполняется перед тем, как маршрут скроет мобильную колонку. Так
   // прямой переход из меню («Избранное») сохраняет позицию без клика по строке списка.
@@ -481,7 +513,7 @@ export function ChatList({ meId }: { meId: string }) {
         role="list"
         aria-label="Список чатов"
         hidden={!searching && !!panelCommunity}
-        onScroll={rememberDuringScroll}
+        onScroll={handleListScroll}
       >
         {searching ? (
           query ? (
