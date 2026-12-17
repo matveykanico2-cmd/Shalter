@@ -54,7 +54,7 @@ export function NowPlayingBar() {
     const duration = Number.isFinite(media.duration) && media.duration > 0 ? media.duration : known;
     const rect = element.getBoundingClientRect();
     if (!duration || !rect.width) return;
-    media.currentTime = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) * duration;
+    nowPlaying.seekTo(Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) * duration, known);
   };
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     event.preventDefault();
@@ -69,10 +69,10 @@ export function NowPlayingBar() {
     const duration = Number.isFinite(media.duration) && media.duration > 0 ? media.duration : known;
     if (!duration) return;
     const step = event.shiftKey ? 30 : 5;
-    if (event.key === "ArrowLeft") media.currentTime = Math.max(0, media.currentTime - step);
-    else if (event.key === "ArrowRight") media.currentTime = Math.min(duration, media.currentTime + step);
-    else if (event.key === "Home") media.currentTime = 0;
-    else if (event.key === "End") media.currentTime = duration;
+    if (event.key === "ArrowLeft") nowPlaying.seekBy(-step, known);
+    else if (event.key === "ArrowRight") nowPlaying.seekBy(step, known);
+    else if (event.key === "Home") nowPlaying.seekTo(0, known);
+    else if (event.key === "End") nowPlaying.seekTo(duration, known);
     else return;
     event.preventDefault();
   };
