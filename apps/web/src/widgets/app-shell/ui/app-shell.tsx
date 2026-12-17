@@ -160,21 +160,34 @@ export function AppShell({ user, sidebar, side, main, mainOpen }: Props) {
 
   useKeyboardViewport();
 
-  // Сначала показываем первый кадр чата, затем заранее прогреваем чанки окон.
-  // Данные каталога подарков дополнительно попадут в React Query cache в GiftShopHost.
+  // Show the chat shell first, then warm optional hosts one chunk at a time.
+  // Parallel imports used to compete for bandwidth and parse time on mobile devices.
   useEffect(() => {
-    const warmOptionalUi = () => {
-      void Promise.allSettled([loadGiftShop(), loadGames(), loadPurchase(), loadDownloads()]);
-      setOptionalHostsReady(true);
+    let cancelled = false;
+    const warmOptionalUi = async () => {
+      for (const load of [loadGiftShop, loadGames, loadPurchase, loadDownloads]) {
+        if (cancelled) return;
+        try {
+          await load();
+        } catch {
+          // A failed prefetch is retried naturally when the user opens that feature.
+        }
+      }
+      if (!cancelled) setOptionalHostsReady(true);
     };
-    const reveal = () => warmOptionalUi();
     const idle = (window as Window & { requestIdleCallback?: (cb: () => void, options?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void }).requestIdleCallback;
+    let idleId: number | undefined;
+    let fallbackId: number | undefined;
     if (idle) {
-      const id = idle(reveal, { timeout: 1800 });
-      return () => window.cancelIdleCallback(id);
+      idleId = idle(() => void warmOptionalUi(), { timeout: 1800 });
+    } else {
+      fallbackId = window.setTimeout(() => void warmOptionalUi(), 1200);
     }
-    const fallback = window.setTimeout(reveal, 1200);
-    return () => window.clearTimeout(fallback);
+    return () => {
+      cancelled = true;
+      if (idleId !== undefined) window.cancelIdleCallback(idleId);
+      if (fallbackId !== undefined) window.clearTimeout(fallbackId);
+    };
   }, []);
 
   // При переходе между чатами textarea размонтируется, но iOS иногда оставляет

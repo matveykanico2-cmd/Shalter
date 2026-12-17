@@ -40,6 +40,7 @@ import { openStoryViewer, type StoryGroup } from "@/entities/story";
 
 import { http } from "@/shared/api";
 import { DRAWN_STICKERS, renderSticker, type Sticker } from "@/shared/lib/anim";
+import { isLowEndDevice } from "@/shared/lib/device-profile";
 
 const HELLO_STICKER: Sticker = DRAWN_STICKERS.find((s) => s.id === "art_hello") ?? { emoji: "👋", name: "Привет", scene: "hello" };
 
@@ -239,10 +240,12 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
     // Keep a deeper window of message rows mounted around the viewport. This gives
     // fast momentum swipes time to render the next screen without flashing empty gaps,
     // while images/video themselves remain lazy and do not all start downloading.
-    overscan: 32,
+    // Keep enough rows ready for momentum swipes without mounting a huge DOM window
+    // on low-memory phones or Save-Data/mobile connections.
+    overscan: isLowEndDevice() ? 8 : 20,
     // Keep the scrolling state through native momentum on mobile WebViews so rows
     // are not rapidly recycled between adjacent animation frames.
-    isScrollingResetDelay: 360,
+    isScrollingResetDelay: 420,
     getItemKey: (i) => rows[i]?.key ?? i,
     // При prepend старой страницы сохраняем первую видимую строку и её смещение.
     // Виртуализатор также компенсирует уточнение высоты динамических пузырей, поэтому
