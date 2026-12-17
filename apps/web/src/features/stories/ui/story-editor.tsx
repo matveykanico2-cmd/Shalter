@@ -213,6 +213,9 @@ export function StoryEditor({ file, onDone, onAttachment }: { file: File | null;
               }}>
               <Icon name="Smile" size={18} />
             </button> : null}
+            {!isVideo ? <button type="button" className={styles.tool} title="Маски" aria-label="Маски" onClick={() => { setStickersOpen(false); setMasksOpen((open) => !open); }}>
+              <Icon name="Sparkles" size={18} />
+            </button> : null}
             {!isVideo ? <button
               type="button"
               className={styles.tool}
