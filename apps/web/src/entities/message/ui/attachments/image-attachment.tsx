@@ -51,14 +51,14 @@ function ImageTile({ attachment: a, pendingUpload = false, inAlbum, priority = f
   const url = src && attempt.bust ? `${src}${src.includes("?") ? "&" : "?"}r=${attempt.bust}` : src;
 
   return (
-    <MediaTile className={inAlbum ? styles.albumTile : styles.imageTile} spoiler={!!a.spoiler} label={a.name || "Фото"} onOpen={onOpen} onDoubleTap={onDoubleTap}>
+    <MediaTile className={inAlbum ? styles.albumTile : styles.imageTile} spoiler={!!a.spoiler} label={a.name || "Фото"} onOpen={onOpen} onRetry={failed ? retry : undefined} onDoubleTap={onDoubleTap}>
       {processing ? (
         <span className={styles.processing} style={box ?? undefined} role="status">
           <span className={styles.downloadSpinner} />
           <span>Обрабатываем фото…</span>
         </span>
       ) : failed ? (
-        <span className={styles.failed} role="button" tabIndex={0} onClick={retry}>
+        <span className={styles.failed} role="status">
           <Icon name="RotateCw" size={22} />
           <span>{navigator.onLine === false ? "Нет сети" : "Не загрузилось"}</span>
           <span className={styles.failedHint}>Нажмите, чтобы повторить</span>
