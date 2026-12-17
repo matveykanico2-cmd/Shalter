@@ -236,14 +236,13 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
     count: rows.length,
     getScrollElement: () => scrollRef.current,
     estimateSize: () => ROW_ESTIMATE,
-    // Небольшой запас сглаживает быстрый свайп: следующий экран уже измерен,
-    // но в DOM не держатся десятки тяжёлых пузырьков с медиа и реакциями.
-    // При быстром инерционном скролле заранее держим следующий экран сообщений в DOM.
-    // Медиа остаются ленивыми, поэтому дополнительный запас не запускает их загрузку.
-    overscan: 18,
-    // Keep nearby rows mounted a little longer during native momentum scrolling.
-    // This avoids rapid media unmount/remount cycles on Android WebView.
-    isScrollingResetDelay: 220,
+    // Keep a deeper window of message rows mounted around the viewport. This gives
+    // fast momentum swipes time to render the next screen without flashing empty gaps,
+    // while images/video themselves remain lazy and do not all start downloading.
+    overscan: 32,
+    // Keep the scrolling state through native momentum on mobile WebViews so rows
+    // are not rapidly recycled between adjacent animation frames.
+    isScrollingResetDelay: 360,
     getItemKey: (i) => rows[i]?.key ?? i,
     // При prepend старой страницы сохраняем первую видимую строку и её смещение.
     // Виртуализатор также компенсирует уточнение высоты динамических пузырей, поэтому
