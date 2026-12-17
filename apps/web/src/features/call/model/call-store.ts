@@ -750,7 +750,7 @@ async function join({ call, chatTitle, chatType, participants, me, isRoom = fals
     mine.connectionError = null;
     notify();
     for (const [userId, pc] of mine.peers) {
-      if (pc.connectionState === "connected" || pc.connectionState === "closed") continue;
+      if (pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed" || pc.connectionState === "closed") continue;
       try { pc.restartIce(); } catch { /* Старые WebView не умеют restartIce. */ }
       void restartOffer(userId);
     }
