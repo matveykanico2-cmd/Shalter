@@ -11,6 +11,7 @@ import { StoryViewerHost } from "@/features/stories";
 import type { SelfUser } from "@/entities/session";
 
 import { useAppUpdate } from "@/shared/lib/app-update";
+import { isLowEndDevice } from "@/shared/lib/device-profile";
 import { Avatar, Icon, type IconName, NowPlayingBar } from "@/shared/ui";
 
 import styles from "./app-shell.module.css";
@@ -164,6 +165,12 @@ export function AppShell({ user, sidebar, side, main, mainOpen }: Props) {
   // Parallel imports used to compete for bandwidth and parse time on mobile devices.
   useEffect(() => {
     let cancelled = false;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    const slowNetwork = connection?.saveData === true || /^(slow-2g|2g|3g)$/.test(connection?.effectiveType ?? "");
+    // Keep optional feature bundles off the startup critical path on mobile,
+    // constrained devices and metered/slow connections.
+    if (slowNetwork || isLowEndDevice()) return;
+
     const warmOptionalUi = async () => {
       for (const load of [loadGiftShop, loadGames, loadPurchase, loadDownloads]) {
         if (cancelled) return;
@@ -179,9 +186,9 @@ export function AppShell({ user, sidebar, side, main, mainOpen }: Props) {
     let idleId: number | undefined;
     let fallbackId: number | undefined;
     if (idle) {
-      idleId = idle(() => void warmOptionalUi(), { timeout: 1800 });
+      idleId = idle(() => void warmOptionalUi(), { timeout: 8_000 });
     } else {
-      fallbackId = window.setTimeout(() => void warmOptionalUi(), 1200);
+      fallbackId = window.setTimeout(() => void warmOptionalUi(), 8_000);
     }
     return () => {
       cancelled = true;

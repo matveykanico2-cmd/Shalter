@@ -95,9 +95,9 @@ export function AppRoutes({ user }: { user: SelfUser }) {
     if (slowNetwork) return;
 
     const constrainedDevice = isLowEndDevice();
-    const queue = constrainedDevice
-      ? [loadChat]
-      : [loadChat, loadContacts, loadCalls, loadArchive, loadSettings];
+    // Do not download every screen during startup. The active route loads its own
+    // chunk on demand; only warm the chat screen after the first paint.
+    const queue = constrainedDevice ? [] : [loadChat];
     let index = 0;
     let cancelled = false;
     let idleId: number | undefined;
@@ -124,7 +124,7 @@ export function AppRoutes({ user }: { user: SelfUser }) {
     };
 
     // Let the first screen paint before scheduling any optional route code.
-    timerId = window.setTimeout(scheduleNext, 250);
+    timerId = window.setTimeout(scheduleNext, 1_800);
     return () => {
       cancelled = true;
       const cancelIdle = idleWindow.cancelIdleCallback;
