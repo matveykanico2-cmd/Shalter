@@ -48,10 +48,36 @@ export function MediaViewer({ items, index, canDownload = true, onClose }: Props
   const [at, setAt] = useState(() => Math.min(Math.max(index, 0), items.length - 1));
   const [load, setLoad] = useState<Load>("loading");
   const [attempt, setAttempt] = useState(0);
+  const [videoPosition, setVideoPosition] = useState({ current: 0, duration: 0 });
   const [view, setView] = useState({ scale: 1, tx: 0, ty: 0 });
   const media = useRef<HTMLImageElement & HTMLVideoElement>(null);
   const gestureAt = useRef(0);
   const item = items[at];
+
+  // Единый прогресс видео в просмотрщике: синхронизируется с реальным media element.
+  useEffect(() => {
+    const el = media.current;
+    if (!el || item?.kind !== "video") {
+      setVideoPosition({ current: 0, duration: 0 });
+      return;
+    }
+    const sync = () => setVideoPosition({
+      current: Number.isFinite(el.currentTime) ? el.currentTime : 0,
+      duration: Number.isFinite(el.duration) && el.duration > 0 ? el.duration : 0,
+    });
+    const events = ["timeupdate", "durationchange", "loadedmetadata", "seeking", "seeked", "play", "pause", "ended"] as const;
+    events.forEach((event) => el.addEventListener(event, sync));
+    sync();
+    return () => events.forEach((event) => el.removeEventListener(event, sync));
+  }, [at, attempt, item?.kind, src]);
+
+  const seekVideo = (clientX: number, target: HTMLElement) => {
+    const el = media.current;
+    const duration = Number.isFinite(el?.duration) && (el?.duration ?? 0) > 0 ? el!.duration : 0;
+    const rect = target.getBoundingClientRect();
+    if (!el || !duration || !rect.width) return;
+    el.currentTime = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) * duration;
+  };
 
   // Подготавливаем только соседние элементы. Так следующий кадр открывается
   // сразу, но просмотрщик не создаёт десятки декодеров на больших альбомах.
@@ -301,6 +327,39 @@ export function MediaViewer({ items, index, canDownload = true, onClose }: Props
               />
             </>
           )}
+          {item.kind === "video" && load === "ready" && videoPosition.duration > 0 ? (
+            <div
+              className={styles.videoProgress}
+              role="slider"
+              tabIndex={0}
+              aria-label="Позиция видео"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(Math.min(1, videoPosition.current / videoPosition.duration) * 100)}
+              onPointerDown={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                event.currentTarget.setPointerCapture(event.pointerId);
+                seekVideo(event.clientX, event.currentTarget);
+              }}
+              onPointerMove={(event) => {
+                if (event.currentTarget.hasPointerCapture(event.pointerId)) seekVideo(event.clientX, event.currentTarget);
+              }}
+              onKeyDown={(event) => {
+                const el = media.current;
+                if (!el || !videoPosition.duration) return;
+                const step = event.shiftKey ? 30 : 5;
+                if (event.key === "ArrowLeft") el.currentTime = Math.max(0, el.currentTime - step);
+                else if (event.key === "ArrowRight") el.currentTime = Math.min(videoPosition.duration, el.currentTime + step);
+                else if (event.key === "Home") el.currentTime = 0;
+                else if (event.key === "End") el.currentTime = videoPosition.duration;
+                else return;
+                event.preventDefault();
+              }}
+            >
+              <span style={{ width: `${Math.min(100, (videoPosition.current / videoPosition.duration) * 100)}%` }} />
+            </div>
+          ) : null}
           {load === "loading" ? (
             <div className={styles.loading} role="status">
               <span className={styles.spinner} aria-hidden="true" />
