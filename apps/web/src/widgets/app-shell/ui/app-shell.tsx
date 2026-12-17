@@ -167,9 +167,9 @@ export function AppShell({ user, sidebar, side, main, mainOpen }: Props) {
     let cancelled = false;
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     const slowNetwork = connection?.saveData === true || /^(slow-2g|2g|3g)$/.test(connection?.effectiveType ?? "");
-    // Keep optional feature bundles off the startup critical path on mobile,
-    // constrained devices and metered/slow connections.
-    if (slowNetwork || isLowEndDevice()) return;
+    // Keep optional feature bundles off the startup critical path, but still
+    // initialize their hosts eventually so feature events are handled.
+    const preloadTimeout = slowNetwork ? 20_000 : isLowEndDevice() ? 12_000 : 8_000;
 
     const warmOptionalUi = async () => {
       for (const load of [loadGiftShop, loadGames, loadPurchase, loadDownloads]) {
@@ -186,9 +186,9 @@ export function AppShell({ user, sidebar, side, main, mainOpen }: Props) {
     let idleId: number | undefined;
     let fallbackId: number | undefined;
     if (idle) {
-      idleId = idle(() => void warmOptionalUi(), { timeout: 8_000 });
+      idleId = idle(() => void warmOptionalUi(), { timeout: preloadTimeout });
     } else {
-      fallbackId = window.setTimeout(() => void warmOptionalUi(), 8_000);
+      fallbackId = window.setTimeout(() => void warmOptionalUi(), preloadTimeout);
     }
     return () => {
       cancelled = true;
