@@ -20,7 +20,7 @@ export function mediaQuality(mobile: boolean) {
     opusBitrate: mobile ? 32_000 : 64_000,
     // Видео: потолок выше, чтобы на хорошем канале не мылилось; balanced degradation
     // плавно снижает качество при слабой сети вместо замираний.
-    videoBitrate: mobile ? 3_500_000 : 8_000_000,
+    videoBitrate: mobile ? 2_500_000 : 8_000_000,
     videoFramerate: 30,
   };
 }
