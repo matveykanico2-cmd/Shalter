@@ -111,7 +111,7 @@ export function AppRoutes({ user }: { user: SelfUser }) {
       if (cancelled || index >= queue.length) return;
       const requestIdle = idleWindow.requestIdleCallback;
       if (typeof requestIdle === "function") {
-        idleId = idleWindow.requestIdleCallback!(runNext, { timeout: 1_500 });
+        idleId = requestIdle.call(idleWindow, runNext, { timeout: 1_500 });
       } else {
         timerId = window.setTimeout(runNext, 700);
       }
@@ -128,7 +128,7 @@ export function AppRoutes({ user }: { user: SelfUser }) {
       cancelled = true;
       const cancelIdle = idleWindow.cancelIdleCallback;
       if (idleId !== undefined && typeof cancelIdle === "function") {
-        idleWindow.cancelIdleCallback!(idleId);
+        cancelIdle.call(idleWindow, idleId);
       }
       if (timerId !== undefined) window.clearTimeout(timerId);
     };
