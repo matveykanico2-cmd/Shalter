@@ -18,10 +18,14 @@ import styles from "./app-shell.module.css";
 // Эти overlay-экраны не должны попадать в первый чанк: они открываются только
 // по действию пользователя. Сама оболочка чатов и входящий звонок остаются
 // синхронными, поэтому уведомления не ждут загрузки ленивых разделов.
-const DownloadsDialog = lazy(() => import("@/features/downloads").then((m) => ({ default: m.DownloadsDialog })));
-const GamesHost = lazy(() => import("@/features/games").then((m) => ({ default: m.GamesHost })));
-const GiftShopHost = lazy(() => import("@/features/gifts").then((m) => ({ default: m.GiftShopHost })));
-const PurchaseHost = lazy(() => import("@/features/purchase").then((m) => ({ default: m.PurchaseHost })));
+const loadDownloads = () => import("@/features/downloads");
+const loadGames = () => import("@/features/games");
+const loadGiftShop = () => import("@/features/gifts");
+const loadPurchase = () => import("@/features/purchase");
+const DownloadsDialog = lazy(() => loadDownloads().then((m) => ({ default: m.DownloadsDialog })));
+const GamesHost = lazy(() => loadGames().then((m) => ({ default: m.GamesHost })));
+const GiftShopHost = lazy(() => loadGiftShop().then((m) => ({ default: m.GiftShopHost })));
+const PurchaseHost = lazy(() => loadPurchase().then((m) => ({ default: m.PurchaseHost })));
 
 type Props = {
   user: SelfUser;
@@ -156,10 +160,14 @@ export function AppShell({ user, sidebar, side, main, mainOpen }: Props) {
 
   useKeyboardViewport();
 
-  // Оверлеи нужны постоянно только после первого кадра: до этого они не должны
-  // конкурировать с чатом за CPU, память и сетевой канал.
+  // Сначала показываем первый кадр чата, затем заранее прогреваем чанки окон.
+  // Данные каталога подарков дополнительно попадут в React Query cache в GiftShopHost.
   useEffect(() => {
-    const reveal = () => setOptionalHostsReady(true);
+    const warmOptionalUi = () => {
+      void Promise.allSettled([loadGiftShop(), loadGames(), loadPurchase(), loadDownloads()]);
+      setOptionalHostsReady(true);
+    };
+    const reveal = () => warmOptionalUi();
     const idle = (window as Window & { requestIdleCallback?: (cb: () => void, options?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void }).requestIdleCallback;
     if (idle) {
       const id = idle(reveal, { timeout: 1800 });
