@@ -375,3 +375,16 @@
 /* Нативные элементы управления видео должны оставаться доступными на сенсорных экранах. */
 .videoStage { touch-action: pan-y; }
 .videoStage .bg { pointer-events: auto; }
+
+.footerActions { display: flex; width: min(100%, 420px); flex: 0 0 auto; gap: 8px; }
+.footerActions .done { flex: 1; width: auto; }
+.draftButton { min-height: 48px; flex: 0 0 auto; border: 1px solid rgba(105,165,255,.55); border-radius: 14px; background: #1769e8; color: #fff; padding: 10px 15px; font: inherit; font-weight: 700; cursor: pointer; }
+.draftButton:disabled { opacity: .6; cursor: default; }
+.maskSearch { width: 100%; box-sizing: border-box; margin-bottom: 8px; border: 1px solid rgba(255,255,255,.16); border-radius: 10px; background: rgba(0,0,0,.2); color: #fff; padding: 10px 12px; font: inherit; }
+.maskSearch::placeholder { color: rgba(255,255,255,.58); }
+.maskResults { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+.maskItem { display: grid; grid-template-columns: 30px minmax(0,1fr); align-items: center; gap: 3px 7px; min-width: 0; border: 1px solid rgba(255,255,255,.08); border-radius: 10px; background: rgba(255,255,255,.06); color: #fff; padding: 7px; text-align: left; cursor: pointer; }
+.maskItem > span { grid-row: span 2; font-size: 24px; }
+.maskItem strong { overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.maskItem small { display: -webkit-box; overflow: hidden; color: rgba(255,255,255,.62); font-size: 9px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+@media (max-width: 420px) { .footerActions .draftButton { min-height: 46px; padding-right: 10px; padding-left: 10px; font-size: 12px; } }

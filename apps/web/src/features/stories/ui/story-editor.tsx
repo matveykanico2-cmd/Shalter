@@ -5,7 +5,9 @@ import { createPortal } from "react-dom";
 import { Icon } from "@/shared/ui";
 
 import { storyStickerPacks } from "../api/sticker-packs";
-import { bakeStory, baseFontFraction, IMAGE_WIDTH_FRACTION, type Layer, loadImage,STORY_FILTERS, type StoryFilter, storyFilterValue } from "../lib/story-canvas";
+import { bakeStory, baseFontFraction, IMAGE_WIDTH_FRACTION, type Layer, loadImage, STORY_FILTERS, type StoryFilter, storyFilterValue } from "../lib/story-canvas";
+import { STORY_MASKS } from "../lib/story-masks";
+import { saveStoryDraft } from "../lib/story-drafts";
 
 import styles from "./story-editor.module.css";
 
@@ -43,6 +45,9 @@ export function StoryEditor({ file, onDone, onAttachment }: { file: File | null;
   const [editingId, setEditingId] = useState<number | null>(initialText?.id ?? null);
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [stickersOpen, setStickersOpen] = useState(false);
+  const [masksOpen, setMasksOpen] = useState(false);
+  const [maskQuery, setMaskQuery] = useState("");
+  const [draftSaved, setDraftSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [actionsOpen, setActionsOpen] = useState(false);
   const [attachmentsOpen, setAttachmentsOpen] = useState(false);
@@ -154,6 +159,20 @@ export function StoryEditor({ file, onDone, onAttachment }: { file: File | null;
       const angle = Math.atan2(ev.clientY - cy, ev.clientX - cx);
       patch(layer.id, { scale: clamp(layer.scale * (dist / startDist), 0.25, 6), rotation: layer.rotation + ((angle - startAngle) * 180) / Math.PI });
     });
+  };
+
+  const saveDraft = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const image = isVideo && file ? file : await bakeStory(bg, layers, filter);
+      await saveStoryDraft({ file: image, name: file?.name ?? "Текстовая история", createdAt: Date.now() });
+      setDraftSaved(true);
+    } catch {
+      setDraftSaved(false);
+    } finally {
+      setBusy(false);
+    }
   };
 
   const done = async () => {
@@ -299,6 +318,18 @@ export function StoryEditor({ file, onDone, onAttachment }: { file: File | null;
                 {emoji}
               </button>
             ))}
+          </div>
+        ) : null}
+        {!isVideo && masksOpen ? (
+          <div className={styles.stickerPanel} aria-label="Маски историй">
+            <input className={styles.maskSearch} value={maskQuery} onChange={(event) => setMaskQuery(event.target.value)} placeholder="Поиск масок по названию…" aria-label="Поиск масок" />
+            <div className={styles.maskResults}>
+              {STORY_MASKS.filter((mask) => `${mask.name} ${mask.description} ${mask.category}`.toLowerCase().includes(maskQuery.toLowerCase())).map((mask) => (
+                <button key={mask.id} type="button" className={styles.maskItem} title={mask.description} onClick={() => { addLayer({ type: "emoji", text: mask.emoji, x: 0.5, y: 0.38, scale: 1.7, rotation: 0 }); setMasksOpen(false); }}>
+                  <span>{mask.emoji}</span><strong>{mask.name}</strong><small>{mask.description}</small>
+                </button>
+              ))}
+            </div>
           </div>
         ) : null}
         {!isVideo && stickersOpen ? (
