@@ -12,7 +12,22 @@ export const chatQueries = {
   list: () =>
     queryOptions({
       queryKey: [...baseKey, "list"],
-      queryFn: async ({ signal }) => (await http.get<{ chats: ChatSummary[] }>("/api/chats", signal)).chats,
+      queryFn: async ({ signal, client }) => {
+        const { chats } = await http.get<{ chats: ChatSummary[] }>("/api/chats", signal);
+        // A reconciliation response can have been produced just before a newer WS
+        // message arrived. Never let that older snapshot move a chat backwards in the list.
+        const cached = client.getQueryData<ChatSummary[]>([...baseKey, "list"]);
+        if (!cached?.length) return chats;
+        const cachedById = new Map(cached.map((chat) => [chat.id, chat]));
+        return chats.map((chat) => {
+          const previous = cachedById.get(chat.id);
+          const previousAt = previous?.lastMessage?.createdAt ?? "";
+          const incomingAt = chat.lastMessage?.createdAt ?? "";
+          return previous?.lastMessage && previousAt > incomingAt
+            ? { ...chat, lastMessage: previous.lastMessage }
+            : chat;
+        });
+      },
       staleTime: 60_000,
       gcTime: 15 * 60_000,
     }),
