@@ -230,7 +230,7 @@ function createPeer(otherUserId: string, { answering = false } = {}) {
   let restartAttempts = 0;
   let iceRestartPending = false;
   let watchdog: ReturnType<typeof setTimeout> | undefined;
-  let previousPackets = { received: 0, lost: 0, sentBytes: 0, at: 0 };
+  let previousPackets = { received: 0, lost: 0, outboundSent: 0, remoteLost: 0, sentBytes: 0, at: 0 };
   // Сеть часто даёт один удачный замер между потерями. Не возвращаем полный
   // битрейт мгновенно: это вызывает «пилу» качества на мобильном интернете.
   let goodQualitySamples = 0;
@@ -330,6 +330,8 @@ function createPeer(otherUserId: string, { answering = false } = {}) {
       const stats = await pc.getStats();
       let received = 0;
       let lost = 0;
+      let outboundSent = 0;
+      let remoteLost = 0;
       let rtt = 0;
       let jitter = 0;
       let sentBytes = 0;
@@ -339,17 +341,35 @@ function createPeer(otherUserId: string, { answering = false } = {}) {
           lost += Number(report.packetsLost) || 0;
           jitter = Math.max(jitter, (Number(report.jitter) || 0) * 1000);
         }
-        if (report.type === "outbound-rtp" && report.kind === "video") sentBytes += Number(report.bytesSent) || 0;
+        // remote-inbound-rtp — отчёт собеседника о потерях НАШЕГО исходящего потока.
+        // Без него адаптация смотрела только на входящий канал и могла не замечать,
+        // что именно наша мобильная отдача перегружена.
+        if (report.type === "remote-inbound-rtp") {
+          remoteLost += Math.max(0, Number(report.packetsLost) || 0);
+          rtt = Math.max(rtt, Number(report.roundTripTime) || 0);
+        }
+        if (report.type === "outbound-rtp") {
+          outboundSent += Number(report.packetsSent) || 0;
+          if (report.kind === "video") sentBytes += Number(report.bytesSent) || 0;
+        }
         if (report.type === "candidate-pair" && report.state === "succeeded" && (report.nominated ?? true)) rtt = Math.max(rtt, Number(report.currentRoundTripTime) || 0);
       }
-      const packetDelta = received + lost - previousPackets.received - previousPackets.lost;
-      const loss = packetDelta > 0 ? Math.max(0, lost - previousPackets.lost) / packetDelta : 0;
+      const inboundReceivedDelta = Math.max(0, received - previousPackets.received);
+      const inboundLostDelta = Math.max(0, lost - previousPackets.lost);
+      const inboundDelta = inboundReceivedDelta + inboundLostDelta;
+      const outboundSentDelta = Math.max(0, outboundSent - previousPackets.outboundSent);
+      const remoteLostDelta = Math.max(0, remoteLost - previousPackets.remoteLost);
+      const inboundLoss = inboundDelta > 0 ? inboundLostDelta / inboundDelta : 0;
+      const outboundLoss = outboundSentDelta > 0 ? remoteLostDelta / outboundSentDelta : 0;
+      // Для выбора качества учитываем худшее направление: upload И download.
+      const loss = Math.max(inboundLoss, outboundLoss);
+      const packetDelta = Math.max(inboundDelta, outboundSentDelta);
       const now = Date.now();
       const elapsedMs = previousPackets.at ? Math.max(1, now - previousPackets.at) : 0;
       const bitrateKbps = elapsedMs && sentBytes >= previousPackets.sentBytes
         ? Math.round(((sentBytes - previousPackets.sentBytes) * 8) / elapsedMs)
         : null;
-      previousPackets = { received, lost, sentBytes, at: now };
+      previousPackets = { received, lost, outboundSent, remoteLost, sentBytes, at: now };
       const rttMs = rtt * 1000;
       const level = qualityLevel(loss, rtt, jitter);
       state.qualityReports.set(otherUserId, { level, rttMs: rttMs || null, packetLossPct: packetDelta > 0 ? Math.round(loss * 1000) / 10 : null, jitterMs: jitter || null, videoBitrateKbps: bitrateKbps });
