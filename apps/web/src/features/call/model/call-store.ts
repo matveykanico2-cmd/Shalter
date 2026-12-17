@@ -67,6 +67,8 @@ type State = CallState & {
   screenAudio: { ctx: AudioContext; track: MediaStreamTrack; mixed: MediaStreamTrack | undefined } | null;
   /** Сигналы приходят и по сокету, и опросом — второй раз не применяем. */
   handled: Set<string>;
+  /** Сигналы, которые уже применяются; WS и HTTP polling могут принести один id одновременно. */
+  processing: Set<string>;
   pendingIce: Map<string, RTCIceCandidateInit[]>;
   pageExitHandled: boolean;
   /** Поправка часов устройства к серверному времени звонка. */
@@ -463,19 +465,25 @@ async function flushIce(owner: State, userId: string, pc: RTCPeerConnection) {
   }
 }
 
-async function handleSignal(sig: Signal) {
-  if (!state || sig.callId !== state.call.id || state.handled.has(sig.id)) return;
+async function handleSignal(sig: Signal): Promise<boolean> {
+  if (!state || sig.callId !== state.call.id) return false;
+  if (state.handled.has(sig.id)) return true;
+  // Один и тот же сигнал одновременно приходит по WebSocket и из HTTP-поллинга.
+  // Не помечаем его обработанным до успешного применения SDP/ICE: временная ошибка
+  // не должна навсегда потерять offer или answer.
+  if (state.processing.has(sig.id)) return false;
   const owner = state;
-  state.handled.add(sig.id);
+  owner.processing.add(sig.id);
   const data = sig.data as never;
+  let applied = false;
   try {
     if (sig.kind === "offer") {
       await state.mediaReady;
-      if (state !== owner) return;
+      if (state !== owner) return false;
       const pc = state.peers.get(sig.fromUserId) ?? createPeer(sig.fromUserId, { answering: true });
       await pc.setRemoteDescription(new RTCSessionDescription(data));
       await flushIce(owner, sig.fromUserId, pc);
-      if (state !== owner) return;
+      if (state !== owner) return false;
       adoptTransceivers(pc);
       const answer = tuneOpusSdp(await pc.createAnswer());
       await pc.setLocalDescription(answer);
@@ -523,9 +531,14 @@ async function handleSignal(sig: Signal) {
         notify();
       }
     }
+    applied = true;
   } catch {
-    // Устаревший или битый сигнал — пропускаем.
+    // Не подтверждаем обработку: HTTP polling повторит сигнал после временной ошибки.
+  } finally {
+    owner.processing.delete(sig.id);
+    if (applied && state === owner) owner.handled.add(sig.id);
   }
+  return applied;
 }
 
 function omit<T extends object, K extends keyof T>(obj: T, keys: readonly K[]): Omit<T, K> {
@@ -606,6 +619,7 @@ async function join({ call, chatTitle, chatType, participants, me, isRoom = fals
     offered: new Set(),
     mediaReady,
     handled: new Set(),
+    processing: new Set(),
     pendingIce: new Map(),
     pageExitHandled: false,
     serverClockOffsetMs: Number.isFinite(Date.parse(call.startedAt)) ? Date.parse(call.startedAt) - Date.now() : 0,
@@ -645,17 +659,22 @@ async function join({ call, chatTitle, chatType, participants, me, isRoom = fals
     }
   }, 1000);
   let after = 0;
+  let pollInFlight = false;
   const poll = setInterval(() => {
-    if (!state) return;
-    void callApi.pollSignals(state.call.id, after).then(
-      async ({ signals }) => {
-        for (const sig of signals) {
-          after = Math.max(after, sig.seq);
-          await handleSignal(sig);
-        }
-      },
-      () => {}
-    );
+    if (state !== mine || pollInFlight) return;
+    pollInFlight = true;
+    void callApi.pollSignals(mine.call.id, after).then(async ({ signals }) => {
+      for (const sig of signals) {
+        if (state !== mine) break;
+        const applied = await handleSignal(sig);
+        // Не перепрыгиваем через сигнал, который ещё не удалось применить: SDP/ICE
+        // должны сохранять порядок, а следующий запрос повторит его с тем же seq.
+        if (!applied) break;
+        after = Math.max(after, sig.seq);
+      }
+    }).catch(() => {}).finally(() => {
+      pollInFlight = false;
+    });
   }, POLL_MS);
   const onPageExit = () => {
     if (state !== mine || mine.pageExitHandled || mine.phase === "ended") return;
