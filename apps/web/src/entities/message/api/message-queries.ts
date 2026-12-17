@@ -52,7 +52,9 @@ export const messageQueries = {
       // WS обновляет активную ленту отдельно. Более длинное окно не даёт повторно
       // запрашивать ту же первую страницу при быстром переходе туда-обратно.
       staleTime: 30_000,
-      gcTime: 5 * 60_000,
+      // Keep recently visited chat histories warm when switching chats and returning
+      // during a reading session; staleTime still controls when a refresh is needed.
+      gcTime: 15 * 60_000,
       refetchOnWindowFocus: false,
       retry: (count, error) => count < 3 && !(error instanceof ApiError && error.status < 500 && error.status !== 408 && error.status !== 429),
       retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 10000),
