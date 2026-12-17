@@ -119,6 +119,7 @@ export function AppRoutes({ user }: { user: SelfUser }) {
     const runNext = () => {
       if (cancelled || index >= queue.length) return;
       const load = queue[index++];
+      if (!load) return;
       void load().catch(() => null).finally(scheduleNext);
     };
 
