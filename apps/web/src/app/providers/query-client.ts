@@ -7,6 +7,8 @@ export const createQueryClient = () =>
     defaultOptions: {
       queries: {
         staleTime: 60_000,
+        // Keep recently visited screens warm across short navigation gaps.
+        gcTime: 10 * 60_000,
         // Keep recently visited screens in memory so returning to a chat or profile
         // does not immediately trigger another round-trip on mobile networks.
         gcTime: 15 * 60_000,
