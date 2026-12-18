@@ -58,7 +58,8 @@ export const addStickerSchema = requestBody({
 export type AddStickerDto = z.infer<typeof addStickerSchema>;
 
 export const updateStickerSchema = requestBody({
-  emoji: z.string().min(1).max(MAX_EMOJI),
+  // PATCH supports changing only the order or only the emoji.
+  emoji: z.string().min(1).max(MAX_EMOJI).optional(),
   position: z.unknown().optional().transform((v) => (v == null ? undefined : Number(v))),
   background: z.string().regex(/^[0-9a-fA-F]{6}$/).optional().transform((v) => (v === "" ? null : v) ?? null),
 });
