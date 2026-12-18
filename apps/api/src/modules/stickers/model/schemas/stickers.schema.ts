@@ -1,6 +1,6 @@
 // Валидация запросов стикерпаков (/api/stickers/packs) и кастомных эмодзи (/api/custom-emoji).
 // Максимальный размер файла и форматы проверяются сервером при загрузке (server/lib/uploadLimits.js),
-// а здесь — структурно: файл уже загружен через /api/uploads и имеет расширение PNG/WebP.
+// а здесь — структурно: файл уже загружен через /api/uploads и имеет расширение PNG/WebP/GIF.
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { requestBody, optionalText, text } from "../../../../common/lib/zod.js";
@@ -50,7 +50,7 @@ export const addStickerSchema = requestBody({
   file: z
     .string()
     .refine((v) => /^\/uploads\//.test(v), { error: "Сначала загрузите файл" })
-    .refine((v) => /\.(png|webp)$/i.test(v), { error: "Стикер должен быть PNG или WebP" }),
+    .refine((v) => /\.(png|webp|gif)$/i.test(v), { error: "Стикер должен быть PNG, WebP или GIF" }),
   emoji: z.string().min(1).max(MAX_EMOJI),
   position: z.unknown().optional().transform((v) => (v == null ? undefined : Number(v))),
   background: z.string().regex(/^[0-9a-fA-F]{6}$/).optional().transform((v) => (v === "" ? null : v) ?? null),

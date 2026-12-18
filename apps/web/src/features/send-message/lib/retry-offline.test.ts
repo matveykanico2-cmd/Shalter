@@ -17,6 +17,16 @@ describe("retryOffline", () => {
     expect(send).toHaveBeenCalledTimes(3);
   });
 
+  it("повторяет запрос после тайм-аута HTTP", async () => {
+    vi.useFakeTimers();
+    const timeout = Object.assign(new Error("Превышено время ожидания ответа сервера"), { name: "TimeoutError" });
+    const send = vi.fn().mockRejectedValueOnce(timeout).mockResolvedValue("ok");
+    const result = retryOffline(send);
+    await vi.advanceTimersByTimeAsync(1500);
+    await expect(result).resolves.toBe("ok");
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+
   it("ошибку сервера не повторяет", async () => {
     const send = vi.fn().mockRejectedValue(new Error("Нельзя"));
     await expect(retryOffline(send)).rejects.toThrow("Нельзя");

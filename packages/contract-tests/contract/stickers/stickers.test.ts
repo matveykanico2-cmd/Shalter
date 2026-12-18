@@ -1,5 +1,5 @@
 // Стикерпаки (/api/stickers/packs): пак создаётся пустым (название, описание), стикеры —
-// отдельными строками (файл PNG/WebP из /api/uploads + эмодзи), чужой пак открывается по id
+// отдельными строками (файл PNG/WebP/GIF из /api/uploads + эмодзи), чужой пак открывается по id
 // и добавляется себе в коллекцию. Менять пак и его стикеры может только владелец.
 import { describe, expect, test } from "vitest";
 import { Api } from "../../support/client";
@@ -68,14 +68,16 @@ describe("свой пак", () => {
     expect(renamed.body.sticker).toMatchObject({ id: sticker.id, position: 4, emoji: "🐶" });
   });
 
-  test("ошибки: без названия; файл не из загрузок или не PNG/WebP", async () => {
+  test("ошибки: без названия и файл не из загрузок; GIF принимается как анимированный стикер", async () => {
     const me = await registerUser(server().baseUrl);
     expectError(await me.api.post(PACKS, { name: "  " }), 400, "Назовите пак");
     const pack = await newPack(me);
     expectError(await me.api.post(`${PACKS}/${pack.id}/stickers`, { file: "https://evil.example/x.webp", emoji: "😀" }), 400);
     const gif = await uploadedUrl(me, "gif");
-    expectError(await me.api.post(`${PACKS}/${pack.id}/stickers`, { file: gif, emoji: "😀" }), 400);
-    expect(expectOk(await me.api.get(`${PACKS}/${pack.id}`), packBody).pack.stickerCount).toBe(0);
+    const animated = await me.api.post(`${PACKS}/${pack.id}/stickers`, { file: gif, emoji: "😀" });
+    expect(animated.status, animated.text).toBe(200);
+    expect(animated.body.sticker).toMatchObject({ url: gif, emoji: "😀" });
+    expect(expectOk(await me.api.get(`${PACKS}/${pack.id}`), packBody).pack.stickerCount).toBe(1);
   });
 
   test("чужой неприкреплённый файл в стикер не добавить — иначе его увидел бы любой", async () => {

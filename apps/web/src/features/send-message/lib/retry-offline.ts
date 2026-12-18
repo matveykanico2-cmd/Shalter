@@ -13,6 +13,10 @@ const GIVE_UP_MS = 24 * 60 * 60 * 1000;
  */
 export const isOffline = (err: unknown) => {
   if (err instanceof TypeError) return true;
+  // fetch aborts requests that exceed the HTTP timeout with DOMException TimeoutError.
+  // This is a transient transport failure too; dropping the optimistic message here
+  // made sends fail on slow mobile connections even though the same clientId is safe to retry.
+  if (err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError")) return true;
   if (!err || typeof err !== "object") return false;
   const status = (err as { status?: unknown }).status;
   return typeof status === "number" && (status === 408 || status === 425 || status === 429 || status >= 500);

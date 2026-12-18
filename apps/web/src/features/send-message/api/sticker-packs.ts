@@ -44,8 +44,8 @@ export const deleteStickerPack = (id: string) => http.delete<{ ok: boolean }>(`$
 
 export const addSticker = (packId: string, { file, emoji, position }: { file: string; emoji: string; position?: number }) =>
   http.post<{ sticker: Sticker }>(`${packsPath}/${encodeURIComponent(packId)}/stickers`, { file, emoji, ...(position !== undefined ? { position } : {}) });
-export const updateSticker = (packId: string, stickerId: string, { emoji, position }: { emoji?: string; position?: number }) =>
-  http.patch<{ sticker: Sticker }>(`${packsPath}/${encodeURIComponent(packId)}/stickers/${encodeURIComponent(stickerId)}`, { emoji, position });
+export const updateSticker = (packId: string, stickerId: string, { emoji, position, background }: { emoji?: string; position?: number; background?: string }) =>
+  http.patch<{ sticker: Sticker }>(`${packsPath}/${encodeURIComponent(packId)}/stickers/${encodeURIComponent(stickerId)}`, { emoji, position, background });
 export const removeSticker = (packId: string, stickerId: string) =>
   http.delete<{ ok: boolean }>(`${packsPath}/${encodeURIComponent(packId)}/stickers/${encodeURIComponent(stickerId)}`);
 
