@@ -432,7 +432,7 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
   }, [jumpTarget, rows, loadingOlder, data, loadOlder, virtualizer]);
 
   // Esc снимает выбор, если поверх ленты ничего не открыто (как onChatKeydown в chatView.js).
-  const { active: selecting, clear: clearSelection } = selection;
+  const { active: selecting } = selection;
   const selectMessage = useCallback((message: Message) => {
     menu.close();
     selection.toggle(message.id);
