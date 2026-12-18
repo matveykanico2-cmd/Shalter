@@ -107,8 +107,10 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
   useTimeFormat();
   const client = useQueryClient();
   const menu = useMessageMenu();
+  const closeMenu = menu.close;
   const actions = useMessageActions(chat, me);
   const selection = useMessageSelection();
+  const clearSelection = selection.clear;
   const summaries = useSummaries(chat.id);
   useHistorySync(chat.id, meId);
   const history = useQuery(messageQueries.history(chat.id, topic));
@@ -398,9 +400,9 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
     setThread(null);
     setLoadingOlder(false);
     retryOlderAt.current = 0;
-    menu.close();
-    selection.clear();
-  }, [scrollPositionKey, menu.close, selection.clear]);
+    closeMenu();
+    clearSelection();
+  }, [scrollPositionKey, closeMenu, clearSelection]);
 
   useEffect(() => {
     if (!jumpTarget) return;
@@ -430,7 +432,7 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
   }, [jumpTarget, rows, loadingOlder, data, loadOlder, virtualizer]);
 
   // Esc снимает выбор, если поверх ленты ничего не открыто (как onChatKeydown в chatView.js).
-  const { active: selecting, clear: clearSelection } = selection;
+  const { active: selecting } = selection;
   const selectMessage = useCallback((message: Message) => {
     menu.close();
     selection.toggle(message.id);

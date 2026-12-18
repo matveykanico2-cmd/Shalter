@@ -113,6 +113,20 @@ export const nowPlaying = {
     if (current.media.paused) void current.media.play().catch(() => {});
     else current.media.pause();
   },
+  seekTo(seconds: number, fallbackDuration = 0) {
+    if (!current) return;
+    const actual = Number.isFinite(current.media.duration) && current.media.duration > 0 ? current.media.duration : 0;
+    const duration = actual || fallbackDuration;
+    if (!Number.isFinite(seconds) || !Number.isFinite(duration) || duration <= 0) return;
+    current.media.currentTime = Math.max(0, Math.min(duration, seconds));
+  },
+  seekBy(seconds: number, fallbackDuration = 0) {
+    if (!current) return;
+    const actual = Number.isFinite(current.media.duration) && current.media.duration > 0 ? current.media.duration : 0;
+    const duration = actual || fallbackDuration;
+    if (!Number.isFinite(duration) || duration <= 0) return;
+    current.media.currentTime = Math.max(0, Math.min(duration, current.media.currentTime + seconds));
+  },
   stop() {
     if (!current) return;
     current.media.pause();

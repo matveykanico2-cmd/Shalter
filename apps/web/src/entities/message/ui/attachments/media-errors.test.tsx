@@ -183,4 +183,15 @@ describe("медиа, которое не загрузилось, — «Повт
     expect(screen.getByLabelText("Повторить загрузку")).toBeTruthy();
     expect(screen.getByText(/Не загрузилось/)).toBeTruthy();
   });
+  it("фото: после ошибки нажатие по плитке повторяет загрузку", () => {
+    const a: Attachment = { kind: "image", url: "/uploads/photo.jpg", thumbUrl: "/uploads/photo-thumb.jpg" };
+    const { container } = render(<ImageAttachment attachment={a} />);
+    fireEvent.error(container.querySelector("img")!);
+    expect(screen.getByText("Не загрузилось")).toBeTruthy();
+    const tile = screen.getByRole("button", { name: "Повторить загрузку: Фото" });
+    fireEvent.click(tile);
+    expect(screen.queryByText("Не загрузилось")).toBeNull();
+    expect(container.querySelector("img")?.getAttribute("src")).toMatch(/^\/uploads\/photo-thumb\.jpg\?r=/);
+  });
+
 });
