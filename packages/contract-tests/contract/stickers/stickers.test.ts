@@ -54,6 +54,20 @@ describe("свой пак", () => {
     expect(listed[0]).toMatchObject({ id: pack.id, stickerCount: 1, stickers: [{ id: sticker.id, url: file }] });
   });
 
+  test("PATCH стикера принимает только позицию или только эмодзи", async () => {
+    const me = await registerUser(server().baseUrl);
+    const pack = await newPack(me);
+    const { sticker } = await addSticker(me, pack.id, "🐱");
+
+    const moved = await me.api.patch(`${PACKS}/${pack.id}/stickers/${sticker.id}`, { position: 4 });
+    expect(moved.status, moved.text).toBe(200);
+    expect(moved.body.sticker).toMatchObject({ id: sticker.id, position: 4, emoji: "🐱" });
+
+    const renamed = await me.api.patch(`${PACKS}/${pack.id}/stickers/${sticker.id}`, { emoji: "🐶" });
+    expect(renamed.status, renamed.text).toBe(200);
+    expect(renamed.body.sticker).toMatchObject({ id: sticker.id, position: 4, emoji: "🐶" });
+  });
+
   test("ошибки: без названия; файл не из загрузок или не PNG/WebP", async () => {
     const me = await registerUser(server().baseUrl);
     expectError(await me.api.post(PACKS, { name: "  " }), 400, "Назовите пак");
