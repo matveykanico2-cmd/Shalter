@@ -1,3 +1,4 @@
+/* eslint-disable simple-import-sort/imports -- React and React DOM imports are intentionally kept together for this editor. */
 import { useQuery } from "@tanstack/react-query";
 import { type PointerEvent as ReactPointerEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
