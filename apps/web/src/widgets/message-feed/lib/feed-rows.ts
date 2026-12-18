@@ -26,26 +26,47 @@ export function dayLabel(iso: string, now = new Date()) {
   return d.toLocaleDateString("ru-RU", { day: "numeric", month: "long", ...(d.getFullYear() !== now.getFullYear() ? { year: "numeric" } : {}) });
 }
 
-const runsWith = (a: FeedMessage | undefined, b: FeedMessage | undefined) =>
-  !!a &&
-  !!b &&
-  a.senderId === b.senderId &&
-  !a.anonymous === !b.anonymous &&
-  a.type === b.type &&
-  sameDay(a.createdAt, b.createdAt) &&
-  Math.abs(Date.parse(b.createdAt) - Date.parse(a.createdAt)) < GROUP_WINDOW_MS;
+const dayKey = (date: Date) => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 
 export function feedRows(messages: readonly FeedMessage[], firstUnreadId: string | null, now = new Date(), viewerId?: string): FeedRow[] {
-  const rows: FeedRow[] = [];
+  // History can contain hundreds or thousands of messages. Parse each timestamp once:
+  // the old implementation constructed several Date objects per message while checking
+  // day separators and grouping, on every live update. That work ran on the UI thread.
   const visible = viewerId
     ? messages.filter((m) => !(m.type === "call" && m.senderId === viewerId && !/· \d+:\d{2}/.test(m.text ?? "")))
     : messages;
-  visible.forEach((m, i) => {
-    const prev = visible[i - 1];
-    const next = visible[i + 1];
-    if (!prev || !sameDay(prev.createdAt, m.createdAt)) rows.push({ kind: "day", key: `day:${m.id}`, label: dayLabel(m.createdAt, now), at: m.createdAt });
+  const dated = visible.map((message) => {
+    const date = new Date(message.createdAt);
+    return { message, date, day: dayKey(date), time: date.getTime() };
+  });
+  const rows: FeedRow[] = [];
+  const nowDay = dayKey(now);
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  const yesterdayDay = dayKey(yesterday);
+  const sameRun = (a: (typeof dated)[number] | undefined, b: (typeof dated)[number] | undefined) =>
+    !!a &&
+    !!b &&
+    a.message.senderId === b.message.senderId &&
+    !a.message.anonymous === !b.message.anonymous &&
+    a.message.type === b.message.type &&
+    a.day === b.day &&
+    Math.abs(b.time - a.time) < GROUP_WINDOW_MS;
+
+  dated.forEach((entry, i) => {
+    const { message: m } = entry;
+    const prev = dated[i - 1];
+    const next = dated[i + 1];
+    if (!prev || prev.day !== entry.day) {
+      const label = entry.day === nowDay
+        ? "Сегодня"
+        : entry.day === yesterdayDay
+          ? "Вчера"
+          : entry.date.toLocaleDateString("ru-RU", { day: "numeric", month: "long", ...(entry.date.getFullYear() !== now.getFullYear() ? { year: "numeric" } : {}) });
+      rows.push({ kind: "day", key: `day:${m.id}`, label, at: m.createdAt });
+    }
     if (m.id === firstUnreadId) rows.push({ kind: "unread", key: `unread:${m.id}` });
-    rows.push({ kind: "message", key: m.id, message: m, groupStart: !runsWith(prev, m), groupEnd: !runsWith(m, next) });
+    rows.push({ kind: "message", key: m.id, message: m, groupStart: !sameRun(prev, entry), groupEnd: !sameRun(entry, next) });
   });
   return rows;
 }

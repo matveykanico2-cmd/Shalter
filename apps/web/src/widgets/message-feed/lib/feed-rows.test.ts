@@ -47,7 +47,7 @@ describe("строки ленты (как renderList в public/js/views/chatView
     ]);
   });
 
-  it("подпись дня", () => {
+  it("обрабатывает длинную историю без потери сообщений и разделителей", () => {\n    const messages = Array.from({ length: 2000 }, (_, i) => msg(String(i), new Date(Date.UTC(2026, 9, 22, 10, i)).toISOString(), i % 4 === 0 ? "u_b" : "u_a"));\n    const rows = feedRows(messages, "1000", NOW);\n    expect(rows.filter((row) => row.kind === "message")).toHaveLength(2000);\n    expect(rows.filter((row) => row.kind === "day")).toHaveLength(1);\n    expect(rows.filter((row) => row.kind === "unread")).toHaveLength(1);\n  });\n\n  it("подпись дня", () => {
     expect(dayLabel(new Date("2026-10-01T10:00:00").toISOString(), NOW)).toBe("1 октября");
     expect(dayLabel(new Date("2025-03-08T10:00:00").toISOString(), NOW)).toBe("8 марта 2025 г.");
   });

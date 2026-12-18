@@ -229,7 +229,8 @@ export function ChatList({ meId }: { meId: string }) {
     // отрисовать и измерить до того, как пользователь долистает до них.
     // Быстрые свайпы на телефонах могут перескочить больше одного экрана за кадр.
     // Увеличенный запас не даёт списку на мгновение становиться пустым между кадрами.
-    overscan: 16,
+    // Chat rows contain avatars and previews; a smaller buffer reduces mobile layout/paint work.
+    overscan: 8,
     getItemKey: (i) => rows[i] ? rowKey(rows[i]) : i,
   });
 

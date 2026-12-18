@@ -244,7 +244,9 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
     // while images/video themselves remain lazy and do not all start downloading.
     // Keep enough rows ready for momentum swipes without mounting a huge DOM window
     // on low-memory phones or Save-Data/mobile connections.
-    overscan: isLowEndDevice() ? 8 : 20,
+    // Keep only a small render window on phones: message rows may contain rich media,
+    // and mounting dozens of them was a major source of dropped frames on WebViews.
+    overscan: isLowEndDevice() ? 4 : 8,
     // Keep the scrolling state through native momentum on mobile WebViews so rows
     // are not rapidly recycled between adjacent animation frames.
     isScrollingResetDelay: 420,
