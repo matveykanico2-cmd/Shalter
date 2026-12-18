@@ -18,6 +18,7 @@ import { useSession } from "@/entities/session";
 import { http, useWsEvent, type WsEvents } from "@/shared/api";
 import { applyUpdate, useAppUpdate } from "@/shared/lib/app-update";
 import { CHAT_TAB_EVENT } from "@/shared/lib/chat-tab-event";
+import { isLowEndDevice } from "@/shared/lib/device-profile";
 import { errorText } from "@/shared/lib/error-text";
 import { lazyView } from "@/shared/lib/lazy-view";
 import { useTimeFormat } from "@/shared/lib/time-format";
@@ -229,8 +230,9 @@ export function ChatList({ meId }: { meId: string }) {
     // отрисовать и измерить до того, как пользователь долистает до них.
     // Быстрые свайпы на телефонах могут перескочить больше одного экрана за кадр.
     // Увеличенный запас не даёт списку на мгновение становиться пустым между кадрами.
-    // Chat rows contain avatars and previews; a smaller buffer reduces mobile layout/paint work.
-    overscan: 8,
+    // Слабые телефоны не должны одновременно раскладывать и декодировать много аватаров.
+    // Держим небольшой запас для плавного свайпа, не монтируя лишние строки за экраном.
+    overscan: isLowEndDevice() ? 3 : 6,
     getItemKey: (i) => rows[i] ? rowKey(rows[i]) : i,
   });
 

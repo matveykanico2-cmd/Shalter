@@ -40,7 +40,11 @@ export function useServiceWorker() {
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     const slowNetwork = connection?.saveData || /^(slow-2g|2g|3g)$/.test(connection?.effectiveType ?? "");
     const precache = () => {
-      if (slowNetwork) return;
+      // Полная сборка может содержать несколько мегабайт ленивых экранов. Даже
+      // requestIdleCallback с timeout запускается во время активной переписки и
+      // конкурирует с сообщениями/медиа на мобильном канале. Качаем её только
+      // когда приложение действительно скрыто, а не пока человек им пользуется.
+      if (slowNetwork || !document.hidden) return;
       void navigator.serviceWorker.ready.then((reg) => {
         void reg.update().catch(() => {});
         reg.active?.postMessage({ type: "precache" });
@@ -49,9 +53,9 @@ export function useServiceWorker() {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const precacheLater = () => {
       clearTimeout(timer);
-      // Сначала даём пользователю время открыть чат или начать звонок.
-      // Полная offline-сборка скачивается только после длительного простоя.
-      timer = setTimeout(() => ("requestIdleCallback" in window ? requestIdleCallback(precache, { timeout: 10000 }) : precache()), 15000);
+      if (slowNetwork || !document.hidden) return;
+      // Не начинаем фоновую загрузку сразу после сворачивания приложения.
+      timer = setTimeout(() => ("requestIdleCallback" in window ? requestIdleCallback(precache, { timeout: 30000 }) : precache()), 60_000);
     };
     navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).then((reg) => {
       // Проверяем свежесть worker сразу: новый клиент не должен ждать суток,
@@ -89,6 +93,7 @@ export function useServiceWorker() {
     };
     navigator.serviceWorker.addEventListener("message", onWorkerMessage);
     window.addEventListener("online", precacheLater);
+    document.addEventListener("visibilitychange", precacheLater);
     window.addEventListener("online", sync);
     window.addEventListener("online", syncMedia);
     window.addEventListener("pagehide", sync);
@@ -98,6 +103,7 @@ export function useServiceWorker() {
     return () => {
       clearTimeout(timer);
       window.removeEventListener("online", precacheLater);
+      document.removeEventListener("visibilitychange", precacheLater);
       window.removeEventListener("online", sync);
       window.removeEventListener("online", syncMedia);
       window.removeEventListener("pagehide", sync);
