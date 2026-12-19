@@ -34,8 +34,20 @@ export function writeCache(name: string, userId: string | null | undefined, data
   }
 }
 
-/** Выход и удаление аккаунта: чужие чаты не должны остаться на устройстве. */
+/** Удалить офлайн-медиа при выходе или смене аккаунта. */
+export function clearPrivateMediaCache() {
+  try {
+    const clear = (worker?: ServiceWorker | null) => worker?.postMessage({ type: 'clear-private-media' });
+    clear(navigator.serviceWorker?.controller);
+    void navigator.serviceWorker?.getRegistration().then((registration) => clear(registration?.active)).catch(() => {});
+  } catch {
+    // Service Worker может быть недоступен в приватном режиме или native WebView.
+  }
+}
+
+/** Выход и удаление аккаунта: чужие чаты и медиа не должны остаться на устройстве. */
 export function clearCache() {
+  clearPrivateMediaCache();
   try {
     for (const k of Object.keys(localStorage)) if (k.startsWith(PREFIX)) localStorage.removeItem(k);
   } catch {

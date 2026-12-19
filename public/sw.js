@@ -1,6 +1,8 @@
 // Service Worker for Shalter - offline caching
-// v5 — API больше не кэшируется: старые ответы сессий, профилей и токенов удаляются.
-const CACHE_NAME = 'shalter-v8';
+// v6 — API не кэшируется; ранее просмотренные вложения хранятся отдельно для офлайна.
+const CACHE_NAME = 'shalter-v9';
+const PRIVATE_MEDIA_CACHE = 'shalter-private-media-v1';
+const PRIVATE_MEDIA_LIMIT = 120;
 const STATIC_ASSETS = [
   '/',
   '/manifest.webmanifest',
@@ -55,10 +57,33 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Uploads - straight to the network: access is checked per request, and with S3 the
-  // server answers with a redirect to the bucket that the browser must follow itself
-  // (video Range requests, its own HTTP cache).
-  if (url.pathname.startsWith('/uploads/')) return;
+  // Cache full GET responses for viewed images/audio. Range-based video requests stay
+  // with the browser because a partial response must never be replayed as a full file.
+  if (url.pathname.startsWith('/uploads/')) {
+    if (request.headers.has('range')) return;
+    event.respondWith((async () => {
+      const cache = await caches.open(PRIVATE_MEDIA_CACHE);
+      const cached = await cache.match(request);
+      if (cached) {
+        event.waitUntil(fetch(request).then(async (fresh) => {
+          if (fresh.ok && fresh.status === 200) {
+            await cache.put(request, fresh.clone());
+            const keys = await cache.keys();
+            while (keys.length > PRIVATE_MEDIA_LIMIT) await cache.delete(keys.shift());
+          }
+        }).catch(() => {}));
+        return cached;
+      }
+      const response = await fetch(request);
+      if (response.ok && response.status === 200 && /^(image|audio)\\//i.test(response.headers.get('content-type') || '')) {
+        await cache.put(request, response.clone());
+        const keys = await cache.keys();
+        while (keys.length > PRIVATE_MEDIA_LIMIT) await cache.delete(keys.shift());
+      }
+      return response;
+    })());
+    return;
+  }
   
   // Личные API-ответы зависят от сессии и текущего состояния сервера.
   // При обрыве сети клиент должен получить ошибку, а не старый токен, профиль
@@ -159,6 +184,10 @@ async function precacheBuild() {
 }
 
 self.addEventListener('message', (event) => {
+  if (event.data?.type === 'clear-private-media') {
+    event.waitUntil?.(caches.delete(PRIVATE_MEDIA_CACHE));
+    return;
+  }
   if (event.data?.type === 'precache') {
     precaching ??= precacheBuild().catch(() => {}).finally(() => (precaching = null));
     event.waitUntil?.(precaching);

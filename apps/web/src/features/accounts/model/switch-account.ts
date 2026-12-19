@@ -2,6 +2,7 @@ import { readCachedSession, rememberSession } from "@/entities/session";
 
 import { ws } from "@/shared/api";
 import { errorText } from "@/shared/lib/error-text";
+import { clearPrivateMediaCache } from "@/shared/lib/local-cache";
 import { toast } from "@/shared/ui";
 
 import { switchAccountRequest } from "../api/switch-account";
@@ -21,6 +22,7 @@ export async function switchAccount(userId: string, { to }: { to?: string } = {}
   try {
     const { user } = await switchAccountRequest(userId);
     ws.stop();
+    clearPrivateMediaCache();
     rememberSession({ user, accounts: readCachedSession()?.accounts ?? [] });
   } catch (err) {
     switching = false;
