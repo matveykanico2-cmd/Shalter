@@ -38,7 +38,7 @@ export function SetPasscodeDialog({ onDone, onClose }: { onDone: () => void; onC
       return go("new");
     }
     if (step === "new") {
-      if (value.length < 4) return setError("Минимум 4 цифры");
+      if (!/^\\d{4,12}$/.test(value)) return setError("Введите от 4 до 12 цифр");
       setError(null);
       setNext(value);
       return go("confirm");
@@ -60,7 +60,7 @@ export function SetPasscodeDialog({ onDone, onClose }: { onDone: () => void; onC
           {PROMPTS[step]}
         </p>
         {/* key — новое поле на каждом шаге, чтобы автофокус сработал снова. Подпись поля — подсказка шага над ним. */}
-        <TextField key={step} aria-labelledby={promptId} type="password" inputMode="numeric" autoFocus value={value} onChange={(e) => setValue(e.target.value)} />
+        <TextField key={step} aria-labelledby={promptId} type="password" inputMode="numeric" pattern="[0-9]*" maxLength={12} autoFocus value={value} onChange={(e) => setValue(e.target.value.replace(/\\D/g, "").slice(0, 12))} />
         {error ? <p className={styles.error}>{error}</p> : null}
         <Button type="submit" disabled={busy}>
           {step === "confirm" ? "Сохранить" : "Далее"}
@@ -98,7 +98,7 @@ export function RemovePasscodeDialog({ onDone, onClose }: { onDone: () => void; 
         <p id={promptId} className={styles.hint}>
           Введите текущий код-пароль для подтверждения
         </p>
-        <TextField aria-labelledby={promptId} type="password" inputMode="numeric" autoFocus value={code} onChange={(e) => setCode(e.target.value)} />
+        <TextField aria-labelledby={promptId} type="password" inputMode="numeric" pattern="[0-9]*" maxLength={12} autoFocus value={code} onChange={(e) => setCode(e.target.value.replace(/\\D/g, "").slice(0, 12))} />
         {error ? <p className={styles.error}>{error}</p> : null}
         <Button type="submit" variant="danger" disabled={busy}>
           {busy ? "Проверяем…" : "Отключить"}
