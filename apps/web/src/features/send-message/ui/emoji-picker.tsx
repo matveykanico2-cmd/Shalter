@@ -8,7 +8,6 @@ import styles from "./emoji-picker.module.css";
 const RECENT_KEY = "shalter.recentEmoji";
 const RECENT_MAX = 32;
 const CATEGORY_ICONS = ["😀", "🐻", "🍔", "🚗", "⚽", "💡", "🏁"];
-const PANEL_WIDTH = 368;
 
 function readRecent(): string[] {
   try {
