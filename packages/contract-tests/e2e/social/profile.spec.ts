@@ -83,6 +83,8 @@ test("статус и музыка профиля из настроек видн
 
   const a = (await openAs(alice.api, "/settings/profile")).page;
 
+  // Ждём окончания перехода: route loader перекрывает кнопки, пока данные загружаются.
+  await expect(a.locator('[aria-label="Загрузка раздела"]')).toHaveCount(0);
   // Статус: «Выбрать» → окно «Статус» → своё изображение.
   await a.getByRole("button", { name: "Выбрать", exact: true }).click();
   await expect(a.getByRole("heading", { name: "Статус", exact: true })).toBeVisible();
