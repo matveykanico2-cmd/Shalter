@@ -525,3 +525,83 @@
   color: var(--color-text);
   pointer-events: none;
 }
+
+
+/* Кнопка режима выбора рядом с фильтром вкладок. */
+.selectButton {
+  flex: 0 0 auto;
+  margin: 0 5px;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--color-surface-alt);
+  color: var(--color-accent);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.selectButton:hover,
+.selectButton[aria-pressed="true"] {
+  background: var(--color-accent-soft);
+}
+
+/* Панель массовых действий не двигает виртуальный список при обновлениях. */
+.bulkToolbar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.bulkToolbar::-webkit-scrollbar {
+  display: none;
+}
+
+.bulkToolbar button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 5px 9px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.bulkToolbar button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.bulkToolbar .bulkDanger {
+  color: var(--color-danger);
+}
+
+.bulkToolbar .bulkCancel {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-muted);
+}
+
+.bulkCount {
+  flex: 0 0 auto;
+  margin-right: auto;
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
