@@ -133,7 +133,7 @@ export function ChatList({ meId }: { meId: string }) {
     setSelectedIds(new Set());
   };
   const runBulkArchive = async () => {
-    await listActions.bulkArchive(selectedChats, showArchive);
+    await listActions.bulkArchive(selectedChats, !showArchive);
     closeSelection();
   };
   const runBulkDelete = async () => {
