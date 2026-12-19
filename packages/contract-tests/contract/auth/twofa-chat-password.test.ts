@@ -69,7 +69,7 @@ describe("2FA кодом из чата", () => {
       400,
       "Неверный код — введите код, отправленный в чат Shalter"
     );
-    const code = /(\\d{6})/.exec(msg.text)![1];
+    const code = /(\d{6})/.exec(msg.text)![1];
     expectOk(await user.api.post("/api/auth/2fa/enable", { code }), twoFactorEnabledBody);
     expect(expectOk(await user.api.get("/api/auth/session"), sessionBody).user).toMatchObject({ twoFactorEnabled: true, twoFactorMethod: "chat" });
   });
@@ -79,7 +79,7 @@ describe("2FA кодом из чата", () => {
     const user = await registerUser(baseUrl);
     expectOk(await user.api.post("/api/auth/2fa/setup", { method: "chat" }), chatSetupBody);
     const setupMessage = await waitSystemMessage(user.api, (t) => t.startsWith(CONFIRM_CODE));
-    const setupCode = /(\\d{6})/.exec(setupMessage.text)![1];
+    const setupCode = /(\d{6})/.exec(setupMessage.text)![1];
     expectOk(await user.api.post("/api/auth/2fa/enable", { code: setupCode }), twoFactorEnabledBody);
     const sentBefore = await countSystem(user.api, (t) => t.startsWith(CONFIRM_CODE));
 
