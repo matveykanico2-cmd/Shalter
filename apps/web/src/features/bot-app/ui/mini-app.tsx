@@ -121,7 +121,7 @@ export function MiniApp({ target, onClose }: { target: MiniAppTarget; onClose: (
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [botId, onClose]);
+  }, [appOrigin, botId, onClose]);
 
   const retry = () => {
     setError(null);
