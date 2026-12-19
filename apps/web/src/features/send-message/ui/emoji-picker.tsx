@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 
 import { EMOJI_GROUPS } from "@/shared/lib/emoji-list";
-import { Icon, Menu } from "@/shared/ui";
+import { Icon } from "@/shared/ui";
 
 import styles from "./emoji-picker.module.css";
 
@@ -32,46 +32,56 @@ function rememberRecent(emoji: string) {
  * «Недавние» и семь категорий, внизу вкладки к разделам. Панель не закрывается после
  * выбора — можно набрать несколько подряд.
  */
-export function EmojiButton({ onPick }: { onPick: (emoji: string) => void }) {
-  const [at, setAt] = useState<{ x: number; y: number } | null>(null);
+export function EmojiButton({
+  onPick,
+  inputRef,
+}: {
+  onPick: (emoji: string) => void;
+  inputRef: { current: HTMLTextAreaElement | null };
+}) {
+  const [open, setOpen] = useState(false);
+
+  const toggle = () => {
+    if (open) {
+      setOpen(false);
+      requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
+      return;
+    }
+    // На телефоне скрываем системную клавиатуру: панель эмодзи занимает её место,
+    // а поле ввода остаётся смонтированным и сохраняет позицию курсора.
+    inputRef.current?.blur();
+    setOpen(true);
+  };
+
   return (
     <>
       <button
         type="button"
         className={styles.button}
         title="Эмодзи"
-        aria-haspopup="menu"
-        aria-expanded={!!at}
-        // Открытую панель кнопка закрывает — нажатие не должно дойти до «закрыть снаружи».
-        onPointerDown={(e) => {
-          if (at) e.stopPropagation();
-        }}
-        onClick={(e) => {
-          if (at) return setAt(null);
-          const r = e.currentTarget.getBoundingClientRect();
-          setAt({ x: r.right - PANEL_WIDTH, y: r.top - 8 });
-        }}
+        aria-label="Эмодзи"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-controls="shalter-emoji-panel"
+        onClick={toggle}
       >
         <Icon name="Smile" size={20} />
       </button>
-      {at ? (
-        <Menu
-          at={at}
-          wide
-          // Над полем ввода и без затемнения: видно, что вставилось, курсор остаётся в поле.
-          sheet={false}
-          autoFocus={false}
-          label="Эмодзи"
-          onClose={() => setAt(null)}
-          header={
-            <EmojiPanel
-              onPick={(emoji) => {
-                rememberRecent(emoji);
-                onPick(emoji);
-              }}
-            />
-          }
-        />
+      {open ? (
+        <div id="shalter-emoji-panel" className={styles.dock} role="dialog" aria-label="Выбор эмодзи">
+          <div className={styles.dockHeader}>
+            <span>Эмодзи</span>
+            <button type="button" className={styles.close} aria-label="Закрыть эмодзи и открыть клавиатуру" onClick={toggle}>
+              <Icon name="X" size={18} />
+            </button>
+          </div>
+          <EmojiPanel
+            onPick={(emoji) => {
+              rememberRecent(emoji);
+              onPick(emoji);
+            }}
+          />
+        </div>
       ) : null}
     </>
   );
