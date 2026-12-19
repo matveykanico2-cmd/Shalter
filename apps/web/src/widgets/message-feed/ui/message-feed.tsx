@@ -42,7 +42,6 @@ import { openStoryViewer, type StoryGroup } from "@/entities/story";
 import { http } from "@/shared/api";
 import { DRAWN_STICKERS, renderSticker, type Sticker } from "@/shared/lib/anim";
 import { isLowEndDevice } from "@/shared/lib/device-profile";
-
 import { errorText } from "@/shared/lib/error-text";
 import { useTimeFormat } from "@/shared/lib/time-format";
 import { DomNode, Icon, MediaViewer, type ViewerItem } from "@/shared/ui";
