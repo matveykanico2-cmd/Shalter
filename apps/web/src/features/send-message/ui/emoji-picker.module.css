@@ -24,6 +24,7 @@
   bottom: calc(60px + env(safe-area-inset-bottom, 0px));
   display: flex;
   width: min(420px, calc(100vw - 24px));
+  height: min(390px, 48dvh);
   max-height: min(390px, 48dvh);
   flex-direction: column;
   overflow: hidden;
