@@ -112,7 +112,9 @@ export function MiniApp({ target, onClose }: { target: MiniAppTarget; onClose: (
         })),
     };
     const onMessage = (e: MessageEvent<BridgeMessage>) => {
-      if (!frame.current || e.source !== frame.current.contentWindow || !appOrigin) return;\n      // Same-origin mini-apps intentionally omit allow-same-origin and report an opaque "null" origin.\n      if (e.origin !== appOrigin && !(appOrigin === window.location.origin && e.origin === "null")) return;
+      if (!frame.current || e.source !== frame.current.contentWindow || !appOrigin) return;
+      // Sandboxed same-origin mini-apps have an opaque null origin.
+      if (e.origin !== appOrigin && !(appOrigin === window.location.origin && e.origin === "null")) return;
       const msg = e.data;
       if (!msg || msg.source !== "shalter-web-app" || typeof msg.method !== "string") return;
       const handler = handlers[msg.method];
