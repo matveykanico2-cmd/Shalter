@@ -6,7 +6,13 @@ const ITERATIONS = 310_000;
 export type VaultNote = { id: string; title: string; body: string; updatedAt: number };
 type StoredVault = { version: 1; salt: string; iv: string; ciphertext: string };
 
-const toBase64 = (bytes: Uint8Array) => {\n  let binary = "";\n  for (let offset = 0; offset < bytes.length; offset += 0x8000) {\n    binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));\n  }\n  return btoa(binary);\n};
+const toBase64 = (bytes: Uint8Array) => {
+  let binary = "";
+  for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+  }
+  return btoa(binary);
+};
 const fromBase64 = (value: string) => Uint8Array.from(atob(value), (c) => c.charCodeAt(0));
 const randomBytes = (length: number) => crypto.getRandomValues(new Uint8Array(length));
 
