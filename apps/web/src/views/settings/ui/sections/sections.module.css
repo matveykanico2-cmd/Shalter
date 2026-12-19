@@ -177,28 +177,11 @@
   .devicesPage {
     max-width: 760px;
   }
-
-  .devicesContent {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: start;
-    gap: 8px 16px;
-  }
-
-  .devicesContent > .mediaHeader {
-    grid-column: 1 / -1;
-  }
 }
 
 @media (max-width: 520px) {
   .devicesContent :global(button) {
     max-width: 100%;
-  }
-
-  .devicesContent :global([class*="row"]) {
-    gap: 10px;
-    padding-right: 10px;
-    padding-left: 10px;
   }
 
   .mediaSticker {
