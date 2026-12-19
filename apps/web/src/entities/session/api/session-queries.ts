@@ -50,7 +50,11 @@ export const sessionQueries = {
           // API-ответы никогда не кэшируем. При настоящем отсутствии сети
           // разрешаем только уже вошедший read-only интерфейс из локального кэша;
           // серверные действия по-прежнему получат ошибку и не выдадут устаревшие данные.
-          if (typeof navigator !== "undefined" && navigator.onLine === false) {
+          // navigator.onLine is only a hint: captive portals, DNS and dropped radios
+          // can reject fetch while the platform still reports that it is online.
+          // Fall back only on transport failures, never on HTTP 401/403 responses.
+          const networkFailure = error instanceof TypeError || (typeof navigator !== "undefined" && navigator.onLine === false);
+          if (networkFailure) {
             const cached = readCachedSession();
             if (cached) return cached;
           }

@@ -28,6 +28,7 @@ import {
   type Message,
   MessageBubble,
   messageQueries,
+  persistHistorySnapshot,
   type MessageSender,
   paidMediaQuery,
   type ReplyTarget,
@@ -113,7 +114,7 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
   const clearSelection = selection.clear;
   const summaries = useSummaries(chat.id);
   useHistorySync(chat.id, meId);
-  const history = useQuery(messageQueries.history(chat.id, topic));
+  const history = useQuery(messageQueries.history(chat.id, topic, meId));
   const stickerView = useStickerView();
   const openPackBySticker = (sticker: Sticker) => {
     // Встроенные стикеры уходят без packId — их пак ищем по рисунку; стикер без пака (старые
@@ -151,6 +152,13 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
   const applySuggestedPhoto = useSuggestedPhoto();
   const callBack = (kind: CallKind) => void startCall.call(chat.id, kind, { ringAll: chat.type === "group" });
   const data = history.data;
+
+  // Save the newest page locally so visited chats render before a network response.
+  useEffect(() => {
+    if (!data) return;
+    const timer = window.setTimeout(() => persistHistorySnapshot(chat.id, topic, meId, data), 700);
+    return () => window.clearTimeout(timer);
+  }, [chat.id, topic, meId, data]);
 
   // Каждый запрос истории отмечает чат прочитанным — счётчик в списке гасим сразу.
   useEffect(() => {

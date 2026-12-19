@@ -1,6 +1,7 @@
 import { type QueryClient, queryOptions } from "@tanstack/react-query";
 
 import { ApiError, http } from "@/shared/api";
+import { readCache, writeCache } from "@/shared/lib/local-cache";
 
 import { mergeLatest, prependOlder } from "../lib/history";
 import type { History, HistoryPage, Message } from "../model/types";
@@ -18,6 +19,18 @@ export type TopicFilter = string | undefined;
 
 const chatHistories = (chatId: string) => [...baseKey, "history", chatId] as const;
 const historyKey = (chatId: string, topic?: TopicFilter) => [...chatHistories(chatId), topic ?? "all"] as const;
+const historyStorageKey = (chatId: string, topic?: TopicFilter) => `message-history.${encodeURIComponent(chatId)}.${encodeURIComponent(topic ?? "all")}`;
+
+/** Offline snapshot is bounded to the newest page per chat/topic. */
+export function persistHistorySnapshot(chatId: string, topic: TopicFilter, userId: string, history: History) {
+  const messages = history.messages.slice(-PAGE_SIZE).filter((message) => !message.pending);
+  writeCache(historyStorageKey(chatId, topic), userId, {
+    ...history,
+    messages,
+    hasMore: history.hasMore || history.messages.length > messages.length,
+    unconfirmed: history.unconfirmed.filter((id) => messages.some((message) => message.id === id)),
+  } satisfies History);
+}
 
 /** Сообщение в ленте этой темы? */
 export const inTopic = (m: Pick<Message, "topicId">, topic: TopicFilter) =>
@@ -42,15 +55,20 @@ export const messageQueries = {
    * сливает её с тем, что уже в кэше: подгруженная история и неподтверждённые остаются.
    * Сервер на этом запросе отмечает чужие сообщения прочитанными.
    */
-  history: (chatId: string, topic?: TopicFilter) =>
+  history: (chatId: string, topic?: TopicFilter, userId?: string) =>
     queryOptions({
       queryKey: historyKey(chatId, topic),
       queryFn: async ({ signal, client }): Promise<History> => {
         const page = await http.get<HistoryPage>(historyPath(chatId, topic), signal);
-        return mergeLatest(client.getQueryData<History>(historyKey(chatId, topic)), page);
+        const merged = mergeLatest(client.getQueryData<History>(historyKey(chatId, topic)), page);
+        if (userId) persistHistorySnapshot(chatId, topic, userId, merged);
+        return merged;
       },
       // WS обновляет активную ленту отдельно. Более длинное окно не даёт повторно
       // запрашивать ту же первую страницу при быстром переходе туда-обратно.
+      // Hydrate from this account local snapshot immediately; mark it stale so network refresh runs.
+      initialData: () => userId ? readCache<History>(historyStorageKey(chatId, topic), userId) ?? undefined : undefined,
+      initialDataUpdatedAt: 0,
       staleTime: 30_000,
       // Keep recently visited chat histories warm when switching chats and returning
       // during a reading session; staleTime still controls when a refresh is needed.
