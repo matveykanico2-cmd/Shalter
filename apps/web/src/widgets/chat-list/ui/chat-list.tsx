@@ -553,6 +553,9 @@ export function ChatList({ meId }: { meId: string }) {
       {selectionMode && !searching && !panelCommunity ? (
         <div className={styles.bulkToolbar} role="toolbar" aria-label="Действия с выбранными чатами">
           <span className={styles.bulkCount}>Выбрано: {selectedChats.length}</span>
+          <button type="button" onClick={() => setSelectedIds(new Set(rows.flatMap((row) => row.kind === "chat" ? [row.chat.id] : [])))}>
+            Все
+          </button>
           <button type="button" disabled={!selectedChats.length} onClick={() => void runBulkArchive()}>
             <Icon name="Archive" size={16} /> {showArchive ? "Вернуть" : "В архив"}
           </button>
