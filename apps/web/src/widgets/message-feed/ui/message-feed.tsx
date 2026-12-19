@@ -60,6 +60,8 @@ import styles from "./message-feed.module.css";
 import { PinnedBar } from "./pinned-bar";
 import { PostView } from "./post-view";
 
+const HELLO_STICKER: Sticker = DRAWN_STICKERS.find((s) => s.id === "art_hello") ?? { emoji: "👋", name: "Привет", scene: "hello" };
+
 /** Примерная высота строки; точную меряет виртуализатор. */
 const ROW_ESTIMATE = 56;
 /** Ближе этого к низу — лента «прилипла» и держит низ при новых сообщениях. */
