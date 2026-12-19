@@ -45,7 +45,6 @@ import { isLowEndDevice } from "@/shared/lib/device-profile";
 
 import { errorText } from "@/shared/lib/error-text";
 
-const HELLO_STICKER: Sticker = DRAWN_STICKERS.find((s) => s.id === "art_hello") ?? { emoji: "👋", name: "Привет", scene: "hello" };
 import { useTimeFormat } from "@/shared/lib/time-format";
 import { DomNode, Icon, MediaViewer, type ViewerItem } from "@/shared/ui";
 
