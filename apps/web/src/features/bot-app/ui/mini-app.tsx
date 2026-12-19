@@ -112,7 +112,7 @@ export function MiniApp({ target, onClose }: { target: MiniAppTarget; onClose: (
         })),
     };
     const onMessage = (e: MessageEvent<BridgeMessage>) => {
-      if (!frame.current || e.source !== frame.current.contentWindow) return;
+      if (!frame.current || e.source !== frame.current.contentWindow || !appOrigin || e.origin !== appOrigin) return;
       const msg = e.data;
       if (!msg || msg.source !== "shalter-web-app" || typeof msg.method !== "string") return;
       const handler = handlers[msg.method];
