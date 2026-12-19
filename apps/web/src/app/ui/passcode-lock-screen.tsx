@@ -68,7 +68,7 @@ export function PasscodeLockScreen({ onUnlock }: { onUnlock: () => void }) {
           placeholder="Код-пароль"
           autoFocus
           value={code}
-          onChange={(e) => setCode(e.target.value)}
+          onChange={(e) => setCode(e.target.value.replace(/\\D/g, "").slice(0, 12))}
         />
         {error && <p className={styles.error}>{error}</p>}
         <Button type="submit" className={styles.submit} disabled={checking}>
