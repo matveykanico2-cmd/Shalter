@@ -22,7 +22,7 @@ import { isLowEndDevice } from "@/shared/lib/device-profile";
 import { errorText } from "@/shared/lib/error-text";
 import { lazyView } from "@/shared/lib/lazy-view";
 import { useTimeFormat } from "@/shared/lib/time-format";
-import { Icon, Menu, toast } from "@/shared/ui";
+import { askConfirm, Icon, Menu, toast } from "@/shared/ui";
 
 import { chatsInTab, emptyTextFor, tabsFor } from "../lib/tabs";
 import { useChatListSync } from "../model/use-chat-list-sync";
@@ -64,6 +64,8 @@ export function ChatList({ meId }: { meId: string }) {
 
   const [tab, setTab] = useState("all");
   const [showArchive, setShowArchive] = useState(false);
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
   const [downloadsOpen, setDownloadsOpen] = useState(false);
   const [unreadOnly, toggleUnreadOnly] = useUnreadOnly();
   const me = useSession().data?.user;
@@ -119,6 +121,33 @@ export function ChatList({ meId }: { meId: string }) {
   const communities = communitiesQuery.data ?? NO_COMMUNITIES;
   const communityChatIds = useMemo(() => new Set(communities.flatMap((community) => [...community.chatIds, community.generalChatId].filter(Boolean))), [communities]);
   const externalChats = useMemo(() => chats?.filter((chat) => !communityChatIds.has(chat.id)), [chats, communityChatIds]);
+  const selectedChats = useMemo(() => (chats ?? []).filter((chat) => selectedIds.has(chat.id)), [chats, selectedIds]);
+  const toggleSelectedChat = (id: string) => setSelectedIds((current) => {
+    const next = new Set(current);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    return next;
+  });
+  const closeSelection = () => {
+    setSelectionMode(false);
+    setSelectedIds(new Set());
+  };
+  const runBulkArchive = async () => {
+    await listActions.bulkArchive(selectedChats, showArchive);
+    closeSelection();
+  };
+  const runBulkDelete = async () => {
+    const ok = await askConfirm(`Удалить выбранные чаты у себя? (${selectedChats.length}) Это действие нельзя отменить.`, { okLabel: "Удалить", danger: true });
+    if (!ok) return;
+    await listActions.bulkDelete(selectedChats);
+    closeSelection();
+  };
+  const runBulkClear = async () => {
+    const ok = await askConfirm(`Очистить историю в ${selectedChats.length} чатах только у себя? Сообщения собеседников не удалятся.`, { okLabel: "Очистить", danger: true });
+    if (!ok) return;
+    await listActions.bulkClear(selectedChats);
+    closeSelection();
+  };
   useWsEvent("community:updated", ({ communityId }) => {
     void client.invalidateQueries({ queryKey: communityQueries.detail(communityId).queryKey });
     void client.invalidateQueries({ queryKey: communityQueries.joined().queryKey });
@@ -458,6 +487,9 @@ export function ChatList({ meId }: { meId: string }) {
             <Icon name="ChevronLeft" size={20} />
           </button>
           <span className={styles.archiveTitle}>Архив</span>
+          <button type="button" className={styles.selectButton} aria-pressed={selectionMode} onClick={() => selectionMode ? closeSelection() : setSelectionMode(true)}>
+            {selectionMode ? "Отмена" : "Выбрать"}
+          </button>
           <span className={styles.archiveCount}>{archivedCount ? String(archivedCount) : ""}</span>
         </div>
       ) : (
@@ -485,6 +517,14 @@ export function ChatList({ meId }: { meId: string }) {
           </div>
           <button
             type="button"
+            className={styles.selectButton}
+            aria-pressed={selectionMode}
+            onClick={() => selectionMode ? closeSelection() : setSelectionMode(true)}
+          >
+            {selectionMode ? "Отмена" : "Выбрать"}
+          </button>
+          <button
+            type="button"
             className={unreadOnly ? `${styles.filterButton} ${styles.filterOn}` : styles.filterButton}
             title={unreadOnly ? "Показать все чаты" : "Только непрочитанные"}
             aria-pressed={unreadOnly}
@@ -509,6 +549,21 @@ export function ChatList({ meId }: { meId: string }) {
             />
           )}
         />
+      ) : null}
+      {selectionMode && !searching && !panelCommunity ? (
+        <div className={styles.bulkToolbar} role="toolbar" aria-label="Действия с выбранными чатами">
+          <span className={styles.bulkCount}>Выбрано: {selectedChats.length}</span>
+          <button type="button" disabled={!selectedChats.length} onClick={() => void runBulkArchive()}>
+            <Icon name="Archive" size={16} /> {showArchive ? "Вернуть" : "В архив"}
+          </button>
+          <button type="button" disabled={!selectedChats.length} onClick={() => void runBulkClear()}>
+            <Icon name="Eraser" size={16} /> Очистить
+          </button>
+          <button type="button" className={styles.bulkDanger} disabled={!selectedChats.length} onClick={() => void runBulkDelete()}>
+            <Icon name="Trash2" size={16} /> Удалить
+          </button>
+          <button type="button" className={styles.bulkCancel} onClick={closeSelection}>Готово</button>
+        </div>
       ) : null}
       <div
         ref={scrollRef}
@@ -557,7 +612,7 @@ export function ChatList({ meId }: { meId: string }) {
                   data-row-key={rowKey(row)}
                   data-index={item.index}
                   style={{ transform: `translateY(${item.start}px)` }}
-                  onPointerDown={row.kind === "chat" ? () => warmChat(row.chat.id) : undefined}
+                  onPointerDown={row.kind === "chat" && !selectionMode ? () => warmChat(row.chat.id) : undefined}
                   ref={virtualizer.measureElement}
                   className={[styles.rowSlot, dropAt && row.kind === "chat" && dropAt.id === row.chat.id ? (dropAt.after ? styles.dropAfter : styles.dropBefore) : ""].filter(Boolean).join(" ")}
                   {...(row.kind === "chat" && row.chat.pinned ? pinnedDrag(row.chat.id) : {})}
@@ -573,8 +628,10 @@ export function ChatList({ meId }: { meId: string }) {
                       chat={row.chat}
                       meId={meId}
                       community={communityBadge(row.chat.id)}
-                      onMenu={(at) => setRowMenu({ chat: row.chat, at })}
-                      onSwipe={(action) => void (action === "mute" ? listActions.toggleMute(row.chat) : listActions.toggleArchive(row.chat))}
+                      selected={selectedIds.has(row.chat.id)}
+                      onSelect={selectionMode ? () => toggleSelectedChat(row.chat.id) : undefined}
+                      onMenu={selectionMode ? undefined : (at) => setRowMenu({ chat: row.chat, at })}
+                      onSwipe={selectionMode ? undefined : (action) => void (action === "mute" ? listActions.toggleMute(row.chat) : listActions.toggleArchive(row.chat))}
                     />
                   )}
                 </div>
