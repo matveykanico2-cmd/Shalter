@@ -635,7 +635,7 @@ export const isDonatePayConfigured = (): boolean => legacyModule<{ isConfigured:
 /** Настроена ли отправка в Android-приложение через FCM (server/lib/fcm.js). */
 export const isFcmConfigured = (): boolean => legacyModule<{ isFcmConfigured: () => boolean }>("lib/fcm.js").isFcmConfigured();
 
-/** Адрес публичный (не локальный, не внутренняя сеть); иначе бросает — та же проверка, что у превью ссылок (server/lib/linkPreview.js). */
+/** Настроена ли отправка на iOS через Apple Push Notification service. */\nexport const isApnsConfigured = (): boolean => legacyModule<{ isApnsConfigured: () => boolean }>("push.js").isApnsConfigured();\n\n/** Адрес публичный (не локальный, не внутренняя сеть); иначе бросает — та же проверка, что у превью ссылок (server/lib/linkPreview.js). */
 export const assertPublicUrl = (url: string): Promise<URL> =>
   legacyModule<{ assertPublicUrl: (url: string) => Promise<URL> }>("lib/linkPreview.js").assertPublicUrl(url);
 
