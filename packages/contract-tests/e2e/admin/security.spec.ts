@@ -80,7 +80,7 @@ test("код-пароль этого устройства: после перез
   await expect(s.getByRole("heading", { name: "Код-пароль" })).toBeVisible();
   await passcodeField(s, "Придумайте код-пароль (минимум 4 цифры)").fill("12");
   await s.getByRole("button", { name: "Далее" }).click();
-  await expect(s.getByText("Минимум 4 цифры", { exact: true })).toBeVisible();
+  await expect(s.getByText("Введите от 4 до 12 цифр", { exact: true })).toBeVisible();
   await passcodeField(s, "Придумайте код-пароль (минимум 4 цифры)").fill("2468");
   await s.getByRole("button", { name: "Далее" }).click();
   await passcodeField(s, "Повторите код-пароль").fill("2468");
