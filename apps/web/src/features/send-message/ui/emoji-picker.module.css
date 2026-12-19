@@ -17,12 +17,58 @@
   color: var(--color-accent);
 }
 
+.dock {
+  position: fixed;
+  z-index: 80;
+  right: 12px;
+  bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  width: min(420px, calc(100vw - 24px));
+  max-height: min(390px, 48dvh);
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: var(--color-surface);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.22);
+}
+
+.dockHeader {
+  display: flex;
+  min-height: 42px;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px 0 14px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.close {
+  display: flex;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+}
+
 .panel {
   display: flex;
+  min-height: 0;
+  flex: 1;
   flex-direction: column;
-  width: min(368px, calc(100vw - 16px));
-  height: 380px;
-  max-height: 62vh;
   overflow: hidden;
 }
 
