@@ -51,19 +51,26 @@ describe("2FA кодом из чата", () => {
     expectError(
       await user.api.post("/api/auth/2fa/enable", { code: code === "000000" ? "111111" : "000000" }),
       400,
-      "Неверный код или номер — введите код из чата либо номер телефона аккаунта"
+      "Неверный код — введите код, отправленный в чат Shalter"
     );
     const enabled = expectOk(await user.api.post("/api/auth/2fa/enable", { code }), twoFactorEnabledBody);
     expect(enabled.recoveryCodes).toHaveLength(8);
     expect(expectOk(await user.api.get("/api/auth/2fa"), twoFactorStatusBody)).toMatchObject({ enabled: true, method: "chat", recoveryCodesLeft: 8 });
   });
 
-  test("enable можно подтвердить номером телефона аккаунта", async () => {
+  test("enable не принимает номер телефона вместо одноразового кода", async () => {
     const { baseUrl } = server();
     const user = await registerUser(baseUrl);
     expectOk(await user.api.post("/api/auth/2fa/setup", { method: "chat" }), chatSetupBody);
+    const msg = await waitSystemMessage(user.api, (t) => t.startsWith(CONFIRM_CODE));
     const spaced = `${user.phone.slice(0, 2)} ${user.phone.slice(2, 5)} ${user.phone.slice(5)}`;
-    expectOk(await user.api.post("/api/auth/2fa/enable", { code: spaced }), twoFactorEnabledBody);
+    expectError(
+      await user.api.post("/api/auth/2fa/enable", { code: spaced }),
+      400,
+      "Неверный код — введите код, отправленный в чат Shalter"
+    );
+    const code = /(\\d{6})/.exec(msg.text)![1];
+    expectOk(await user.api.post("/api/auth/2fa/enable", { code }), twoFactorEnabledBody);
     expect(expectOk(await user.api.get("/api/auth/session"), sessionBody).user).toMatchObject({ twoFactorEnabled: true, twoFactorMethod: "chat" });
   });
 
@@ -71,7 +78,9 @@ describe("2FA кодом из чата", () => {
     const { baseUrl } = server();
     const user = await registerUser(baseUrl);
     expectOk(await user.api.post("/api/auth/2fa/setup", { method: "chat" }), chatSetupBody);
-    expectOk(await user.api.post("/api/auth/2fa/enable", { code: user.phone }), twoFactorEnabledBody);
+    const setupMessage = await waitSystemMessage(user.api, (t) => t.startsWith(CONFIRM_CODE));
+    const setupCode = /(\\d{6})/.exec(setupMessage.text)![1];
+    expectOk(await user.api.post("/api/auth/2fa/enable", { code: setupCode }), twoFactorEnabledBody);
     const sentBefore = await countSystem(user.api, (t) => t.startsWith(CONFIRM_CODE));
 
     const { api, ticket, body } = await startLogin(user);
