@@ -2,7 +2,6 @@ import { Injectable } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { ApiError } from "../../common/errors/api-error.js";
 import { hashPassword, passwordMatches, verifyPassword } from "../../common/lib/password.js";
-import { normalizePhone } from "../../common/lib/validators.js";
 import { SessionsRepository } from "../sessions/sessions.repository.js";
 import { selfUser } from "../users/lib/user.presenter.js";
 import type { User } from "../users/model/domain.js";
@@ -138,12 +137,11 @@ export class TwoFactorService {
     if (me.twoFactorEnabled) throw new ApiError(400, "Двухфакторная аутентификация уже включена");
     const byChat = me.twoFactorMethod === "chat";
     if (!byChat && !me.totpSecret) throw new ApiError(400, "Сначала отсканируйте QR-код");
-    const confirmedByPhone = byChat && !!me.phone && normalizePhone(code) === normalizePhone(me.phone);
-    if (!confirmedByPhone && !this.verifySecondFactor(me, code)) {
+    if (!this.verifySecondFactor(me, code)) {
       throw new ApiError(
         400,
         byChat
-          ? "Неверный код или номер — введите код из чата либо номер телефона аккаунта"
+          ? "Неверный код — введите код, отправленный в чат Shalter"
           : "Неверный код — проверьте, что время на устройстве точное, и попробуйте снова"
       );
     }
