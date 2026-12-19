@@ -28,6 +28,8 @@ test("облачный пароль: включение в настройках,
   await row.click();
   await expect(s.getByRole("heading", { name: "Двухфакторная аутентификация" })).toBeVisible();
 
+  // Выбор облачного второго фактора открывает его форму настройки.
+  await s.getByText("🔐 Облачный пароль").click();
   // Проверки формы: короткий пароль и несовпадение.
   await s.getByLabel("Облачный пароль", { exact: true }).fill("abc");
   await s.getByRole("button", { name: "Включить", exact: true }).click();
