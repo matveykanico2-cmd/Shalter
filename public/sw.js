@@ -65,17 +65,10 @@ self.addEventListener('fetch', (event) => {
       const cache = await caches.open(PRIVATE_MEDIA_CACHE);
       const cached = await cache.match(request);
       if (cached) {
-        event.waitUntil(fetch(request).then(async (fresh) => {
-          if (fresh.ok && fresh.status === 200) {
-            await cache.put(request, fresh.clone());
-            const keys = await cache.keys();
-            while (keys.length > PRIVATE_MEDIA_LIMIT) await cache.delete(keys.shift());
-          }
-        }).catch(() => {}));
         return cached;
       }
       const response = await fetch(request);
-      if (response.ok && response.status === 200 && /^(image|audio)\\//i.test(response.headers.get('content-type') || '')) {
+      if (response.ok && response.status === 200 && /^(image|audio)\//i.test(response.headers.get('content-type') || '')) {
         await cache.put(request, response.clone());
         const keys = await cache.keys();
         while (keys.length > PRIVATE_MEDIA_LIMIT) await cache.delete(keys.shift());
