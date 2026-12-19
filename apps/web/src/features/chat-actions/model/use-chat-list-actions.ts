@@ -7,7 +7,7 @@ import { chatCache, chatQueries, type ChatSummary, hasUnread, isChatMuted, sortC
 import { errorText } from "@/shared/lib/error-text";
 import { toast } from "@/shared/ui";
 
-import { markChatRead, setPinnedOrder } from "../api/chat-actions";
+import { clearHistory, deleteChatForMe, markChatRead, setChatArchived, setPinnedOrder } from "../api/chat-actions";
 
 import { muteOptimistic, toggleArchiveOptimistic } from "./optimistic";
 
@@ -48,5 +48,34 @@ export function useChatListActions() {
     }
   };
 
-  return { toggleMute, toggleArchive, readAll, reorderPinned };
+  /** Массовые действия выполняются независимо: один сбой не отменяет остальные чаты. */
+  const bulkArchive = async (chats: readonly ChatSummary[], archived: boolean) => {
+    const results = await Promise.allSettled(chats.map((chat) => setChatArchived(chat.id, archived)));
+    results.forEach((result, index) => {
+      if (result.status === "fulfilled") chatCache.patchChat(client, chats[index]!.id, { archived });
+    });
+    const failed = results.filter((result) => result.status === "rejected").length;
+    if (failed) toast(`Не удалось изменить ${failed} ч.`, { error: true });
+    return results.length - failed;
+  };
+
+  const bulkDelete = async (chats: readonly ChatSummary[]) => {
+    const results = await Promise.allSettled(chats.map((chat) => deleteChatForMe(chat.id)));
+    results.forEach((result, index) => {
+      if (result.status === "fulfilled") chatCache.removeChat(client, chats[index]!.id);
+    });
+    const failed = results.filter((result) => result.status === "rejected").length;
+    if (failed) toast(`Не удалось удалить ${failed} ч.`, { error: true });
+    return results.length - failed;
+  };
+
+  const bulkClear = async (chats: readonly ChatSummary[]) => {
+    const results = await Promise.allSettled(chats.map((chat) => clearHistory(chat.id, false)));
+    void client.invalidateQueries({ queryKey: chatQueries.list().queryKey });
+    const failed = results.filter((result) => result.status === "rejected").length;
+    if (failed) toast(`Не удалось очистить ${failed} ч.`, { error: true });
+    return results.length - failed;
+  };
+
+  return { toggleMute, toggleArchive, readAll, reorderPinned, bulkArchive, bulkDelete, bulkClear };
 }
