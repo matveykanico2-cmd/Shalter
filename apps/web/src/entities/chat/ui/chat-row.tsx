@@ -28,7 +28,10 @@ type Props = {
   /** Для системного чата сообщества: маршрут содержит подтверждение входа из профиля. */
   openPath?: string;
   /** Чат входит в сообщество — значок на аватаре открывает его панель (CommunityChildBadge). */
-  community?: { title: string; onOpen: () => void } | null;\n  /** Режим массового выбора: нажатие выбирает строку вместо открытия чата. */\n  selected?: boolean;\n  onSelect?: () => void;
+  community?: { title: string; onOpen: () => void } | null;
+  /** Режим массового выбора: нажатие выбирает строку вместо открытия чата. */
+  selected?: boolean;
+  onSelect?: () => void;
 };
 
 const SWIPE_ACTION_PX = 72;
