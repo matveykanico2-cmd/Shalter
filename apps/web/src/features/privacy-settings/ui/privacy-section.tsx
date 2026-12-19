@@ -8,6 +8,7 @@ import { type Settings, useSettings, useUpdateSettings } from "@/entities/settin
 import { ws } from "@/shared/api";
 import { clearCache } from "@/shared/lib/local-cache";
 import { hasPasscode } from "@/shared/lib/passcode";
+import { hasSecureVault } from "@/shared/lib/secure-vault";
 import { passkeysSupported } from "@/shared/lib/passkey";
 import { plural } from "@/shared/lib/presence";
 import { askConfirm, ChoiceDialog, SettingsButton, SettingsPage, SettingsRow, SettingsSection, toast, useSettingsSubpage } from "@/shared/ui";
@@ -18,11 +19,12 @@ import { exportMyData } from "../lib/export-data";
 
 import { ChangeEmailDialog, ChangePasswordDialog, DeleteAccountDialog } from "./credentials-dialog";
 import { RemovePasscodeDialog, SetPasscodeDialog } from "./passcode-dialog";
+import { SecureVaultDialog } from "./secure-vault-dialog";
 import { BlockedPage, PasskeysPage, RulePage } from "./privacy-pages";
 import { TwoFactorDisableDialog, TwoFactorSetupDialog } from "./two-factor-dialog";
 
 type Sub = { title: string; rule: PrivacyRule } | { title: "Заблокированные"; blocked: true } | { title: "Ключи доступа"; passkeys: true };
-type Open = "passcode" | "passcodeMenu" | "removePasscode" | "2fa" | "2faOff" | "email" | "password" | "delete" | null;
+type Open = "passcode" | "passcodeMenu" | "removePasscode" | "vault" | "2fa" | "2faOff" | "email" | "password" | "delete" | null;
 
 const twoFactorLabel = (tf: TwoFactorStatus | undefined) =>
   !tf?.enabled
@@ -52,6 +54,7 @@ export function PrivacySection() {
   const [open, setOpen] = useState<Open>(null);
   // Код-пароль — в localStorage этого устройства, не в кэше запросов.
   const [passcodeOn, setPasscodeOn] = useState(hasPasscode);
+  const [vaultExists, setVaultExists] = useState(hasSecureVault);
   useSettingsSubpage(sub?.title ?? null, () => setSub(null));
 
   if (!settings || !me) return null;
@@ -79,6 +82,7 @@ export function PrivacySection() {
           />
           <SettingsRow icon="Monitor" title="Активные сеансы" subtitle="Устройства, где выполнен вход" href="/settings/devices" />
           <SettingsRow icon="Lock" title="Код-пароль" subtitle={passcodeOn ? "Вкл." : "Выкл."} onClick={() => setOpen(passcodeOn ? "passcodeMenu" : "passcode")} />
+          <SettingsRow icon="Lock" title="Защищённый сейф" subtitle={vaultExists ? "Создан · зашифрован на этом устройстве" : "Зашифрованные заметки"} onClick={() => setOpen("vault")} />
           <SettingsRow icon="Shield" title="Двухэтапная аутентификация" subtitle={twoFactorLabel(twoFactor)} onClick={() => setOpen(twoFactor?.enabled ? "2faOff" : "2fa")} />
           <SettingsRow icon="At" title="Почта для входа" subtitle={me.email || "Не указана"} onClick={() => setOpen("email")} />
           {passkeysSupported() ? (
@@ -151,6 +155,7 @@ export function PrivacySection() {
         />
       ) : null}
       {open === "removePasscode" ? <RemovePasscodeDialog onDone={() => setPasscodeOn(false)} onClose={close} /> : null}
+      {open === "vault" ? <SecureVaultDialog exists={vaultExists} onDeleted={() => setVaultExists(false)} onClose={close} /> : null}
       {open === "2fa" ? <TwoFactorSetupDialog onEnabled={refetchTwoFactor} onClose={close} /> : null}
       {open === "2faOff" && twoFactor ? (
         <TwoFactorDisableDialog
