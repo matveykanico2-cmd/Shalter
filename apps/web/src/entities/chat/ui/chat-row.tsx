@@ -35,7 +35,7 @@ const SWIPE_ACTION_PX = 72;
 const SWIPE_MAX_PX = 140;
 
 /** Строка списка чатов — public/js/components/chatListItem.js. */
-export function ChatRow({ chat, meId, onMenu, onSwipe, community, openPath }: Props) {
+export function ChatRow({ chat, meId, onMenu, onSwipe, community, openPath, selected, onSelect }: Props) {
   const title = chatTitle(chat);
   const muted = isChatMuted(chat);
   const preview = chatPreview(chat, meId);
@@ -155,12 +155,17 @@ export function ChatRow({ chat, meId, onMenu, onSwipe, community, openPath }: Pr
     <button
       type="button"
       onClick={() => {
+        if (onSelect) {
+          onSelect();
+          return;
+        }
         // Предзагрузка ускоряет первый кадр, но не должна блокировать переход:
         // при медленной сети пользователь всё равно сразу видит выбранный чат.
         void prefetchNow();
         void navigate(openPath ?? `/chat/${chat.id}`);
       }}
-      aria-current={active ? "page" : undefined}
+      aria-current={active && !onSelect ? "page" : undefined}
+      aria-pressed={onSelect ? !!selected : undefined}
       ref={rowButton}
       className={[styles.row, active && !onSelect ? styles.active : "", selected ? styles.selected : "", onMenu ? styles.withMore : ""].filter(Boolean).join(" ")}
       draggable={false}
