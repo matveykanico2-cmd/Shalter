@@ -560,10 +560,10 @@ export function ChatList({ meId }: { meId: string }) {
             <Icon name="Archive" size={16} /> {showArchive ? "Вернуть" : "В архив"}
           </button>
           <button type="button" disabled={!selectedChats.length} onClick={() => void runBulkClear()}>
-            <Icon name="Eraser" size={16} /> Очистить
+            <Icon name="X" size={16} /> Очистить
           </button>
           <button type="button" className={styles.bulkDanger} disabled={!selectedChats.length} onClick={() => void runBulkDelete()}>
-            <Icon name="Trash2" size={16} /> Удалить
+            <Icon name="Trash" size={16} /> Удалить
           </button>
           <button type="button" className={styles.bulkCancel} onClick={closeSelection}>Готово</button>
         </div>
