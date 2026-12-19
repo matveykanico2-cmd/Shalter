@@ -21,7 +21,7 @@ function apnsConfig() {
   };
 }
 
-function apnsAccessToken(config) {
+function isApnsConfigured() {\n  return !!apnsConfig();\n}\n\nfunction apnsAccessToken(config) {
   if (apnsJwt && apnsJwt.expiresAt > Date.now() + 60_000) return apnsJwt.value;
   const header = Buffer.from(JSON.stringify({ alg: "ES256", kid: config.keyId })).toString("base64url");
   const body = Buffer.from(JSON.stringify({ iss: config.teamId, iat: Math.floor(Date.now() / 1000) })).toString("base64url");
@@ -171,4 +171,4 @@ async function userPushAvatar(user, viewerId) {
   return pushAvatar(user, "", { hideImage });
 }
 
-module.exports = { initPush, getPublicKey, sendPushToUser, pushAvatar, userPushAvatar, CALL_PUSH, CALL_CANCEL_PUSH, MESSAGE_PUSH };
+module.exports = { initPush, getPublicKey, sendPushToUser, isApnsConfigured, pushAvatar, userPushAvatar, CALL_PUSH, CALL_CANCEL_PUSH, MESSAGE_PUSH };
