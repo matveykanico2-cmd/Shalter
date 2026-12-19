@@ -1039,7 +1039,7 @@ export function Composer(props: Props) {
                 <Icon name="Clock" size={18} />
               </button>
             ) : null}
-            <EmojiButton onPick={insertEmoji} />
+            <EmojiButton inputRef={textarea} onPick={insertEmoji} />
           </div>
         )}
         {props.ai?.generating && !editing ? (
