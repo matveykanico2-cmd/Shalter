@@ -28,7 +28,7 @@ type Props = {
   /** Для системного чата сообщества: маршрут содержит подтверждение входа из профиля. */
   openPath?: string;
   /** Чат входит в сообщество — значок на аватаре открывает его панель (CommunityChildBadge). */
-  community?: { title: string; onOpen: () => void } | null;
+  community?: { title: string; onOpen: () => void } | null;\n  /** Режим массового выбора: нажатие выбирает строку вместо открытия чата. */\n  selected?: boolean;\n  onSelect?: () => void;
 };
 
 const SWIPE_ACTION_PX = 72;
@@ -162,7 +162,7 @@ export function ChatRow({ chat, meId, onMenu, onSwipe, community, openPath }: Pr
       }}
       aria-current={active ? "page" : undefined}
       ref={rowButton}
-      className={[styles.row, active ? styles.active : "", onMenu ? styles.withMore : ""].filter(Boolean).join(" ")}
+      className={[styles.row, active && !onSelect ? styles.active : "", selected ? styles.selected : "", onMenu ? styles.withMore : ""].filter(Boolean).join(" ")}
       draggable={false}
     >
       {chat.isSaved ? (
