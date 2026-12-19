@@ -23,7 +23,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k).then(() => k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== PRIVATE_MEDIA_CACHE).map((k) => caches.delete(k).then(() => k))))
       .then((removed) => self.clients.claim().then(() => removed))
       .then((removed) => {
         if (!removed.includes('shalter-v3')) return;
