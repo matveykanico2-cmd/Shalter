@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { ApiError } from "../../common/errors/api-error.js";
-import { assertPublicUrl, isFcmConfigured, push } from "../../legacy/legacy.js";
+import { assertPublicUrl, isApnsConfigured, isFcmConfigured, push } from "../../legacy/legacy.js";
 import type { SubscribeDto, SubscribeNativeDto, UnsubscribeDto } from "./model/schemas/push.schema.js";
 import { PushSubscriptionsRepository } from "./push-subscriptions.repository.js";
 
@@ -34,7 +34,7 @@ export class PushService {
   // и веб-подписки, — с endpoint «fcm:<токен>», так что вся отправка идёт через sendPushToUser.
   public subscribeNative(uid: string, { token, callUi }: SubscribeNativeDto) {
     this.subscriptions.add(uid, { endpoint: `fcm:${token}`, fcmToken: token, platform: "android", callUi });
-    return { ok: true, configured: isFcmConfigured() };
+    return { ok: true, configured: token.startsWith("apns:") ? isApnsConfigured() : isFcmConfigured() };
   }
 
   // Только своя подписка: иначе, узнав чужой endpoint (или токен FCM), можно
