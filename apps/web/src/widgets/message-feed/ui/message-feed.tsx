@@ -22,7 +22,6 @@ import { type ReportInfo, ReportMessage } from "@/entities/report";
 import { isServerModerator, type SelfUser } from "@/entities/session";
 import { openStoryViewer, type StoryGroup } from "@/entities/story";
 
-
 import { type CallKind, useStartCall } from "@/features/call";
 import { SponsoredMessage } from "@/features/chat-ads";
 import {
