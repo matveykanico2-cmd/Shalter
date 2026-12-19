@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 
 import { EMOJI_GROUPS } from "@/shared/lib/emoji-list";
 import { Icon } from "@/shared/ui";
@@ -40,6 +40,7 @@ export function EmojiButton({
   inputRef: { current: HTMLTextAreaElement | null };
 }) {
   const [open, setOpen] = useState(false);
+  const panelId = useId();
 
   const toggle = () => {
     if (open) {
@@ -62,13 +63,13 @@ export function EmojiButton({
         aria-label="Эмодзи"
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-controls="shalter-emoji-panel"
+        aria-controls={panelId}
         onClick={toggle}
       >
         <Icon name="Smile" size={20} />
       </button>
       {open ? (
-        <div id="shalter-emoji-panel" className={styles.dock} role="dialog" aria-label="Выбор эмодзи">
+        <div id={panelId} className={styles.dock} role="dialog" aria-label="Выбор эмодзи">
           <div className={styles.dockHeader}>
             <span>Эмодзи</span>
             <button type="button" className={styles.close} aria-label="Закрыть эмодзи и открыть клавиатуру" onClick={toggle}>
