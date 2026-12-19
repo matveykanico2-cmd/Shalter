@@ -173,6 +173,7 @@ export function ChatRow({ chat, meId, onMenu, onSwipe, community, openPath, sele
       className={[styles.row, active && !onSelect ? styles.active : "", selected ? styles.selected : "", onMenu ? styles.withMore : ""].filter(Boolean).join(" ")}
       draggable={false}
     >
+      {onSelect ? <span className={styles.selectionMark} aria-hidden="true"><Icon name={selected ? "CheckCircle2" : "Circle"} size={22} /></span> : null}
       {chat.isSaved ? (
         <span className={styles.saved}>
           <Icon name="Bookmark" size={24} />
