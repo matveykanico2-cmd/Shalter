@@ -204,7 +204,6 @@ export function TwoFactorSetupDialog({ onEnabled, onClose }: { onEnabled: () => 
         ) : (
           <>
             <p className={styles.hint}>Код отправлен в ваш чат с Shalter и придёт уведомлением. Если приложение открыто, код подставится сам. Код действует 5 минут.</p>
-            <p className={styles.hint}>Не видите код? Введите в поле номер телефона этого аккаунта — этого достаточно, чтобы включить.</p>
             <Button
               variant="secondary"
               disabled={resending}
