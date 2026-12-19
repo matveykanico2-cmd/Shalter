@@ -17,10 +17,9 @@ type Step = "method" | "cloud" | "loading" | "error" | "scan" | "recovery";
 
 /** Включение 2FA — openTwoFactorSetupDialog (components/twoFactorDialog.js). */
 export function TwoFactorSetupDialog({ onEnabled, onClose }: { onEnabled: () => void; onClose: () => void }) {
-  // Новую двухэтапную защиту настраиваем только облачным паролем. Ветки TOTP и
-  // кода из служебного чата остаются ниже лишь для совместимого отключения уже
-  // существующих аккаунтов; создать такую защиту из клиента больше нельзя.
-  const [step, setStep] = useState<Step>("cloud");
+  // Сервер поддерживает TOTP, код в чате Shalter и облачный пароль.
+  // Показываем выбор способа, чтобы настройка TOTP не была скрыта за недоступным шагом.
+  const [step, setStep] = useState<Step>("method");
   const [method, setMethod] = useState<TwoFactorMethod>("password");
   const [totp, setTotp] = useState<{ secret: string; uri: string } | null>(null);
   const [code, setCode] = useState("");
@@ -153,8 +152,11 @@ export function TwoFactorSetupDialog({ onEnabled, onClose }: { onEnabled: () => 
     body = (
       <>
         <p className={styles.hint}>
-          Этот пароль спросят при каждом входе с нового устройства — после обычного пароля. Забыть его нельзя: восстановления нет, поэтому придумайте подсказку.
+          Этот пароль спросят при каждом входе с нового устройства — после обычного пароля. Восстановления облачного пароля нет, поэтому придумайте подсказку.
         </p>
+        <Button variant="link" onClick={() => setStep("method")}>
+          Выбрать другой способ защиты
+        </Button>
         {cloudField("Облачный пароль", "password", { type: "password", autoComplete: "new-password", placeholder: "Не короче 6 знаков" })}
         {cloudField("Ещё раз", "repeat", { type: "password", autoComplete: "new-password" })}
         {cloudField("Подсказка (необязательно)", "hint", { type: "text", maxLength: 100, placeholder: "Её видно до входа" })}
