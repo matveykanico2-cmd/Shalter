@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { Button, Dialog, TextField } from "@/shared/ui";
 import { createSecureVault, deleteSecureVault, saveSecureVault, unlockSecureVault, type VaultNote } from "@/shared/lib/secure-vault";
+import { Button, Dialog, TextField } from "@/shared/ui";
 
 import styles from "./privacy.module.css";
 
