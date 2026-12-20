@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
-import { chatQueries, openDm, type ChatSummary } from "@/entities/chat";
+import { type ChatSummary, chatQueries, openDm } from "@/entities/chat";
 import type { SelfUser } from "@/entities/session";
 import type { Contact } from "@/entities/user";
 
