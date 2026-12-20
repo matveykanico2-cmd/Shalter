@@ -57,9 +57,10 @@
   inset: 0;
   /* Выше кнопки «новое сообщение» списка чатов (z-index 5), который остаётся под панелью. */
   z-index: 6;
-  overflow: auto;
+  /* Панель сама задаёт внутреннюю прокрутку (например, .settings .content).
+     Внешний scroll-контейнер прокручивал шапку поверх кнопок при scrollIntoView. */
+  overflow: hidden;
   margin: var(--panel-y) 0 var(--panel-y) var(--panel-x);
-  overflow: hidden auto;
   border: 1px solid var(--panel-border);
   border-radius: var(--panel-radius);
   background: var(--panel-bg);
