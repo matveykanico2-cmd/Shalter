@@ -2,6 +2,23 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { memo, type Ref, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 
+import { type CallKind, useStartCall } from "@/features/call";
+import { SponsoredMessage } from "@/features/chat-ads";
+import {
+  canPin,
+  isProtectedChat,
+  MessageMenus,
+  SelectionBar,
+  type Summaries,
+  useMessageActions,
+  useMessageMenu,
+  useMessageSelection,
+  useSummaries,
+} from "@/features/message-actions";
+import { closeStickerPack, Composer, findBuiltinPack, openBuiltinStickerPack, openStickerPack, openStickerPreview, outgoingSticker, type StickerPack, StickerPackDetail, stickerPackQueries, useSendMessage, useStickerView } from "@/features/send-message";
+import { useSuggestedPhoto } from "@/features/suggested-photo";
+import { ThreadPanel, type ThreadSource } from "@/features/thread";
+
 import { chatCache, type ChatMember, type ChatSummary, isChatAdmin, isChatModerator, type Typing } from "@/entities/chat";
 import {
   type AttachmentActions,
@@ -21,23 +38,6 @@ import {
 import { type ReportInfo, ReportMessage } from "@/entities/report";
 import { isServerModerator, type SelfUser } from "@/entities/session";
 import { openStoryViewer, type StoryGroup } from "@/entities/story";
-
-import { type CallKind, useStartCall } from "@/features/call";
-import { SponsoredMessage } from "@/features/chat-ads";
-import {
-  canPin,
-  isProtectedChat,
-  MessageMenus,
-  SelectionBar,
-  type Summaries,
-  useMessageActions,
-  useMessageMenu,
-  useMessageSelection,
-  useSummaries,
-} from "@/features/message-actions";
-import { closeStickerPack, Composer, findBuiltinPack, openBuiltinStickerPack, openStickerPack, openStickerPreview, outgoingSticker, type StickerPack, StickerPackDetail, stickerPackQueries, useSendMessage, useStickerView } from "@/features/send-message";
-import { useSuggestedPhoto } from "@/features/suggested-photo";
-import { ThreadPanel, type ThreadSource } from "@/features/thread";
 
 import { http } from "@/shared/api";
 import { DRAWN_STICKERS, renderSticker, type Sticker } from "@/shared/lib/anim";
