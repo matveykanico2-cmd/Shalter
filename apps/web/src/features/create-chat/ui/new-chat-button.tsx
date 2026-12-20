@@ -35,11 +35,12 @@ export function NewChatButton({ me, onNewCommunity, onNewBot }: { me: SelfUser; 
   const navigate = useNavigate();
   const open = async (chatId: string) => {
     const listKey = chatQueries.list().queryKey;
-    // The create endpoint returns the base chat, while the list endpoint returns
-    // enriched summaries. Load that canonical summary before navigating so a
-    // just-created group/channel is immediately discoverable in the sidebar.
     try {
+      // The detail endpoint returns the enriched summary needed by the sidebar.
       const card = await client.fetchQuery(chatQueries.card(chatId));
+      await client.refetchQueries({ queryKey: listKey }).catch(() => {});
+      // Reconcile after the list request: otherwise a stale /api/chats response
+      // can overwrite the newly-created item before the user sees it.
       client.setQueryData<ChatSummary[]>(listKey, (current) => {
         const existing = current ?? [];
         return existing.some((chat) => chat.id === card.chat.id)
@@ -49,7 +50,6 @@ export function NewChatButton({ me, onNewCommunity, onNewBot }: { me: SelfUser; 
     } catch {
       // Navigation still works if the summary endpoint is temporarily unavailable.
     }
-    await client.refetchQueries({ queryKey: listKey }).catch(() => {});
     void navigate(`/chat/${chatId}`);
   };
   const startDm = async (u: { id: string; name: string; avatarColor?: string | null }) => {
