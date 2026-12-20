@@ -42,7 +42,8 @@ async function sendApns(token, payload, options = {}) {
     return "skipped";
   }
   const isCall = payload?.kind === "call";
-  const aps = payload?.kind === "call-cancelled"
+  const isBackground = payload?.kind === "call-cancelled";
+  const aps = isBackground
     ? { "content-available": 1 }
     : {
         alert: { title: String(payload?.title || "Shalter").slice(0, 200), body: String(payload?.body || "").slice(0, 1000) },
@@ -57,6 +58,9 @@ async function sendApns(token, payload, options = {}) {
       ":path": `/3/device/${token}`,
       authorization: `bearer ${apnsAccessToken(config)}`,
       "apns-topic": config.bundleId,
+      // APNs requires an explicit push type on modern iOS. Cancellation is a
+      // silent background update; messages and incoming calls are alert pushes.
+      "apns-push-type": isBackground ? "background" : "alert",
       "apns-priority": isCall ? "10" : "5",
       "apns-expiration": String(Math.floor(Date.now() / 1000) + Number(options.TTL || 86400)),
       "content-type": "application/json",
@@ -70,7 +74,7 @@ async function sendApns(token, payload, options = {}) {
         client.close();
         const status = Number(headers[":status"] || 500);
         if (status === 200) return resolve("sent");
-        if (status === 400 || status === 410) return resolve("gone");
+        if (status === 410 || (status === 400 && /BadDeviceToken|DeviceTokenNotForTopic/.test(response))) return resolve("gone");
         reject(new Error(`APNs ${status}: ${response || "ошибка"}`));
       });
     });
