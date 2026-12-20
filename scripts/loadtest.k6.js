@@ -5,7 +5,10 @@ import { Counter, Trend } from "k6/metrics";
 
 const BASE = (__ENV.BASE || "http://localhost:3000").replace(/\/+$/, "");
 const WS_BASE = BASE.replace(/^http/, "ws");
-const PEAK = Number(__ENV.PEAK || 10000000);
+const PEAK = Number(__ENV.PEAK || 100);
+if (!Number.isSafeInteger(PEAK) || PEAK < 1 || PEAK > 10000) {
+  throw new Error("PEAK должен быть целым числом от 1 до 10000; начните с 25–100 и повышайте постепенно.");
+}
 
 const sendLatency = new Trend("shalter_send_message_ms", true);
 const wsDelivered = new Counter("shalter_ws_events");
@@ -17,7 +20,7 @@ export const options = {
       executor: "ramping-vus",
       startVUs: 0,
       stages: [
-        { duration: "1m", target: Math.round(PEAK * 1125) },
+        { duration: "1m", target: Math.max(1, Math.round(PEAK / 4)) },
         { duration: "2m", target: PEAK },
         { duration: "3m", target: PEAK },
         { duration: "1m", target: 0 },
@@ -28,7 +31,7 @@ export const options = {
   thresholds: {
     http_req_duration: ["p(95)<800"],
     http_req_failed: ["rate<0.01"],
-    shalter_send_message_ms: ["p(95)<100000000"],
+    shalter_send_message_ms: ["p(95)<1000"],
   },
 };
 
