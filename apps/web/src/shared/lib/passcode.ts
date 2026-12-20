@@ -7,6 +7,11 @@ const V2_SALT_KEY = "shalter_passcode_salt_v2";
 const ITERATIONS = 310_000;
 
 const toHex = (buf: ArrayBuffer) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+const toArrayBuffer = (bytes: Uint8Array): ArrayBuffer => {
+  const buffer = new ArrayBuffer(bytes.byteLength);
+  new Uint8Array(buffer).set(bytes);
+  return buffer;
+};
 const fromHex = (value: string) => {
   if (!/^(?:[0-9a-f]{2})+$/i.test(value)) return null;
   return Uint8Array.from(value.match(/.{2}/g) ?? [], (part) => Number.parseInt(part, 16));
@@ -18,7 +23,7 @@ async function legacyHash(code: string, salt: string) {
 
 async function deriveHash(code: string, salt: Uint8Array) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: ITERATIONS }, key, 256);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: toArrayBuffer(salt), iterations: ITERATIONS }, key, 256);
   return toHex(bits);
 }
 
@@ -35,7 +40,7 @@ const equalHex = (a: string, b: string) => {
   const right = fromHex(b);
   if (!left || !right || left.length !== right.length) return false;
   let diff = 0;
-  for (let i = 0; i < left.length; i++) diff |= left[i] ^ right[i];
+  for (let i = 0; i < left.length; i++) diff |= (left[i] ?? 0) ^ (right[i] ?? 0);
   return diff === 0;
 };
 
