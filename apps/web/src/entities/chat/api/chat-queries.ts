@@ -19,7 +19,8 @@ export const chatQueries = {
         const cached = client.getQueryData<ChatSummary[]>([...baseKey, "list"]);
         if (!cached?.length) return chats;
         const cachedById = new Map(cached.map((chat) => [chat.id, chat]));
-        return chats.map((chat) => {
+        const incomingIds = new Set(chats.map((chat) => chat.id));
+        const merged = chats.map((chat) => {
           const previous = cachedById.get(chat.id);
           const previousAt = previous?.lastMessage?.createdAt ?? "";
           const incomingAt = chat.lastMessage?.createdAt ?? "";
@@ -27,6 +28,17 @@ export const chatQueries = {
             ? { ...chat, lastMessage: previous.lastMessage }
             : chat;
         });
+        // A newly-created group/channel can become visible in the detail endpoint
+        // before the list endpoint's membership/index snapshot catches up. Keep
+        // that recent cached row discoverable during this short propagation window.
+        // Deleted chats are removed from the cache by chat:deleted before this runs.
+        const recentCutoff = Date.now() - 10 * 60_000;
+        const pending = cached.filter((chat) => {
+          if (incomingIds.has(chat.id)) return false;
+          const createdAt = Date.parse(chat.createdAt);
+          return Number.isFinite(createdAt) && createdAt >= recentCutoff;
+        });
+        return pending.length ? [...pending, ...merged] : merged;
       },
       staleTime: 60_000,
       gcTime: 15 * 60_000,
