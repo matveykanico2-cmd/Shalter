@@ -47,7 +47,7 @@ const equalHex = (a: string, b: string) => {
 export const hasPasscode = () => !!(read(V2_HASH_KEY) || read(HASH_KEY));
 
 export async function setPasscode(code: string) {
-  if (!/^\\d{4,12}$/.test(code)) throw new Error("Код-пароль должен содержать от 4 до 12 цифр");
+  if (!/^\d{4,12}$/.test(code)) throw new Error("Код-пароль должен содержать от 4 до 12 цифр");
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const saltHex = toHex(salt.buffer);
   const hash = await deriveHash(code, salt);
