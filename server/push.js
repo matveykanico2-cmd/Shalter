@@ -21,7 +21,11 @@ function apnsConfig() {
   };
 }
 
-function isApnsConfigured() {\n  return !!apnsConfig();\n}\n\nfunction apnsAccessToken(config) {
+function isApnsConfigured() {
+  return !!apnsConfig();
+}
+
+function apnsAccessToken(config) {
   if (apnsJwt && apnsJwt.expiresAt > Date.now() + 60_000) return apnsJwt.value;
   const header = Buffer.from(JSON.stringify({ alg: "ES256", kid: config.keyId })).toString("base64url");
   const body = Buffer.from(JSON.stringify({ iss: config.teamId, iat: Math.floor(Date.now() / 1000) })).toString("base64url");
