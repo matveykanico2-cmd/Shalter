@@ -9,9 +9,9 @@ import { ws } from "@/shared/api";
 import { clearCache } from "@/shared/lib/local-cache";
 import { hasPasscode } from "@/shared/lib/passcode";
 import { passkeysSupported } from "@/shared/lib/passkey";
-import { hasSecureVault } from "@/shared/lib/secure-vault";
 import { plural } from "@/shared/lib/presence";
-import { ChoiceDialog, SettingsButton, SettingsPage, SettingsRow, SettingsSection, askConfirm, toast, useSettingsSubpage } from "@/shared/ui";
+import { hasSecureVault } from "@/shared/lib/secure-vault";
+import { askConfirm, ChoiceDialog, SettingsButton, SettingsPage, SettingsRow, SettingsSection, toast, useSettingsSubpage } from "@/shared/ui";
 
 import { deleteAccount, privacyQueries, type TwoFactorStatus } from "../api/privacy-settings";
 import { levelLabel, PRIVACY_RULES, type PrivacyRule } from "../config/privacy-rules";
