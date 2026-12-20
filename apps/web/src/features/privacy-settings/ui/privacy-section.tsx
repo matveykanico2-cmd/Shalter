@@ -19,8 +19,8 @@ import { exportMyData } from "../lib/export-data";
 
 import { ChangeEmailDialog, ChangePasswordDialog, DeleteAccountDialog } from "./credentials-dialog";
 import { RemovePasscodeDialog, SetPasscodeDialog } from "./passcode-dialog";
-import { SecureVaultDialog } from "./secure-vault-dialog";
 import { BlockedPage, PasskeysPage, RulePage } from "./privacy-pages";
+import { SecureVaultDialog } from "./secure-vault-dialog";
 import { TwoFactorDisableDialog, TwoFactorSetupDialog } from "./two-factor-dialog";
 
 type Sub = { title: string; rule: PrivacyRule } | { title: "Заблокированные"; blocked: true } | { title: "Ключи доступа"; passkeys: true };
