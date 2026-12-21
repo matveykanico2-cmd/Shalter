@@ -94,8 +94,8 @@ export function mediaItem(a: Attachment, m: Pick<Message, "id">): Omit<MediaItem
   // Browsers and Android WebView still cannot decode HEIC/HEIF consistently. The
   // server-generated JPEG thumbnail is the playable/viewable rendition; keep the
   // original separately for an explicit download.
-  const imagePath = `${a.name ?? ""} ${a.url ?? ""}`.split("?")[0]!.toLowerCase();
-  const needsBrowserPreview = /image\/hei[cf]/i.test(a.mimeType ?? "") || /\\.(heic|heif)(?:$|\\s)/.test(imagePath);
+  const imagePath = `${a.name ?? ""} ${a.url ?? ""}`.toLowerCase();
+  const needsBrowserPreview = /image\/hei[cf]/i.test(a.mimeType ?? "") || /\.(heic|heif)(?:[?#\\s]|$)/.test(imagePath);
   if (needsBrowserPreview && a.thumbUrl) {
     return { kind: "image", url: a.thumbUrl, name: a.name, thumbUrl: a.thumbUrl, originalUrl: a.url, messageId: m.id };
   }
