@@ -9,6 +9,8 @@ import type { Attachment } from "../../model/attachment";
 import styles from "./attachments.module.css";
 import { MediaTile } from "./media-tile";
 
+const IMAGE_LOAD_TIMEOUT_MS = 20_000;
+
 type Props = { attachment: Attachment; pendingUpload?: boolean; inAlbum?: boolean; priority?: boolean; onOpen?: () => void; onDoubleTap?: (at: { x: number; y: number }) => void };
 
 /**
@@ -30,6 +32,17 @@ function ImageTile({ attachment: a, pendingUpload = false, inAlbum, priority = f
   const [attempt, setAttempt] = useState({ index: 0, bust: "" });
   const [loaded, setLoaded] = useState(false);
   const failed = !processing && attempt.index >= sources.length;
+
+  // Some Android WebViews never dispatch load/error for a stalled request. Convert
+  // that state into the same retryable error UI used for HTTP/decode failures.
+  useEffect(() => {
+    if (processing || loaded || failed || pendingUpload || !sources.length) return;
+    const timer = window.setTimeout(() => {
+      notifyMediaError(a.name, "фото");
+      setAttempt((state) => ({ ...state, index: sources.length }));
+    }, IMAGE_LOAD_TIMEOUT_MS);
+    return () => window.clearTimeout(timer);
+  }, [a.name, failed, loaded, pendingUpload, processing, sources.length, attempt.index, attempt.bust]);
 
   const retry = (e?: MouseEvent) => {
     e?.stopPropagation();
