@@ -28,6 +28,15 @@ function failMedia(el: HTMLMediaElement) {
 }
 
 describe("медиа, которое не загрузилось, — «Повторить», а не вечная кнопка", () => {
+  it("фото: свежая обработка ждёт превью, устаревшая открывает оригинал", () => {
+    const a: Attachment = { kind: "image", url: "/uploads/heic-original.heic", previewPending: true };
+    const { container, rerender } = render(<ImageAttachment attachment={a} sentAt={new Date().toISOString()} />);
+    expect(screen.getByText("Обрабатываем фото…")).toBeTruthy();
+    rerender(<ImageAttachment attachment={a} sentAt={new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString()} />);
+    expect(screen.queryByText("Обрабатываем фото…")).toBeNull();
+    expect(container.querySelector("img")?.getAttribute("src")).toBe("/uploads/heic-original.heic");
+  });
+
   it("фото в истории использует lazy loading и низкий приоритет по умолчанию", () => {
     const a: Attachment = { kind: "image", url: "/uploads/lazy.jpg" };
     const { container } = render(<ImageAttachment attachment={a} />);
