@@ -65,6 +65,18 @@ export function MediaViewer({ items, index, canDownload = true, onClose }: Props
   const gestureAt = useRef(0);
   const item = items[at];
 
+  // Initial media requests can stall before browsers emit waiting/stalled. Start a
+  // bounded watchdog as soon as a video source is mounted; normal readiness clears it.
+  useEffect(() => {
+    if (!item || item.kind !== "video" || load !== "loading") return;
+    stallTimer.current = setTimeout(() => {
+      const video = media.current;
+      if (video && video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) setLoad("failed");
+      stallTimer.current = null;
+    }, MEDIA_STALL_TIMEOUT_MS);
+    return clearStallTimer;
+  }, [at, attempt, item?.kind, load]);
+
   // Единый прогресс видео в просмотрщике: синхронизируется с реальным media element.
   useEffect(() => {
     const el = media.current;
