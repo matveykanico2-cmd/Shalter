@@ -68,7 +68,7 @@ export function MediaViewer({ items, index, canDownload = true, onClose }: Props
   // Initial media requests can stall before browsers emit waiting/stalled. Start a
   // bounded watchdog as soon as a video source is mounted; normal readiness clears it.
   useEffect(() => {
-    if (!item || item.kind !== "video" || load !== "loading") return;
+    if (!item || item.kind !== "video" || load !== "loading" || stallTimer.current) return;
     stallTimer.current = setTimeout(() => {
       const video = media.current;
       if (video && video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) setLoad("failed");
