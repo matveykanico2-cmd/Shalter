@@ -13,6 +13,7 @@ const VIDEO_MAX_H = 420;
 // потерялась (до очереди в базе обработка жила в памяти и пропадала при перезапуске):
 // показываем обычное видео — открывается оригинал, — а не вечный индикатор.
 const PENDING_MAX_MS = 60 * 60 * 1000;
+const VIDEO_FRAME_TIMEOUT_MS = 20_000;
 
 type Props = {
   attachment: Attachment;
@@ -47,6 +48,15 @@ function VideoTile({ attachment: a, messageId, sentAt, pendingUpload = false, in
   // «Повторить» вместо пустого чёрного прямоугольника и значка браузера «видео не открывается».
   const [frameFailed, setFrameFailed] = useState(false);
   const [bust, setBust] = useState("");
+
+  // Медиа без обложки обязано запросить первый кадр. preload="none" оставлял
+  // такую плитку чёрной навсегда, потому что браузер не начинал читать видео.
+  // Ограничиваем ожидание, чтобы недоступный источник не крутил спиннер бесконечно.
+  useEffect(() => {
+    if (frameReady || frameFailed || pendingUpload) return;
+    const timer = window.setTimeout(() => setFrameFailed(true), VIDEO_FRAME_TIMEOUT_MS);
+    return () => window.clearTimeout(timer);
+  }, [bust, frameReady, frameFailed, pendingUpload, posterBroken, item.thumbUrl]);
   const sentMs = sentAt ? Date.parse(sentAt) : NaN;
   const [now, setNow] = useState(() => Date.now());
   // Таймер снимает «обрабатывается» сам, даже если сообщение больше не перерисовывается.
@@ -106,7 +116,7 @@ function VideoTile({ attachment: a, messageId, sentAt, pendingUpload = false, in
           src={frameSrc.includes("#") ? frameSrc : `${frameSrc.startsWith("blob:") ? frameSrc : withBust(frameSrc, bust)}#t=0.1`}
           // Не открываем десятки metadata-запросов для скрытых ячеек альбома.
           // Для приоритетных/одиночных видео оставляем быстрый первый кадр.
-          preload={priority ? "auto" : "none"}
+          preload={priority || !item.thumbUrl ? "auto" : "none"}
           muted
           playsInline
           onLoadedMetadata={() => {
