@@ -162,7 +162,7 @@ describe("медиа, которое не загрузилось, — «Повт
   it("видео без обложки в альбоме загружает первый кадр, чтобы не оставаться чёрным", () => {
     const attachment: Attachment = { kind: "video", url: "/uploads/album.mp4" };
     const { container } = render(<VideoAttachment attachment={attachment} messageId="m1" inAlbum priority={false} />);
-    expect(container.querySelector("video")?.getAttribute("preload")).toBe("auto");
+    expect(container.querySelector("video")?.getAttribute("preload")).toBe("metadata");
   });
 
   it("видео: «обрабатывается» у старого сообщения — обычная кнопка, у свежего — индикатор", () => {
