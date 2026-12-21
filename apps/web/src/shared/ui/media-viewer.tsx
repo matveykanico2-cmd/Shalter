@@ -58,7 +58,10 @@ export function MediaViewer({ items, index, canDownload = true, onClose }: Props
     if (stallTimer.current) clearTimeout(stallTimer.current);
     stallTimer.current = null;
   };
-  useEffect(() => clearStallTimer, []);
+  useEffect(() => () => {
+    if (stallTimer.current) clearTimeout(stallTimer.current);
+    stallTimer.current = null;
+  }, []);
   const gestureAt = useRef(0);
   const item = items[at];
 
