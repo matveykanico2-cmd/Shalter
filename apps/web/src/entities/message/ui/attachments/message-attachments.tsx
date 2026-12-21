@@ -61,7 +61,7 @@ export function MessageAttachments({ message, meId, nameOf, userOf, actions, can
       a.kind === "video" ? (
         <VideoAttachment attachment={a} messageId={message.id} sentAt={message.createdAt} pendingUpload={!!message.pending} inAlbum={inAlbum} priority={priority} onOpen={() => onOpenMedia?.(a.url!)} onDoubleTap={onDoubleTap} />
       ) : (
-        <ImageAttachment attachment={a} pendingUpload={!!message.pending} inAlbum={inAlbum} priority={priority} onOpen={() => onOpenMedia?.(a.url!)} onDoubleTap={onDoubleTap} />
+        <ImageAttachment attachment={a} sentAt={message.createdAt} pendingUpload={!!message.pending} inAlbum={inAlbum} priority={priority} onOpen={() => onOpenMedia?.(a.url!)} onDoubleTap={onDoubleTap} />
       );
     return tapToLoad ? (
       <TapToLoad key={`${message.id}:${i}:${a.url ?? a.thumbUrl ?? ""}:${a.spoiler ? 1 : 0}`} kind={a.kind === "video" ? "video" : "image"}>
