@@ -56,7 +56,7 @@ function VideoTile({ attachment: a, messageId, sentAt, pendingUpload = false, in
     if (frameReady || frameFailed || pendingUpload || (!priority && item.thumbUrl && !posterBroken)) return;
     const timer = window.setTimeout(() => setFrameFailed(true), VIDEO_FRAME_TIMEOUT_MS);
     return () => window.clearTimeout(timer);
-  }, [bust, frameReady, frameFailed, pendingUpload, posterBroken, item.thumbUrl]);
+  }, [bust, frameReady, frameFailed, pendingUpload, posterBroken, priority, item.thumbUrl]);
   const sentMs = sentAt ? Date.parse(sentAt) : NaN;
   const [now, setNow] = useState(() => Date.now());
   // Таймер снимает «обрабатывается» сам, даже если сообщение больше не перерисовывается.
