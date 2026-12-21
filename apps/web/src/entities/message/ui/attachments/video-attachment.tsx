@@ -53,7 +53,7 @@ function VideoTile({ attachment: a, messageId, sentAt, pendingUpload = false, in
   // такую плитку чёрной навсегда, потому что браузер не начинал читать видео.
   // Ограничиваем ожидание, чтобы недоступный источник не крутил спиннер бесконечно.
   useEffect(() => {
-    if (frameReady || frameFailed || pendingUpload) return;
+    if (frameReady || frameFailed || pendingUpload || (!priority && item.thumbUrl && !posterBroken)) return;
     const timer = window.setTimeout(() => setFrameFailed(true), VIDEO_FRAME_TIMEOUT_MS);
     return () => window.clearTimeout(timer);
   }, [bust, frameReady, frameFailed, pendingUpload, posterBroken, item.thumbUrl]);
