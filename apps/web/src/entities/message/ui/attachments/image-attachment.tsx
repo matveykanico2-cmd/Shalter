@@ -55,7 +55,7 @@ function ImageTile({ attachment: a, sentAt, pendingUpload = false, inAlbum, prio
       setAttempt((state) => ({ ...state, index: sources.length }));
     }, IMAGE_LOAD_TIMEOUT_MS);
     return () => window.clearTimeout(timer);
-  }, [a.name, failed, loaded, pendingUpload, processing, sources.length, attempt.index, attempt.bust]);
+  }, [a.name, attempt.bust, attempt.index, failed, loaded, pendingUpload, priority, processing, sources.length]);
 
   const retry = (e?: MouseEvent) => {
     e?.stopPropagation();
