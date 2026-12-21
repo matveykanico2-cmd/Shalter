@@ -38,6 +38,8 @@ describe("вложения: подписи (attachments.js)", () => {
     const item = mediaItem({ kind: "video", url: "/uploads/orig", previewUrl: "/uploads/small", posterUrl: "/uploads/poster" }, { id: "m_1" });
     expect(item).toMatchObject({ url: "/uploads/small", originalUrl: "/uploads/orig", fallbackUrl: "/uploads/orig", thumbUrl: "/uploads/poster" });
     expect(mediaItem({ kind: "image", url: "/uploads/i", thumbUrl: "/uploads/t" }, { id: "m_1" })).toMatchObject({ url: "/uploads/i", thumbUrl: "/uploads/t" });
+    expect(mediaItem({ kind: "image", url: "/uploads/photo.heic", thumbUrl: "/uploads/photo.jpg", mimeType: "image/heic" }, { id: "m_1" })).toMatchObject({ url: "/uploads/photo.jpg", originalUrl: "/uploads/photo.heic" });
+    expect(mediaItem({ kind: "image", url: "/uploads/photo.heif", thumbUrl: "/uploads/photo.jpg" }, { id: "m_1" })).toMatchObject({ url: "/uploads/photo.jpg", originalUrl: "/uploads/photo.heif" });
   });
 });
 
