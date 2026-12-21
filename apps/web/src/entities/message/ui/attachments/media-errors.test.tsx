@@ -177,6 +177,15 @@ describe("медиа, которое не загрузилось, — «Повт
     expect(container.querySelector("video")?.getAttribute("src")).toContain("/uploads/preview.mp4");
   });
 
+  it("просмотрщик не оставляет видео в вечной начальной загрузке", () => {
+    vi.useFakeTimers();
+    render(<MediaViewer items={[{ kind: "video", url: "/uploads/stalled-viewer.mp4" }]} index={0} onClose={() => {}} />);
+    expect(screen.getByText("Загрузка видео…")).toBeTruthy();
+    act(() => vi.advanceTimersByTime(20_000));
+    expect(screen.getByText("Не удалось загрузить")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Повторить" })).toBeTruthy();
+  });
+
   it("просмотр видео: повтор снова пробует оба источника и сохраняет подписанную ссылку", () => {
     const preview = "/uploads/preview.mp4?signature=preview";
     const original = "/uploads/original.mov?signature=original";
