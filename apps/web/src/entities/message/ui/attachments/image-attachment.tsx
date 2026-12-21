@@ -10,8 +10,9 @@ import styles from "./attachments.module.css";
 import { MediaTile } from "./media-tile";
 
 const IMAGE_LOAD_TIMEOUT_MS = 20_000;
+const PREVIEW_PENDING_MAX_MS = 60 * 60 * 1000;
 
-type Props = { attachment: Attachment; pendingUpload?: boolean; inAlbum?: boolean; priority?: boolean; onOpen?: () => void; onDoubleTap?: (at: { x: number; y: number }) => void };
+type Props = { attachment: Attachment; sentAt?: string; pendingUpload?: boolean; inAlbum?: boolean; priority?: boolean; onOpen?: () => void; onDoubleTap?: (at: { x: number; y: number }) => void };
 
 /**
  * Фото с запасными адресами (resilientImage в attachments.js): сначала миниатюра, потом
@@ -24,10 +25,22 @@ export function ImageAttachment(props: Props) {
   return <ImageTile key={JSON.stringify([url, thumbUrl, previewPending, props.attachment.spoiler])} {...props} />;
 }
 
-function ImageTile({ attachment: a, pendingUpload = false, inAlbum, priority = false, onOpen, onDoubleTap }: Props) {
+function ImageTile({ attachment: a, sentAt, pendingUpload = false, inAlbum, priority = false, onOpen, onDoubleTap }: Props) {
+  const sentMs = sentAt ? Date.parse(sentAt) : NaN;
+  const [now, setNow] = useState(() => Date.now());
+  // Preview jobs can be lost during a server restart. Do not keep a photo in
+  // "processing" forever: after an hour (or without a usable timestamp), try its original.
+  useEffect(() => {
+    if (!a.previewPending || !Number.isFinite(sentMs)) return;
+    const remaining = sentMs + PREVIEW_PENDING_MAX_MS - Date.now();
+    if (remaining <= 0) return;
+    const timer = window.setTimeout(() => setNow(Date.now()), remaining);
+    return () => window.clearTimeout(timer);
+  }, [a.previewPending, sentMs]);
+  const previewPending = a.previewPending === true && Number.isFinite(sentMs) && now - sentMs <= PREVIEW_PENDING_MAX_MS;
   // Пока worker делает превью (в том числе для HEIC с iPhone), исходник может быть
   // недоступен для браузера. Не показываем битую иконку — дождёмся thumbUrl из WS.
-  const processing = a.previewPending === true && !a.thumbUrl;
+  const processing = previewPending && !a.thumbUrl;
   const sources = processing ? [] : [...new Set([a.thumbUrl, a.url].filter((u): u is string => !!u))];
   const [attempt, setAttempt] = useState({ index: 0, bust: "" });
   const [loaded, setLoaded] = useState(false);
