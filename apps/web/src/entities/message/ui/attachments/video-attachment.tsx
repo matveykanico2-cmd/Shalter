@@ -116,12 +116,18 @@ function VideoTile({ attachment: a, messageId, sentAt, pendingUpload = false, in
           src={frameSrc.includes("#") ? frameSrc : `${frameSrc.startsWith("blob:") ? frameSrc : withBust(frameSrc, bust)}#t=0.1`}
           // Не открываем десятки metadata-запросов для скрытых ячеек альбома.
           // Для приоритетных/одиночных видео оставляем быстрый первый кадр.
-          preload={priority || !item.thumbUrl ? "auto" : "none"}
+          preload={priority ? "auto" : item.thumbUrl ? "none" : "metadata"}
           muted
           playsInline
-          onLoadedMetadata={() => {
-            // Parent dimensions are intentionally immutable while this row is mounted.
-            // The video itself uses object-fit: contain inside the reserved tile.
+          onLoadedMetadata={(event) => {
+            // Ask the browser for one frame when no server poster exists, without
+            // preloading the entire clip in every lazy album cell.
+            const video = event.currentTarget;
+            try {
+              video.currentTime = Math.min(0.1, Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0.1);
+            } catch {
+              // The #t=0.1 fragment remains a second way to request the first frame.
+            }
           }}
           onLoadedData={() => setFrameReady(true)}
           onSeeked={() => setFrameReady(true)}
