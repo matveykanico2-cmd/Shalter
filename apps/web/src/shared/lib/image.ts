@@ -28,37 +28,58 @@ export function fileToImageDataUrl(file: File, maxSize = 256, mime = "image/jpeg
  */
 export async function blurThumb(file: File, timeoutMs = 3000): Promise<{ blur: string; width: number; height: number }> {
   const url = URL.createObjectURL(file);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let source: HTMLImageElement | HTMLVideoElement | null = null;
   try {
     const src = await new Promise<HTMLImageElement | HTMLVideoElement>((resolve, reject) => {
-      // Кадр не достался (кодек, обрыв) — пост уйдёт без миниатюры, а не повиснет.
-      setTimeout(() => reject(new Error("Не удалось прочитать кадр")), timeoutMs);
+      timer = window.setTimeout(() => reject(new Error("Не удалось прочитать кадр")), timeoutMs);
       if (file.type.startsWith("video/")) {
-        const v = document.createElement("video");
-        v.muted = true;
-        v.playsInline = true;
-        v.preload = "auto";
-        v.onloadeddata = () => {
-          v.currentTime = Math.min(1, (v.duration || 2) / 2);
+        const video = document.createElement("video");
+        source = video;
+        video.muted = true;
+        video.playsInline = true;
+        video.preload = "auto";
+        video.onloadeddata = () => {
+          try {
+            video.currentTime = Math.min(1, (video.duration || 2) / 2);
+          } catch {
+            reject(new Error("Не удалось прочитать кадр"));
+          }
         };
-        v.onseeked = () => resolve(v);
-        v.onerror = reject;
-        v.src = url;
+        video.onseeked = () => resolve(video);
+        video.onerror = () => reject(new Error("Не удалось прочитать видео"));
+        video.src = url;
       } else {
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = reject;
-        img.src = url;
+        const image = new Image();
+        source = image;
+        image.onload = () => resolve(image);
+        image.onerror = () => reject(new Error("Не удалось прочитать изображение"));
+        image.src = url;
       }
     });
     const w = src instanceof HTMLVideoElement ? src.videoWidth : src.naturalWidth;
     const h = src instanceof HTMLVideoElement ? src.videoHeight : src.naturalHeight;
+    if (!w || !h) throw new Error("Медиа не содержит изображения");
     const k = 24 / Math.max(w, h);
-    const c = document.createElement("canvas");
-    c.width = Math.max(1, Math.round(w * k));
-    c.height = Math.max(1, Math.round(h * k));
-    c.getContext("2d")?.drawImage(src, 0, 0, c.width, c.height);
-    return { blur: c.toDataURL("image/jpeg", 0.6), width: w, height: h };
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(w * k));
+    canvas.height = Math.max(1, Math.round(h * k));
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas недоступен");
+    context.drawImage(src, 0, 0, canvas.width, canvas.height);
+    return { blur: canvas.toDataURL("image/jpeg", 0.6), width: w, height: h };
   } finally {
+    if (timer !== undefined) window.clearTimeout(timer);
+    if (source) {
+      source.onload = null;
+      source.onerror = null;
+      if (source instanceof HTMLVideoElement) {
+        source.onloadeddata = null;
+        source.onseeked = null;
+      }
+      source.removeAttribute("src");
+      if (source instanceof HTMLVideoElement) source.load();
+    }
     URL.revokeObjectURL(url);
   }
 }
@@ -90,38 +111,54 @@ export function videoPosterDataUrl(file: File, maxSize = 256): Promise<string> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const video = document.createElement("video");
+    let settled = false;
+    const cleanup = () => {
+      window.clearTimeout(timeout);
+      video.onloadeddata = null;
+      video.onseeked = null;
+      video.onerror = null;
+      video.removeAttribute("src");
+      video.load();
+      URL.revokeObjectURL(url);
+    };
+    const fail = (message: string) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(new Error(message));
+    };
+    const timeout = window.setTimeout(() => fail("Не удалось получить первый кадр"), 15_000);
     video.muted = true;
     video.playsInline = true;
     video.preload = "metadata";
-    let done = false;
-    const fail = (msg: string) => {
-      if (done) return;
-      done = true;
-      window.clearTimeout(timeout);
-      URL.revokeObjectURL(url);
-      reject(new Error(msg));
-    };
-    const timeout = window.setTimeout(() => fail("Не удалось получить первый кадр"), 4000);
     video.onerror = () => fail("Не удалось прочитать видео");
     video.onloadeddata = () => {
-      video.currentTime = Math.min(0.25, (video.duration || 1) / 4);
+      try {
+        video.currentTime = Math.min(0.25, (video.duration || 1) / 4);
+      } catch {
+        fail("Не удалось прочитать кадр из видео");
+      }
     };
     video.onseeked = () => {
-      const w0 = video.videoWidth;
-      const h0 = video.videoHeight;
-      if (!w0 || !h0) return fail("Видео без изображения");
-      const scale = Math.min(1, maxSize / Math.max(w0, h0));
+      if (settled) return;
+      const width = video.videoWidth;
+      const height = video.videoHeight;
+      if (!width || !height) return fail("Видео без изображения");
+      const scale = Math.min(1, maxSize / Math.max(width, height));
       const canvas = document.createElement("canvas");
-      canvas.width = Math.round(w0 * scale);
-      canvas.height = Math.round(h0 * scale);
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return fail("Не удалось получить кадр из видео");
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-      if (done) return;
-      done = true;
-      window.clearTimeout(timeout);
-      URL.revokeObjectURL(url);
-      resolve(canvas.toDataURL("image/jpeg", 0.85));
+      canvas.width = Math.round(width * scale);
+      canvas.height = Math.round(height * scale);
+      const context = canvas.getContext("2d");
+      if (!context) return fail("Не удалось получить кадр из видео");
+      try {
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const poster = canvas.toDataURL("image/jpeg", 0.85);
+        settled = true;
+        cleanup();
+        resolve(poster);
+      } catch {
+        fail("Не удалось создать обложку видео");
+      }
     };
     video.src = url;
   });
@@ -132,17 +169,26 @@ export function mediaDuration(file: File, tag: "audio" | "video" = "audio"): Pro
   return new Promise((resolve) => {
     const probe = document.createElement(tag);
     const url = URL.createObjectURL(file);
-    let done = false;
-    const finish = (v: number | undefined) => {
-      if (done) return;
-      done = true;
+    let settled = false;
+    const cleanup = () => {
+      window.clearTimeout(timer);
+      probe.onloadedmetadata = null;
+      probe.onerror = null;
+      probe.removeAttribute("src");
+      if (probe instanceof HTMLVideoElement) probe.load();
+      else if (probe instanceof HTMLAudioElement) probe.load();
       URL.revokeObjectURL(url);
-      resolve(v);
     };
+    const finish = (duration: number | undefined) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve(duration !== undefined && Number.isFinite(duration) && duration > 0 ? duration : undefined);
+    };
+    const timer = window.setTimeout(() => finish(undefined), 5000);
     probe.preload = "metadata";
-    probe.onloadedmetadata = () => finish(Number.isFinite(probe.duration) ? probe.duration : undefined);
+    probe.onloadedmetadata = () => finish(probe.duration);
     probe.onerror = () => finish(undefined);
-    setTimeout(() => finish(undefined), 5000);
     probe.src = url;
   });
 }
