@@ -50,7 +50,7 @@ export function VideoNotePlayer({ attachment: a, message, senderName }: { attach
         ref={video}
         className={styles.videoNoteVideo}
         src={`${a.previewUrl ?? a.url}#t=0.001`}
-        poster={a.thumbUrl}
+        poster={a.posterUrl ?? a.thumbUrl}
         playsInline
         preload={a.thumbUrl ? "none" : "metadata"}
         hidden={failed}
