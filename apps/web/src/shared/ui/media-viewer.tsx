@@ -54,10 +54,10 @@ export function MediaViewer({ items, index, canDownload = true, onClose }: Props
   const [view, setView] = useState({ scale: 1, tx: 0, ty: 0 });
   const media = useRef<HTMLImageElement & HTMLVideoElement>(null);
   const stallTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const clearStallTimer = () => {
+  const clearStallTimer = useCallback(() => {
     if (stallTimer.current) clearTimeout(stallTimer.current);
     stallTimer.current = null;
-  };
+  }, []);
   useEffect(() => () => {
     if (stallTimer.current) clearTimeout(stallTimer.current);
     stallTimer.current = null;
@@ -75,7 +75,7 @@ export function MediaViewer({ items, index, canDownload = true, onClose }: Props
       stallTimer.current = null;
     }, MEDIA_STALL_TIMEOUT_MS);
     return clearStallTimer;
-  }, [at, attempt, item?.kind, load]);
+  }, [at, attempt, clearStallTimer, item?.kind, load]);
 
   // Единый прогресс видео в просмотрщике: синхронизируется с реальным media element.
   useEffect(() => {
@@ -129,7 +129,7 @@ export function MediaViewer({ items, index, canDownload = true, onClose }: Props
       setAttempt(0);
       setView({ scale: 1, tx: 0, ty: 0 });
     },
-    [at, items.length]
+    [at, clearStallTimer, items.length]
   );
 
   useEffect(() => {
