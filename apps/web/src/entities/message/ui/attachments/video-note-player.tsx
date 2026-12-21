@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
 import { play } from "@/shared/lib/media/now-playing";
 import { Icon } from "@/shared/ui";
@@ -16,6 +16,9 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 /** Кружок (VideoNotePlayer в messageBubble.js): нажатие — пауза/воспроизведение, кольцо — сколько прошло. */
 export function VideoNotePlayer({ attachment: a, message, senderName }: { attachment: Attachment; message: FeedMessage; senderName: string | null }) {
   const video = useRef<HTMLVideoElement>(null);
+  const sources = [...new Set([a.previewUrl, a.url].filter((value): value is string => !!value))];
+  const [attempt, setAttempt] = useState(0);
+  const src = sources[attempt] ?? a.url;
   const { playing, current, duration, failed } = useMediaProgress(video, a.durationSec ?? 0);
   const done = duration ? Math.min(1, current / duration) : 0;
   const started = current > 0 || playing;
@@ -24,7 +27,13 @@ export function VideoNotePlayer({ attachment: a, message, senderName }: { attach
     if (!el) return;
     if (!el.paused) return el.pause();
     // Не загрузился (нет доступа, нет сети) — запрашиваем заново.
-    if (el.error) el.load();
+    if (el.error) {
+      if (attempt + 1 < sources.length) {
+        setAttempt((value) => value + 1);
+        return;
+      }
+      el.load();
+    }
     play(el, {
       key: `${message.id}:${a.url}`,
       kind: "video-note",
@@ -49,11 +58,14 @@ export function VideoNotePlayer({ attachment: a, message, senderName }: { attach
       <video
         ref={video}
         className={styles.videoNoteVideo}
-        src={`${a.previewUrl ?? a.url}#t=0.001`}
+        src={`${src}#t=0.001`}
         poster={a.posterUrl ?? a.thumbUrl}
         playsInline
-        preload={a.thumbUrl ? "none" : "metadata"}
+        preload={a.posterUrl || a.thumbUrl ? "none" : "metadata"}
         hidden={failed}
+        onError={() => {
+          if (attempt + 1 < sources.length) setAttempt((value) => value + 1);
+        }}
       />
       <svg className={styles.ring} viewBox="0 0 100 100" aria-hidden="true">
         <circle cx="50" cy="50" r={RADIUS} className={styles.ringTrack} />
