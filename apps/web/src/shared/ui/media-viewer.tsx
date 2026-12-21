@@ -65,13 +65,17 @@ export function MediaViewer({ items, index, canDownload = true, onClose }: Props
   const gestureAt = useRef(0);
   const item = items[at];
 
-  // Initial media requests can stall before browsers emit waiting/stalled. Start a
-  // bounded watchdog as soon as a video source is mounted; normal readiness clears it.
+  // Initial media requests can stall before browsers emit error/waiting/stalled.
+  // Bound both image and video loads so the viewer always offers a retry action.
   useEffect(() => {
-    if (!item || item.kind !== "video" || load !== "loading" || stallTimer.current) return;
+    if (!item || load !== "loading" || stallTimer.current) return;
     stallTimer.current = setTimeout(() => {
-      const video = media.current;
-      if (video && video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) setLoad("failed");
+      const element = media.current;
+      if (item.kind === "video") {
+        if (element && element.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) setLoad("failed");
+      } else if (element && (!(element as HTMLImageElement).complete || !(element as HTMLImageElement).naturalWidth)) {
+        setLoad("failed");
+      }
       stallTimer.current = null;
     }, MEDIA_STALL_TIMEOUT_MS);
     return clearStallTimer;
@@ -365,7 +369,7 @@ export function MediaViewer({ items, index, canDownload = true, onClose }: Props
                 decoding="async"
                 fetchPriority="high"
                 draggable={false}
-                onLoad={() => setLoad("ready")}
+                onLoad={() => { clearStallTimer(); setLoad("ready"); }}
                 onError={onError}
               />
             </>
