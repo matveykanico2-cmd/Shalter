@@ -54,11 +54,14 @@ export function MessageAttachments({ message, meId, nameOf, userOf, actions, can
 
   const { tapToLoad } = use(MessageLinks);
   const tile = (a: Attachment, i: number, inAlbum: boolean) => {
+    // Start the first visible media eagerly; keep the rest of an album lazy to
+    // avoid parallel image decoders and video downloads on low-memory phones.
+    const priority = inAlbum ? i === 0 : media[0] === a;
     const view =
       a.kind === "video" ? (
-        <VideoAttachment attachment={a} messageId={message.id} sentAt={message.createdAt} pendingUpload={!!message.pending} inAlbum={inAlbum} onOpen={() => onOpenMedia?.(a.url!)} onDoubleTap={onDoubleTap} />
+        <VideoAttachment attachment={a} messageId={message.id} sentAt={message.createdAt} pendingUpload={!!message.pending} inAlbum={inAlbum} priority={priority} onOpen={() => onOpenMedia?.(a.url!)} onDoubleTap={onDoubleTap} />
       ) : (
-        <ImageAttachment attachment={a} pendingUpload={!!message.pending} inAlbum={inAlbum} onOpen={() => onOpenMedia?.(a.url!)} onDoubleTap={onDoubleTap} />
+        <ImageAttachment attachment={a} pendingUpload={!!message.pending} inAlbum={inAlbum} priority={priority} onOpen={() => onOpenMedia?.(a.url!)} onDoubleTap={onDoubleTap} />
       );
     return tapToLoad ? (
       <TapToLoad key={`${message.id}:${i}:${a.url ?? a.thumbUrl ?? ""}:${a.spoiler ? 1 : 0}`} kind={a.kind === "video" ? "video" : "image"}>
