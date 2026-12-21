@@ -36,7 +36,7 @@ function ImageTile({ attachment: a, pendingUpload = false, inAlbum, priority = f
   // Some Android WebViews never dispatch load/error for a stalled request. Convert
   // that state into the same retryable error UI used for HTTP/decode failures.
   useEffect(() => {
-    if (processing || loaded || failed || pendingUpload || !sources.length) return;
+    if (!priority || processing || loaded || failed || pendingUpload || !sources.length) return;
     const timer = window.setTimeout(() => {
       notifyMediaError(a.name, "фото");
       setAttempt((state) => ({ ...state, index: sources.length }));
