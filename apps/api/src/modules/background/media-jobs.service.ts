@@ -107,7 +107,7 @@ export class MediaJobsService {
       try {
         source = await uploadTransfer().fetchUploadToTemp(filename);
         const patch = await this.buildPlayback(a, source);
-        uploadAccess().registerAttachments(chat.id, [{ url: patch.previewUrl }]);
+        uploadAccess().registerAttachments(chat.id, [{ url: patch.previewUrl, thumbUrl: patch.posterUrl }]);
         const updated = this.messages.mutate(message.id, setAttachmentPreview(index, patch));
         if (updated) this.realtime.broadcastToUsers(chat.memberIds, { type: "message:updated", chatId: chat.id, message: updated });
       } catch (err) {
@@ -133,7 +133,8 @@ export class MediaJobsService {
     const out = await mediaPreview().generateVideoPreview(source, { height: 480 });
     try {
       const previewUrl = await uploadTransfer().storeGeneratedFile(out.previewPath);
-      return { previewUrl, ...(!keepDuration && out.durationSec > 0 ? { durationSec: out.durationSec } : {}) };
+      const posterUrl = await uploadTransfer().storeGeneratedFile(out.posterPath);
+      return { previewUrl, posterUrl, ...(!keepDuration && out.durationSec > 0 ? { durationSec: out.durationSec } : {}) };
     } finally {
       await unlink(out.previewPath);
       await unlink(out.posterPath);
