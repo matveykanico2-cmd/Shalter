@@ -88,7 +88,7 @@ describe("медиа, которое не загрузилось, — «Повт
   it("зависшая загрузка фото завершается ошибкой с возможностью повтора", () => {
     vi.useFakeTimers();
     const a: Attachment = { kind: "image", url: "/uploads/stalled.jpg" };
-    const { container } = render(<ImageAttachment attachment={a} />);
+    const { container } = render(<ImageAttachment attachment={a} priority />);
     act(() => vi.advanceTimersByTime(20_000));
     expect(screen.getByText("Не загрузилось")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Повторить загрузку: Фото" }));
@@ -144,7 +144,7 @@ describe("медиа, которое не загрузилось, — «Повт
     expect(container.querySelector("img")?.getAttribute("src")).toBe("/uploads/new-poster.jpg");
   });
 
-  it("видео в неосновной ячейке альбома не начинает загрузку метаданных заранее", () => {
+  it("видео без обложки в альбоме загружает первый кадр, чтобы не оставаться чёрным", () => {
     const attachment: Attachment = { kind: "video", url: "/uploads/album.mp4" };
     const { container } = render(<VideoAttachment attachment={attachment} messageId="m1" inAlbum priority={false} />);
     expect(container.querySelector("video")?.getAttribute("preload")).toBe("auto");
