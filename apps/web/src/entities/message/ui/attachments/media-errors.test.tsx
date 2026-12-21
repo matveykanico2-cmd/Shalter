@@ -80,6 +80,12 @@ describe("медиа, которое не загрузилось, — «Повт
   it("видео без обложки включает загрузку первого кадра, даже если плитка не приоритетная", () => {
     const a: Attachment = { kind: "video", url: "/uploads/no-poster.mp4" };
     const { container } = render(<VideoAttachment attachment={a} messageId="m1" />);
+    expect(container.querySelector("video")?.getAttribute("preload")).toBe("metadata");
+  });
+
+  it("первое видео в чате загружает кадр с высоким приоритетом", () => {
+    const a: Attachment = { kind: "video", url: "/uploads/priority-no-poster.mp4" };
+    const { container } = render(<VideoAttachment attachment={a} messageId="m1" priority />);
     expect(container.querySelector("video")?.getAttribute("preload")).toBe("auto");
   });
 
