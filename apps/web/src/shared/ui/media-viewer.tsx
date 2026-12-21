@@ -30,6 +30,8 @@ type Props = {
 };
 
 const MAX_ZOOM = 5;
+// A stalled WebView decoder/network request must not leave the viewer spinning forever.
+const MEDIA_STALL_TIMEOUT_MS = 20_000;
 type Load = "loading" | "ready" | "failed";
 
 function constrainedConnection() {
@@ -51,6 +53,12 @@ export function MediaViewer({ items, index, canDownload = true, onClose }: Props
   const [videoPosition, setVideoPosition] = useState({ current: 0, duration: 0 });
   const [view, setView] = useState({ scale: 1, tx: 0, ty: 0 });
   const media = useRef<HTMLImageElement & HTMLVideoElement>(null);
+  const stallTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clearStallTimer = () => {
+    if (stallTimer.current) clearTimeout(stallTimer.current);
+    stallTimer.current = null;
+  };
+  useEffect(() => clearStallTimer, []);
   const gestureAt = useRef(0);
   const item = items[at];
 
@@ -100,6 +108,7 @@ export function MediaViewer({ items, index, canDownload = true, onClose }: Props
     (delta: number) => {
       const next = at + delta;
       if (next < 0 || next >= items.length) return;
+      clearStallTimer();
       setAt(next);
       setLoad("loading");
       setAttempt(0);
@@ -191,6 +200,7 @@ export function MediaViewer({ items, index, canDownload = true, onClose }: Props
   const sourceIndex = attempt % (sources.length || 1);
   const src = sources[sourceIndex];
   const onError = () => {
+    clearStallTimer();
     if (sourceIndex + 1 < sources.length) {
       setLoad("loading");
       setAttempt(attempt + 1);
@@ -200,6 +210,7 @@ export function MediaViewer({ items, index, canDownload = true, onClose }: Props
     }
   };
   const retry = () => {
+    clearStallTimer();
     setLoad("loading");
     setAttempt(attempt + sources.length - sourceIndex);
   };
@@ -302,11 +313,28 @@ export function MediaViewer({ items, index, canDownload = true, onClose }: Props
               autoPlay
               playsInline
               preload={constrainedConnection() ? "metadata" : "auto"}
-              onLoadedData={() => setLoad("ready")}
-              onCanPlay={() => setLoad("ready")}
-              onPlaying={() => setLoad("ready")}
+              onLoadedData={() => { clearStallTimer(); setLoad("ready"); }}
+              onCanPlay={() => { clearStallTimer(); setLoad("ready"); }}
+              onPlaying={() => { clearStallTimer(); setLoad("ready"); }}
               onPause={() => setLoad((state) => state === "loading" && media.current?.readyState ? "ready" : state)}
-              onWaiting={() => setLoad((state) => state === "failed" ? state : "loading")}
+              onWaiting={() => {
+                setLoad((state) => state === "failed" ? state : "loading");
+                clearStallTimer();
+                stallTimer.current = setTimeout(() => {
+                  const video = media.current;
+                  if (video && video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) setLoad("failed");
+                  stallTimer.current = null;
+                }, MEDIA_STALL_TIMEOUT_MS);
+              }}
+              onStalled={() => {
+                if (!stallTimer.current) {
+                  stallTimer.current = setTimeout(() => {
+                    const video = media.current;
+                    if (video && video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) setLoad("failed");
+                    stallTimer.current = null;
+                  }, MEDIA_STALL_TIMEOUT_MS);
+                }
+              }}
               onError={onError}
             />
           ) : (
