@@ -195,10 +195,48 @@ function VoiceList({ items }: { items: SharedMedia["voice"] }) {
 }
 
 function ProfileVideoNote({ attachment: a }: { attachment: Attachment }) {
+  const sources = [...new Set([a.previewUrl, a.url].filter((value): value is string => !!value))];
+  const [attempt, setAttempt] = useState(0);
   const [failed, setFailed] = useState(false);
-  const src = a.previewUrl || a.url;
+  const [ready, setReady] = useState(false);
+  const sourceKey = sources.join("|");
+  const src = sources[attempt];
+  useEffect(() => {
+    setAttempt(0);
+    setFailed(false);
+    setReady(false);
+  }, [sourceKey]);
+  useEffect(() => {
+    if (!src || ready || failed) return;
+    const timer = window.setTimeout(() => setFailed(true), 20_000);
+    return () => window.clearTimeout(timer);
+  }, [src, ready, failed]);
   if (!src || failed) return <span className={styles.videoUnavailable}>Видео недоступно</span>;
-  return <video className={styles.voiceNote} src={`${src}#t=0.1`} poster={a.posterUrl ?? a.thumbUrl} controls preload="metadata" playsInline onLoadedMetadata={(e) => { try { e.currentTarget.currentTime = 0.1; } catch { /* первый кадр появится штатно */ } }} onError={() => setFailed(true)} />;
+  const fallback = () => {
+    if (attempt + 1 < sources.length) {
+      setAttempt((value) => value + 1);
+      setReady(false);
+    } else {
+      setFailed(true);
+    }
+  };
+  return (
+    <video
+      key={src}
+      className={styles.voiceNote}
+      src={`${src}#t=0.1`}
+      poster={a.posterUrl ?? a.thumbUrl}
+      controls
+      preload="metadata"
+      playsInline
+      onLoadedMetadata={(event) => {
+        setReady(true);
+        try { event.currentTarget.currentTime = 0.1; } catch { /* первый кадр появится штатно */ }
+      }}
+      onCanPlay={() => setReady(true)}
+      onError={fallback}
+    />
+  );
 }
 
 const fmt = (sec: number) => {
