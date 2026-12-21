@@ -186,7 +186,7 @@ function VoiceList({ items }: { items: SharedMedia["voice"] }) {
         return (
           <div key={v.messageId} className={styles.voiceRow}>
             <span className={styles.channelSub}>{meta}</span>
-            {note ? <ProfileVideoNote attachment={a} /> : <CompactVoice url={a.url ?? ""} durationSec={a.durationSec ?? 0} />}
+            {note ? <ProfileVideoNote key={`${v.messageId}:${a.previewUrl ?? a.url ?? ""}`} attachment={a} /> : <CompactVoice url={a.url ?? ""} durationSec={a.durationSec ?? 0} />}
           </div>
         );
       })}
@@ -199,13 +199,7 @@ function ProfileVideoNote({ attachment: a }: { attachment: Attachment }) {
   const [attempt, setAttempt] = useState(0);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
-  const sourceKey = sources.join("|");
   const src = sources[attempt];
-  useEffect(() => {
-    setAttempt(0);
-    setFailed(false);
-    setReady(false);
-  }, [sourceKey]);
   useEffect(() => {
     if (!src || ready || failed) return;
     const timer = window.setTimeout(() => setFailed(true), 20_000);
