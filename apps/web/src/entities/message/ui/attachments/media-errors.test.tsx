@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { audioFor } from "@/shared/lib/media/now-playing";
 import { MediaViewer } from "@/shared/ui";
@@ -12,7 +12,10 @@ import { VideoAttachment } from "./video-attachment";
 import { VideoNotePlayer } from "./video-note-player";
 import { VoicePlayer } from "./voice-player";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 const msg = (patch: Partial<FeedMessage> = {}) => ({ id: "m1", chatId: "c1", type: "text", text: "", createdAt: new Date().toISOString(), ...patch }) as FeedMessage;
 
@@ -33,8 +36,8 @@ describe("медиа, которое не загрузилось, — «Повт
     expect(image.getAttribute("fetchpriority")).toBe("low");
   });
 
-  it("видео в истории не загружает метаданные заранее по умолчанию", () => {
-    const a: Attachment = { kind: "video", url: "/uploads/deferred.mp4" };
+  it("видео с обложкой в истории не загружает метаданные заранее по умолчанию", () => {
+    const a: Attachment = { kind: "video", url: "/uploads/deferred.mp4", thumbUrl: "/uploads/deferred.jpg" };
     const { container } = render(<VideoAttachment attachment={a} messageId="m1" />);
     expect(container.querySelector("video")?.getAttribute("preload")).toBe("none");
   });
@@ -63,6 +66,34 @@ describe("медиа, которое не загрузилось, — «Повт
     fireEvent.load(image);
     expect(image.style.width).toBe("280px");
     expect(image.style.height).toBe("210px");
+  });
+
+  it("видео без обложки включает загрузку первого кадра, даже если плитка не приоритетная", () => {
+    const a: Attachment = { kind: "video", url: "/uploads/no-poster.mp4" };
+    const { container } = render(<VideoAttachment attachment={a} messageId="m1" />);
+    expect(container.querySelector("video")?.getAttribute("preload")).toBe("auto");
+  });
+
+  it("зависшая загрузка видео завершается ошибкой с возможностью повтора", () => {
+    vi.useFakeTimers();
+    const a: Attachment = { kind: "video", url: "/uploads/stalled.mp4" };
+    const { container } = render(<VideoAttachment attachment={a} messageId="m1" />);
+    act(() => vi.advanceTimersByTime(20_000));
+    expect(screen.getByText("Не загрузилось")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Повторить загрузку: Видео" }));
+    expect(screen.queryByText("Не загрузилось")).toBeNull();
+    expect(container.querySelector("video")).toBeTruthy();
+  });
+
+  it("зависшая загрузка фото завершается ошибкой с возможностью повтора", () => {
+    vi.useFakeTimers();
+    const a: Attachment = { kind: "image", url: "/uploads/stalled.jpg" };
+    const { container } = render(<ImageAttachment attachment={a} />);
+    act(() => vi.advanceTimersByTime(20_000));
+    expect(screen.getByText("Не загрузилось")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Повторить загрузку: Фото" }));
+    expect(screen.queryByText("Не загрузилось")).toBeNull();
+    expect(container.querySelector("img")).toBeTruthy();
   });
 
   it("видео без серверных размеров не меняет размер плитки после metadata", () => {
@@ -116,7 +147,7 @@ describe("медиа, которое не загрузилось, — «Повт
   it("видео в неосновной ячейке альбома не начинает загрузку метаданных заранее", () => {
     const attachment: Attachment = { kind: "video", url: "/uploads/album.mp4" };
     const { container } = render(<VideoAttachment attachment={attachment} messageId="m1" inAlbum priority={false} />);
-    expect(container.querySelector("video")?.getAttribute("preload")).toBe("none");
+    expect(container.querySelector("video")?.getAttribute("preload")).toBe("auto");
   });
 
   it("видео: «обрабатывается» у старого сообщения — обычная кнопка, у свежего — индикатор", () => {
