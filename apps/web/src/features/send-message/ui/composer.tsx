@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { type ClipboardEvent, type KeyboardEvent, type Ref, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
+import { lazy, Suspense, type ClipboardEvent, type KeyboardEvent, type Ref, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 
 import { chatCache } from "@/entities/chat";
 import { gameAttachmentFor, openGamesCatalog } from "@/entities/game";
@@ -30,24 +30,27 @@ import { typingPingDue } from "../lib/typing";
 import { useSendMessage } from "../model/use-send-message";
 import { useUploads } from "../model/use-uploads";
 
-import { type ArticleDraft, ArticleEditor } from "./article-editor";
+import type { ArticleDraft } from "./article-editor";
+const ArticleEditor = lazy(() => import("./article-editor").then((m) => ({ default: m.ArticleEditor })));
 import { AttachButton } from "./attach-button";
 import { BotCommandsButton } from "./bot-commands-button";
-import { ChecklistDialog } from "./checklist-dialog";
+const ChecklistDialog = lazy(() => import("./checklist-dialog").then((m) => ({ default: m.ChecklistDialog })));
 import styles from "./composer.module.css";
 import { EmojiButton } from "./emoji-picker";
 import { FormatBar,type FormatKind } from "./format-bar";
 import { HugoPanel, type HugoState } from "./hugo-panel";
-import { LocationPicker, type PickedLocation } from "./location-picker";
-import { MemeDialog } from "./meme-dialog";
-import { PaintDialog } from "./paint-dialog";
-import { PollDialog } from "./poll-dialog";
+import type { PickedLocation } from "./location-picker";
+const LocationPicker = lazy(() => import("./location-picker").then((m) => ({ default: m.LocationPicker })));
+const MemeDialog = lazy(() => import("./meme-dialog").then((m) => ({ default: m.MemeDialog })));
+const PaintDialog = lazy(() => import("./paint-dialog").then((m) => ({ default: m.PaintDialog })));
+const PollDialog = lazy(() => import("./poll-dialog").then((m) => ({ default: m.PollDialog })));
 import { RecordButtons } from "./record-buttons";
 import { type HoldControl, RecordingBar, type RecordingDone } from "./recording-bar";
-import { ScheduleDialog } from "./schedule-dialog";
-import { ScheduledList } from "./scheduled-list";
+const ScheduleDialog = lazy(() => import("./schedule-dialog").then((m) => ({ default: m.ScheduleDialog })));
+const ScheduledList = lazy(() => import("./scheduled-list").then((m) => ({ default: m.ScheduledList })));
 import { SendButton } from "./send-button";
-import { type MediaSendChoice, SendMediaDialog } from "./send-media-dialog";
+import type { MediaSendChoice } from "./send-media-dialog";
+const SendMediaDialog = lazy(() => import("./send-media-dialog").then((m) => ({ default: m.SendMediaDialog })));
 import { StickerButton } from "./sticker-picker";
 import { type MentionUser, type Suggestion,SuggestMenu } from "./suggest-menu";
 import { UploadStrip } from "./upload-strip";
@@ -923,7 +926,7 @@ export function Composer(props: Props) {
           onClose={() => setHugo(null)}
         />
       ) : null}
-      {picked ? <SendMediaDialog files={picked} initialCaption={text} allowPaid={!!props.canPostPaid && !thread} onChange={setMediaChoice} onClose={() => { setPicked(null); setMediaChoice(null); }} /> : null}
+      {picked ? <Suspense fallback={null}><SendMediaDialog files={picked} initialCaption={text} allowPaid={!!props.canPostPaid && !thread} onChange={setMediaChoice} onClose={() => { setPicked(null); setMediaChoice(null); }} /></Suspense> : null}
       <UploadStrip tiles={uploads.tiles} compact={mediaSending} onCancel={uploads.cancel} onTogglePause={uploads.togglePause} />
       {paid ? (
         <p className={styles.paidHint}>
@@ -1062,6 +1065,7 @@ export function Composer(props: Props) {
           />
         )}
       </div>
+      <Suspense fallback={null}>
       {article ? <ArticleEditor initial={article.initial} onSubmit={sendArticle} onClose={() => setArticle(null)} /> : null}
       {editingArticle ? (
         <ArticleEditor
@@ -1103,6 +1107,7 @@ export function Composer(props: Props) {
       {scheduling === "dialog" ? <ScheduleDialog allowWhenOnline={!!props.allowWhenOnline} onSchedule={(c) => void schedule(c)} onClose={() => setScheduling(null)} /> : null}
       {scheduling === "list" ? <ScheduledList chatId={chatId} onClose={() => setScheduling(null)} /> : null}
       {placePicker ? <LocationPicker reason={placePicker.reason} onDone={placePicker.resolve} /> : null}
+      </Suspense>
     </div>
   );
 }
