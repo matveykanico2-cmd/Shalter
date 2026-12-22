@@ -2,19 +2,18 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
-
-
-
-import { createChannel, createGroup, type NewChatFields } from "../api/create-chat";
+import { type ChatSummary, chatQueries, openDm } from "@/entities/chat";
+import type { SelfUser } from "@/entities/session";
+import type { Contact } from "@/entities/user";
 import { errorText } from "@/shared/lib/error-text";
 import { Icon, Menu, toast } from "@/shared/ui";
-import { type ChatSummary, chatQueries, openDm } from "@/entities/chat";
-import type { Contact } from "@/entities/user";
-import type { SelfUser } from "@/entities/session";
-import styles from "./create-chat.module.css";
+
+import { createChannel, createGroup, type NewChatFields } from "../api/create-chat";
 import { CreateChatDialog } from "./create-chat-dialog";
+import styles from "./create-chat.module.css";
 import { InviteLinkDialog } from "./invite-link-dialog";
 import { PickPeopleDialog } from "./pick-people-dialog";
+
 
 type Step =
   | { kind: "menu"; at: { x: number; y: number } }
