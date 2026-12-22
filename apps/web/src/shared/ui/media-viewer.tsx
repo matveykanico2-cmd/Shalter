@@ -72,14 +72,14 @@ export function MediaViewer({ items, index, canDownload = true, onClose }: Props
     stallTimer.current = setTimeout(() => {
       const element = media.current;
       if (item.kind === "video") {
-        if (element && element.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) setLoad("failed");
-      } else if (element && (!(element as HTMLImageElement).complete || !(element as HTMLImageElement).naturalWidth)) {
+        if (!element || element.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) setLoad("failed");
+      } else if (!element || !(element as HTMLImageElement).complete || !(element as HTMLImageElement).naturalWidth) {
         setLoad("failed");
       }
       stallTimer.current = null;
     }, MEDIA_STALL_TIMEOUT_MS);
     return clearStallTimer;
-  }, [at, attempt, clearStallTimer, item?.kind, load]);
+  }, [at, attempt, clearStallTimer, item, load]);
 
   // Единый прогресс видео в просмотрщике: синхронизируется с реальным media element.
   useEffect(() => {
