@@ -671,3 +671,68 @@
     padding-right: 6px;
   }
 }
+
+/* Consistent composer controls: stable sizing across touch devices and compact panes. */
+.composer {
+  gap: 7px;
+}
+
+.row {
+  gap: 9px;
+}
+
+.field {
+  border-radius: 22px;
+  border-color: color-mix(in srgb, var(--color-border) 82%, transparent);
+  background: var(--composer-bg, var(--color-surface));
+  box-shadow: 0 5px 18px rgba(15, 35, 52, 0.09);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.field:focus-within {
+  border-color: color-mix(in srgb, var(--color-accent) 48%, var(--color-border));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 11%, transparent);
+}
+
+.attach {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  transition: background-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+.field > .attach {
+  flex-basis: 44px;
+}
+
+.attach:hover {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.attach:active {
+  transform: scale(0.94);
+}
+
+@media (max-width: 560px) {
+  .composer {
+    width: calc(100% - 12px);
+    margin-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .row {
+    gap: 6px;
+  }
+
+  .field {
+    border-radius: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field,
+  .attach {
+    transition: none;
+  }
+}
