@@ -236,3 +236,15 @@
   background: color-mix(in srgb, var(--color-accent) 10%, transparent);
   flex-shrink: 0;
 }
+
+/* Unified modern surface: grouped settings are quiet, flat and consistent with the new shell. */
+.section {
+  border-radius: 18px;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.name { font-size: 13px; font-weight: 650; letter-spacing: .01em; }
+.row { border-radius: 12px; }
+.clickable:hover:not(:disabled) { background: var(--color-surface-alt); }
+.button { border-radius: 12px; }
