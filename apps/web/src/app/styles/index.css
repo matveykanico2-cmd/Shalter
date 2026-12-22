@@ -194,3 +194,6 @@ html[data-low-end] body::after {
   :root[data-winter-season] body { background-image: none; }
   :root[data-winter-season] body::after { opacity: 0.2; }
 }
+
+/* Global defaults: avoid heavy glass effects and expensive shadows on interaction surfaces. */
+@media (min-width:721px) { :where(button,[role="button"],input,textarea,select) { accent-color:var(--color-accent); } }

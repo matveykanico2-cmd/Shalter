@@ -142,3 +142,5 @@
     scroll-behavior: auto;
   }
 }
+
+/* Chat canvas uses a calm neutral frame; message wallpaper remains user-controlled. */

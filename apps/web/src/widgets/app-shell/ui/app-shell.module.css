@@ -438,3 +438,8 @@
   .holidayOrnament:nth-of-type(12) { right: 5%; }
   .holidayOrnament:nth-of-type(14) { left: 3%; }
 }
+
+/* Unified surface treatment */
+.side,.main { box-shadow:none; }
+.rail { box-shadow:0 -1px 0 var(--panel-border); }
+.railActive,.railActive:hover { box-shadow:none; }
