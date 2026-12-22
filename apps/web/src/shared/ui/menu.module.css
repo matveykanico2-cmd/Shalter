@@ -1,30 +1,24 @@
-/* Меню всегда поверх окон: его открывают и из них («Ещё» в окне отправки). */
 .menu {
   position: fixed;
   z-index: 120;
   display: flex;
   flex-direction: column;
-  min-width: 200px;
+  min-width: 204px;
   max-width: min(320px, calc(100vw - 16px));
-  max-height: calc(100vh - 16px);
+  max-height: calc(100dvh - 16px);
   overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--card-radius);
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
   background: var(--panel-bg);
-  box-shadow: var(--shadow-float);
-  backdrop-filter: blur(20px) saturate(150%);
-  animation: menu-in 0.14s var(--ease-ui) both;
+  box-shadow: 0 12px 36px rgba(8, 18, 28, 0.18);
+  animation: menu-in 120ms ease-out both;
 }
 
-.wide {
-  max-width: calc(100vw - 16px);
-  overflow: visible;
-}
-
+.wide { max-width: calc(100vw - 16px); overflow: visible; }
 .sheet {
   inset: auto 0 0 0;
   max-width: 100%;
-  border-radius: 16px 16px 0 0;
+  border-radius: 18px 18px 0 0;
   padding-bottom: env(safe-area-inset-bottom);
 }
 
@@ -32,74 +26,54 @@
   position: fixed;
   inset: 0;
   z-index: 119;
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(0, 0, 0, 0.34);
 }
 
 .list {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 6px 0;
+  padding: 6px;
 }
 
-.item,
-.caption {
+.item, .caption {
   display: flex;
   width: 100%;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   margin: 0;
-  min-height: var(--control-height, 44px);
-  padding: 8px 16px;
-  border: none;
-  background: none;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
   color: var(--color-text);
   font: inherit;
-  font-size: 15px;
+  font-size: 14px;
   text-align: left;
 }
 
-@media (max-width: 560px) {
-  .menu {
-    max-height: min(78dvh, 620px);
-  }
-
-  .item,
-  .caption {
-    min-height: 48px;
-    padding-inline: 18px;
-    font-size: 16px;
-  }
-}
-
-.item {
-  cursor: pointer;
-}
-
-.item:hover,
-.item:focus-visible {
+.item { cursor: pointer; }
+.item:hover, .item:focus-visible {
   background: var(--color-surface-alt);
   outline: none;
 }
 
-@keyframes menu-in {
-  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
-}
-
-.item svg,
-.caption svg {
+.item svg, .caption svg {
   flex-shrink: 0;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   color: var(--color-muted);
 }
 
-.caption {
-  color: var(--color-muted);
-  font-size: 13px;
+.caption { color: var(--color-muted); font-size: 12px; }
+.danger, .danger svg { color: var(--color-danger); }
+
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-3px) scale(.99); }
 }
 
-.danger,
-.danger svg {
-  color: var(--color-danger);
+@media (max-width: 560px) {
+  .menu { max-height: min(80dvh, 640px); }
+  .item, .caption { min-height: 48px; padding-inline: 14px; font-size: 15px; }
 }
