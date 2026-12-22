@@ -329,3 +329,24 @@
 @media (prefers-reduced-motion: reduce) {
   .holidaySparkle { animation: none; }
 }
+
+/* Clean chat header: remove layered/glass treatment and keep actions visually quiet. */
+.header {
+  border-color: var(--color-border);
+  border-radius: 16px;
+  background: var(--panel-bg);
+  box-shadow: none;
+}
+.back,
+.searchButton,
+.infoToggle,
+.desktopClose {
+  background: transparent;
+}
+.back:hover,
+.searchButton:hover,
+.infoToggle:hover,
+.infoToggle[aria-pressed="true"],
+.desktopClose:hover {
+  background: var(--color-surface-alt);
+}
