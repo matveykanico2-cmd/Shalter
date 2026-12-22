@@ -3,3 +3,6 @@
   height: 100%;
   overflow: hidden;
 }
+
+/* Unified Shalter redesign */
+.empty { background: transparent; }

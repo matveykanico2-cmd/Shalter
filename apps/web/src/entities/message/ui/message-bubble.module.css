@@ -1210,3 +1210,7 @@
   opacity: 0.6;
   cursor: default;
 }
+
+/* Unified Shalter redesign */
+.bubble { box-shadow: none; }
+.pendingMenu { box-shadow: 0 8px 24px rgba(15,35,52,.14); }

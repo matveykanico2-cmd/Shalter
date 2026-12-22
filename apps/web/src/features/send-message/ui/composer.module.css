@@ -736,3 +736,8 @@
     transition: none;
   }
 }
+
+/* Unified Shalter redesign */
+.field { border-color: var(--color-border); background: var(--composer-bg, var(--color-surface)); box-shadow: 0 2px 8px rgba(15,35,52,.07); -webkit-backdrop-filter:none; backdrop-filter:none; }
+.field:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb,var(--color-accent) 13%,transparent); }
+.send { box-shadow:none; }

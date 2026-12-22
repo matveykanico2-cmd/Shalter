@@ -174,3 +174,8 @@
   justify-content: center;
   font-size: 22px;
 }
+
+/* Unified Shalter redesign */
+.chip { border-radius: 10px; }
+.searchInput { border-radius: 13px; background: var(--color-surface-alt); }
+.searchInput:focus { padding: 0 16px 0 44px; border-width:1px; }

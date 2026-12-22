@@ -1529,3 +1529,7 @@
     min-height: 218px;
   }
 }
+
+/* Unified Shalter redesign */
+.panel { box-shadow: -1px 0 0 var(--color-border); }
+.header { min-height:60px; }

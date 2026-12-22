@@ -525,3 +525,7 @@
 @media (prefers-reduced-motion: reduce) {
   .historySkeleton span { animation: none; }
 }
+
+/* Unified Shalter redesign */
+.pinned { box-shadow: none; background: var(--color-surface); -webkit-backdrop-filter:none; backdrop-filter:none; }
+.thinking { box-shadow:none; }
