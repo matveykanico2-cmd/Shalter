@@ -6,7 +6,7 @@ import { gameAttachmentFor, openGamesCatalog } from "@/entities/game";
 import { historyCache, MediaPreview, type Message, messagePreview, splitArticle, stripCustomEmoji } from "@/entities/message";
 import { useSession } from "@/entities/session";
 import { useSettings } from "@/entities/settings";
-import { ContactPicker, type PickedContact } from "@/entities/user";
+import type { PickedContact } from "@/entities/user";
 
 import type { Sticker } from "@/shared/lib/anim";
 import { errorText } from "@/shared/lib/error-text";
@@ -55,6 +55,7 @@ const PollDialog = lazy(() => import("./poll-dialog").then((m) => ({ default: m.
 const ScheduleDialog = lazy(() => import("./schedule-dialog").then((m) => ({ default: m.ScheduleDialog })));
 const ScheduledList = lazy(() => import("./scheduled-list").then((m) => ({ default: m.ScheduledList })));
 const SendMediaDialog = lazy(() => import("./send-media-dialog").then((m) => ({ default: m.SendMediaDialog })));
+const ContactPicker = lazy(() => import("@/entities/user").then((m) => ({ default: m.ContactPicker })));
 
 export type ComposerHandle = {
   /** Файлы, брошенные на чат, — в окно отправки. */
@@ -1097,13 +1098,13 @@ export function Composer(props: Props) {
         />
       ) : null}
       {creating === "contact" ? (
-        <ContactPicker
+        <Suspense fallback={null}><ContactPicker
           title="Отправить контакт"
           extra={props.people ?? NO_PEOPLE}
           exclude={props.excludeContacts ?? NO_IDS}
           onClose={() => setCreating(null)}
           onPick={(u) => void sendAttachment("", { kind: "contact", meta: { userId: u.id, name: u.name, phone: u.phone } })}
-        />
+        /></Suspense>
       ) : null}
       {scheduling === "dialog" ? <ScheduleDialog allowWhenOnline={!!props.allowWhenOnline} onSchedule={(c) => void schedule(c)} onClose={() => setScheduling(null)} /> : null}
       {scheduling === "list" ? <ScheduledList chatId={chatId} onClose={() => setScheduling(null)} /> : null}
