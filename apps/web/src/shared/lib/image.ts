@@ -28,7 +28,7 @@ export function fileToImageDataUrl(file: File, maxSize = 256, mime = "image/jpeg
  */
 export async function blurThumb(file: File, timeoutMs = 3000): Promise<{ blur: string; width: number; height: number }> {
   const url = URL.createObjectURL(file);
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  let timer: number | undefined;
   let source: HTMLImageElement | HTMLVideoElement | null = null;
   try {
     const src = await new Promise<HTMLImageElement | HTMLVideoElement>((resolve, reject) => {
@@ -70,15 +70,16 @@ export async function blurThumb(file: File, timeoutMs = 3000): Promise<{ blur: s
     return { blur: canvas.toDataURL("image/jpeg", 0.6), width: w, height: h };
   } finally {
     if (timer !== undefined) window.clearTimeout(timer);
-    if (source) {
-      source.onload = null;
-      source.onerror = null;
-      if (source instanceof HTMLVideoElement) {
-        source.onloadeddata = null;
-        source.onseeked = null;
+    const activeSource = source as HTMLImageElement | HTMLVideoElement | null;
+    if (activeSource) {
+      activeSource.onload = null;
+      activeSource.onerror = null;
+      if (activeSource instanceof HTMLVideoElement) {
+        activeSource.onloadeddata = null;
+        activeSource.onseeked = null;
       }
-      source.removeAttribute("src");
-      if (source instanceof HTMLVideoElement) source.load();
+      activeSource.removeAttribute("src");
+      if (activeSource instanceof HTMLVideoElement) activeSource.load();
     }
     URL.revokeObjectURL(url);
   }
