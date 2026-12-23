@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router";
 
 import { internalAdRoute } from "@/shared/lib/ad-link";
@@ -13,12 +13,9 @@ export function ChatListSponsoredAd({ ad }: { ad: ServedAd }) {
   const key = `shalter.ad.hidden.${ad.id}`;
   const [hidden, setHidden] = useState(() => localStorage.getItem(key) === "1");
   const [imageFailed, setImageFailed] = useState(false);
-  const clickInFlight = useRef(false);
-  const open = async () => {
-    if (clickInFlight.current) return;
-    clickInFlight.current = true;
-    await clickAd(ad.id).catch(() => {});
-    clickInFlight.current = false;
+  const open = () => {
+    // Tracking is best-effort: never make navigation or window.open wait for the API.
+    void clickAd(ad.id).catch(() => {});
     if (!ad.url) return;
     const internal = internalAdRoute(ad.url);
     if (internal) void navigate(internal);

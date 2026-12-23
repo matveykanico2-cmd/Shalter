@@ -17,17 +17,14 @@ export function SponsoredMessage({ chatId, premium }: { chatId: string; premium:
   const ad = query.data?.ad ?? null;
   const [hidden, setHidden] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
-  const clickInFlight = useRef(false);
   const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
   const navigate = useNavigate();
   if (!ad || hidden) return null;
 
-  const open = async (a: ServedAd) => {
-    if (clickInFlight.current) return;
-    clickInFlight.current = true;
-    await clickAd(a.id).catch(() => {}).finally(() => {
-      clickInFlight.current = false;
-    });
+  const open = (a: ServedAd) => {
+    // Open synchronously from the user gesture; slow analytics must not block it
+    // or cause mobile browsers to reject the external popup.
+    void clickAd(a.id).catch(() => {});
     if (!a.url) return;
     const internal = internalAdRoute(a.url);
     if (internal) void navigate(internal);
