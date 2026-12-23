@@ -31,7 +31,6 @@ const COPIED = [
 ] as const;
 
 let mirror: HTMLTextAreaElement | null = null;
-const tailTimers = new WeakMap<HTMLTextAreaElement, ReturnType<typeof setTimeout>>();
 
 function getMirror(): HTMLTextAreaElement {
   if (mirror?.isConnected) return mirror;
@@ -85,33 +84,22 @@ export function fitTextarea(el: HTMLTextAreaElement, max: number): void {
   }
 }
 
-/** Android WebView и Safari могут дважды сбросить внутреннюю прокрутку textarea после layout. */
+/** Keep the caret visible with one measurement per input event. */
 function keepCaretVisible(el: HTMLTextAreaElement): void {
+  const copy = getMirror();
   const cs = getComputedStyle(el);
   const lineHeight = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.35 || 22;
-  const copy = getMirror();
-  const update = () => {
-    const caret = Math.max(0, Math.min(el.value.length, el.selectionStart ?? el.value.length));
-    copy.style.height = "auto";
-    copy.style.maxHeight = "none";
-    copy.value = el.value.slice(0, caret);
-    const bottom = Math.max(lineHeight, copy.scrollHeight);
-    if (bottom > el.scrollTop + el.clientHeight) el.scrollTop = bottom - el.clientHeight;
-    else if (bottom - lineHeight < el.scrollTop) el.scrollTop = Math.max(0, bottom - lineHeight);
-  };
-  update();
-  const scroll = () => {
-    if (el.isConnected && document.activeElement === el) update();
-  };
-  scroll();
-  queueMicrotask(scroll);
-  requestAnimationFrame(() => {
-    scroll();
-    requestAnimationFrame(scroll);
-  });
-  // Некоторые Android WebView восстанавливают старый scrollTop уже после layout/paint.
-  // Один отложенный проход заменяет таймер на каждый символ, поэтому не копится очередь.
-  const old = tailTimers.get(el);
-  if (old) clearTimeout(old);
-  tailTimers.set(el, setTimeout(scroll, 80));
+  const caret = Math.max(0, Math.min(el.value.length, el.selectionStart ?? el.value.length));
+
+  copy.style.height = "auto";
+  copy.style.maxHeight = "none";
+  copy.value = el.value.slice(0, caret);
+
+  const bottom = Math.max(lineHeight, copy.scrollHeight);
+  const visibleBottom = el.scrollTop + el.clientHeight;
+  if (bottom > visibleBottom) {
+    el.scrollTop = bottom - el.clientHeight;
+  } else if (bottom - lineHeight < el.scrollTop) {
+    el.scrollTop = Math.max(0, bottom - lineHeight);
+  }
 }
