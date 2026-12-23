@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type CSSProperties, type ReactNode, Suspense, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router";
 import { createPortal } from "react-dom";
+import { useNavigate } from "react-router";
 
 import { BotAppButton } from "@/features/bot-app";
 import { useStartCall } from "@/features/call";
