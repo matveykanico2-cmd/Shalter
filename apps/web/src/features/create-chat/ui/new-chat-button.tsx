@@ -9,8 +9,8 @@ import { errorText } from "@/shared/lib/error-text";
 import { Icon, Menu, toast } from "@/shared/ui";
 
 import { createChannel, createGroup, type NewChatFields } from "../api/create-chat";
-import { CreateChatDialog } from "./create-chat-dialog";
 import styles from "./create-chat.module.css";
+import { CreateChatDialog } from "./create-chat-dialog";
 import { InviteLinkDialog } from "./invite-link-dialog";
 import { PickPeopleDialog } from "./pick-people-dialog";
 
