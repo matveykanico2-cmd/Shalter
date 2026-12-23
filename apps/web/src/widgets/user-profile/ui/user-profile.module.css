@@ -1533,3 +1533,45 @@
 /* Unified Shalter redesign */
 .panel { box-shadow: -1px 0 0 var(--color-border); }
 .header { min-height:60px; }
+
+
+/* Profile surface: editorial spacing and consistent interaction states. */
+.panel {
+  width: min(480px, 100vw);
+  border-left: 1px solid var(--color-border);
+  background: var(--panel-bg);
+  box-shadow: var(--shadow-float);
+}
+.header {
+  min-height: 64px;
+  padding-inline: 20px 14px;
+  background: var(--panel-bg);
+}
+.header h2 {
+  font-size: 19px;
+  font-weight: 680;
+  letter-spacing: -.025em;
+}
+.body {
+  gap: 5px;
+  padding-inline: 20px;
+}
+.iconButton {
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-alt);
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.iconButton:hover {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+.name {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -.035em;
+}
+

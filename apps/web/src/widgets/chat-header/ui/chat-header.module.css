@@ -350,3 +350,19 @@
 .desktopClose:hover {
   background: var(--color-surface-alt);
 }
+
+
+/* Header controls share the new soft-control language. */
+.header {
+  border-color: var(--color-border);
+  border-radius: 18px;
+  background: var(--panel-bg);
+  box-shadow: var(--shadow-soft);
+}
+.back,
+.searchButton,
+.infoToggle,
+.desktopClose {
+  border-radius: 13px;
+}
+

@@ -746,3 +746,50 @@
 }
 
 /* Consistent flat navigation surface */
+
+
+/* Unified navigation rhythm */
+.panel {
+  border-radius: var(--panel-radius);
+  border-color: var(--panel-border);
+  box-shadow: var(--panel-shadow);
+}
+.titleBar {
+  min-height: 54px;
+  height: auto;
+  padding: 12px 18px 8px;
+  font-size: 19px;
+  font-weight: 680;
+  letter-spacing: -.025em;
+}
+.tabs {
+  gap: 4px;
+  padding: 4px 12px 0;
+  border-bottom-color: var(--color-border);
+}
+.tab {
+  padding: 11px 14px 12px;
+  border-radius: 12px 12px 0 0;
+  font-weight: 600;
+}
+.tabActive::after {
+  right: 12px;
+  left: 12px;
+  height: 3px;
+  border-radius: 4px;
+}
+.searchRow {
+  gap: 10px;
+  padding: 10px 14px;
+}
+.scroll {
+  padding: 8px 0 90px;
+}
+.rowSlot {
+  padding-inline: 9px;
+}
+.archiveRow {
+  border-radius: 15px;
+  padding: 9px 11px;
+}
+

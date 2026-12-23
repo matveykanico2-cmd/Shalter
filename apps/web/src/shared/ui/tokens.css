@@ -160,3 +160,77 @@
 
 :root { --panel-gap: 8px; --composer-radius: 16px; --panel-shadow: 0 2px 10px rgba(20,35,55,.045); }
 :root[data-theme="dark"] { --color-bg:#101820; --color-surface:#17232e; --color-surface-alt:#1d2b37; --color-text:#edf3f8; --color-muted:#93a2b1; --color-border:rgba(220,235,248,.09); --color-accent:#58aaf5; --color-accent-soft:#20394f; --panel-bg:#17232e; --panel-border:rgba(220,235,248,.08); }
+
+
+/* Shalter visual system v2 — calm surfaces, clearer hierarchy, consistent controls. */
+:root {
+  --color-bg: #eef2f7;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f5f7fb;
+  --color-text: #172235;
+  --color-muted: #748198;
+  --color-border: #e4e9f1;
+  --color-accent: #5268e8;
+  --color-accent-contrast: #ffffff;
+  --color-accent-soft: #edf0ff;
+  --color-chat-bg: #f5f7fb;
+  --panel-bg: #ffffff;
+  --panel-border: #e4e9f1;
+  --panel-shadow: 0 18px 54px rgba(25, 39, 67, .08);
+  --panel-radius: 22px;
+  --panel-x: 12px;
+  --panel-y: 12px;
+  --card-radius: 18px;
+  --radius-control: 14px;
+  --control-height: 46px;
+  --composer-bg: #ffffff;
+  --composer-radius: 20px;
+  --shadow-soft: 0 4px 18px rgba(25, 39, 67, .055);
+  --shadow-float: 0 20px 60px rgba(25, 39, 67, .16);
+  --ease-ui: cubic-bezier(.2, .75, .25, 1);
+}
+:root[data-theme="dark"] {
+  --color-bg: #0c1421;
+  --color-surface: #131f30;
+  --color-surface-alt: #1a2940;
+  --color-text: #edf2fb;
+  --color-muted: #94a3b8;
+  --color-border: rgba(190, 207, 232, .12);
+  --color-accent: #91a4ff;
+  --color-accent-contrast: #10182a;
+  --color-accent-soft: #263354;
+  --color-chat-bg: #0c1421;
+  --panel-bg: #131f30;
+  --panel-border: rgba(190, 207, 232, .12);
+  --panel-shadow: 0 22px 64px rgba(0, 0, 0, .34);
+  --composer-bg: #172438;
+  --shadow-soft: 0 4px 18px rgba(0, 0, 0, .2);
+  --shadow-float: 0 22px 64px rgba(0, 0, 0, .4);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg: #0c1421;
+    --color-surface: #131f30;
+    --color-surface-alt: #1a2940;
+    --color-text: #edf2fb;
+    --color-muted: #94a3b8;
+    --color-border: rgba(190, 207, 232, .12);
+    --color-accent: #91a4ff;
+    --color-accent-contrast: #10182a;
+    --color-accent-soft: #263354;
+    --color-chat-bg: #0c1421;
+    --panel-bg: #131f30;
+    --panel-border: rgba(190, 207, 232, .12);
+    --panel-shadow: 0 22px 64px rgba(0, 0, 0, .34);
+    --composer-bg: #172438;
+    --shadow-soft: 0 4px 18px rgba(0, 0, 0, .2);
+    --shadow-float: 0 22px 64px rgba(0, 0, 0, .4);
+  }
+}
+:where(button, input, textarea, select, [role="button"]) {
+  border-radius: var(--radius-control);
+}
+:where(button, [role="button"], a, input, textarea, select) {
+  transition-timing-function: var(--ease-ui);
+}
+

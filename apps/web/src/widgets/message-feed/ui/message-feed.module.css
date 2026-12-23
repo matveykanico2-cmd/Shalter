@@ -529,3 +529,12 @@
 /* Unified Shalter redesign */
 .pinned { box-shadow: none; background: var(--color-surface); -webkit-backdrop-filter:none; backdrop-filter:none; }
 .thinking { box-shadow:none; }
+
+
+/* Message canvas refinement */
+.pinned {
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--panel-bg);
+}
+
