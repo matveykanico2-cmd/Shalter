@@ -1,5 +1,6 @@
-import { useQueryClient } from "@tanstack/react-query";
 import { lazy, Suspense, type ClipboardEvent, type KeyboardEvent, type Ref, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
+
+import { useQueryClient } from "@tanstack/react-query";
 
 import { chatCache } from "@/entities/chat";
 import { gameAttachmentFor, openGamesCatalog } from "@/entities/game";
@@ -43,7 +44,7 @@ import { type HoldControl, RecordingBar, type RecordingDone } from "./recording-
 import { SendButton } from "./send-button";
 import type { MediaSendChoice } from "./send-media-dialog";
 import { StickerButton } from "./sticker-picker";
-import { type MentionUser, type Suggestion,SuggestMenu } from "./suggest-menu";
+import { SuggestMenu, type MentionUser, type Suggestion } from "./suggest-menu";
 import { UploadStrip } from "./upload-strip";
 
 const ArticleEditor = lazy(() => import("./article-editor").then((m) => ({ default: m.ArticleEditor })));
