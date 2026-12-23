@@ -301,14 +301,14 @@ export function ChatList({ meId }: { meId: string }) {
   }, [rememberReturnPosition]);
   const handleListScroll = useCallback(() => {
     if (!scrollOrder.current) scrollOrder.current = sortedRows.map(rowKey);
-    setListScrolling(true);
+    setListScrolling((current) => current ? current : true);
     rememberDuringScroll();
     if (scrollIdleTimer.current !== null) window.clearTimeout(scrollIdleTimer.current);
     scrollIdleTimer.current = window.setTimeout(() => {
       scrollIdleTimer.current = null;
       scrollOrder.current = null;
       setListScrolling(false);
-    }, 700);
+    }, 320);
   }, [rememberDuringScroll, sortedRows]);
   useEffect(() => () => {
     if (scrollFrame.current !== null) window.cancelAnimationFrame(scrollFrame.current);

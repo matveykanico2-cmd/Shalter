@@ -220,7 +220,6 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
   const restoredPosition = useRef(false);
   const activeScrollKey = useRef<string | null>(null);
   const stuck = useRef(true);
-  const fromBottom = useRef(0);
   const [atBottom, setAtBottom] = useState(true);
   // Сколько чужих сообщений пришло, пока лента не внизу, — число на кнопке «вниз» (missedWhileUp).
   const [leftAt, setLeftAt] = useState<string | null>(null);
@@ -296,7 +295,6 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
       activeScrollKey.current = scrollPositionKey;
       restoredPosition.current = false;
       stuck.current = true;
-      fromBottom.current = 0;
       previousScrollTop.current = 0;
       setAtBottom(true);
       el.scrollTop = 0;
@@ -332,7 +330,6 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
         // системные панели) не должно менять scrollTop: виртуализатор сам сохраняет
         // видимую строку при изменении размеров сообщений. Раньше дополнительная
         // компенсация через расстояние до низа сдвигала ленту в обе стороны.
-        fromBottom.current = el.scrollHeight - el.scrollTop;
       });
     });
     observer.observe(el);
@@ -367,7 +364,6 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
     if (!el) return;
     const movingUp = el.scrollTop < previousScrollTop.current - 1;
     previousScrollTop.current = el.scrollTop;
-    fromBottom.current = el.scrollHeight - el.scrollTop;
     const bottom = fromBottom.current - el.clientHeight < STICK_PX;
     // A deliberate upward gesture must release the end lock immediately, even
     // inside the threshold; otherwise the next measurement snaps the feed down.
