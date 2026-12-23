@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { userQueries } from "@/entities/user/@x/gift";
@@ -117,12 +117,12 @@ export function GiftShelf({ user, isSelf, onChanged }: Props) {
 }
 
 function GiftSenderCorner({ gift }: { gift: ReceivedGift }) {
-  const profile = useQuery({ ...userQueries.profile(gift.fromId!), enabled: !!gift.fromId });
-  const sender = profile.data?.user;
-  const name = sender?.name ?? gift.fromName ?? "Пользователь";
+  // Полка уже содержит снимок имени и аватара дарителя. Не запрашиваем профиль
+  // отдельно для каждой плитки: на длинной полке это создавало десятки запросов.
+  const name = gift.fromName ?? "Пользователь";
   return (
     <span className={styles.corner} title={name}>
-      <Avatar size={20} name={name} color={sender ? sender.avatarColor : undefined} image={sender ? sender.avatarImage : undefined} emoji={sender?.avatarEmoji} />
+      <Avatar size={20} name={name} color={gift.fromAvatarColor ?? undefined} image={gift.fromAvatarImage ?? undefined} />
     </span>
   );
 }
