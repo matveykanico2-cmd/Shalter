@@ -443,3 +443,29 @@
 .side,.main { box-shadow:none; }
 .rail { box-shadow:0 -1px 0 var(--panel-border); }
 .railActive,.railActive:hover { box-shadow:none; }
+
+
+/* App navigation rail */
+.shell { background: var(--color-bg); }
+.sidebar { background: var(--color-bg); }
+.rail {
+  gap: 6px;
+  padding: 12px 8px;
+}
+.railButton {
+  min-height: 48px;
+  border: 1px solid transparent;
+  border-radius: 15px;
+  transition: background-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+.railButton:hover { background: var(--color-surface); color: var(--color-accent); }
+.railButton:active { transform: scale(.96); }
+.railActive {
+  border-color: color-mix(in srgb, var(--color-accent) 18%, transparent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+@media (max-width: 720px) {
+  .rail { padding: 8px 6px; }
+  .railButton { min-height: 44px; border-radius: 13px; }
+}

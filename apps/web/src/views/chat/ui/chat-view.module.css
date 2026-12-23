@@ -144,3 +144,25 @@
 }
 
 /* Chat canvas uses a calm neutral frame; message wallpaper remains user-controlled. */
+
+
+/* Chat canvas */
+.view { background: var(--color-bg); }
+.main {
+  min-width: 0;
+  min-height: 0;
+  background:
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--color-accent) 5%, transparent), transparent 58%),
+    var(--color-chat-bg);
+}
+.body { min-width: 0; }
+.missing {
+  max-width: 420px;
+  margin: auto;
+  padding: 28px;
+  border: 1px solid var(--color-border);
+  border-radius: 22px;
+  background: var(--panel-bg);
+  box-shadow: var(--shadow-soft);
+}
+.hint { color: var(--color-muted); line-height: 1.55; }

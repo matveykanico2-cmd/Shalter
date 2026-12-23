@@ -741,3 +741,45 @@
 .field { border-color: var(--color-border); background: var(--composer-bg, var(--color-surface)); box-shadow: 0 2px 8px rgba(15,35,52,.07); -webkit-backdrop-filter:none; backdrop-filter:none; }
 .field:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb,var(--color-accent) 13%,transparent); }
 .send { box-shadow:none; }
+
+
+/* Composer refresh: stable touch targets and a clear focused state */
+.composer { gap: 8px; }
+.field {
+  min-height: 50px;
+  border: 1px solid var(--color-border);
+  border-radius: 22px;
+  background: var(--composer-bg);
+  box-shadow: 0 5px 18px color-mix(in srgb, var(--color-text) 7%, transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.field:focus-within {
+  border-color: color-mix(in srgb, var(--color-accent) 65%, var(--color-border));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 12%, transparent), 0 5px 18px color-mix(in srgb, var(--color-text) 6%, transparent);
+}
+.input { min-height: 46px; line-height: 1.45; }
+.attach, .iconButton {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  transition: background-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+.attach:hover, .iconButton:hover { background: var(--color-accent-soft); color: var(--color-accent); }
+.send {
+  min-width: 46px;
+  min-height: 46px;
+  border-radius: 16px;
+  box-shadow: 0 5px 14px color-mix(in srgb, var(--color-accent) 22%, transparent);
+  transition: transform 140ms ease, filter 140ms ease, box-shadow 140ms ease;
+}
+.send:hover { filter: brightness(1.04); }
+.send:active { transform: scale(.96); }
+.uploadTile, .attachTile { border-radius: 15px; }
+.suggest { border: 1px solid var(--color-border); border-radius: 16px; background: var(--panel-bg); box-shadow: var(--shadow-float); }
+.suggestItem { border-radius: 10px; }
+.banner { border: 1px solid var(--color-border); border-radius: 15px; }
+@media (max-width: 600px) {
+  .composer { width: calc(100% - 16px); margin-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+  .field { border-radius: 20px; }
+}

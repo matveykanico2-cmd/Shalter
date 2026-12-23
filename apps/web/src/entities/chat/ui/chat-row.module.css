@@ -444,3 +444,36 @@
     transition: none;
   }
 }
+
+
+/* Conversation item refresh */
+.row {
+  height: 72px;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  transition: background-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+.row:hover { background: var(--color-surface-alt); }
+.row:active { transform: scale(.992); }
+.active, .active:hover {
+  background: var(--color-accent-soft);
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+.title { font-size: 14px; font-weight: 700; letter-spacing: -.01em; }
+.preview { color: var(--color-muted); font-size: 12.5px; line-height: 1.35; }
+.time { color: var(--color-muted); font-size: 11px; font-weight: 560; }
+.unread {
+  min-width: 20px;
+  min-height: 20px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 750;
+}
+.avatarWrap { flex: 0 0 auto; }
+.swipeAction { border-radius: 14px; }
+.more { border-radius: 12px; }
+@media (max-width: 520px) {
+  .row { height: 70px; padding-inline: 10px; border-radius: 14px; }
+}

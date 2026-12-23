@@ -366,3 +366,36 @@
   border-radius: 13px;
 }
 
+
+
+/* Conversation header refresh */
+.header {
+  min-height: 64px;
+  margin: 10px 10px 0;
+  padding: 0 12px;
+  gap: 12px;
+  border-radius: 20px;
+  border-color: var(--color-border);
+  background: var(--panel-bg);
+  box-shadow: var(--shadow-soft);
+}
+.title { font-size: 15px; font-weight: 720; letter-spacing: -.02em; }
+.info { font-size: 12px; color: var(--color-muted); }
+.actions { gap: 5px; }
+.back, .searchButton, .infoToggle, .desktopClose, .storyAction {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 13px;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.back:hover, .searchButton:hover, .infoToggle:hover, .desktopClose:hover, .storyAction:hover {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+@media (max-width: 700px) {
+  .header { margin: 6px 6px 0; min-height: 58px; border-radius: 17px; }
+  .actions { gap: 2px; }
+}

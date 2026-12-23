@@ -38,3 +38,19 @@
   font-size: 14px;
   color: var(--color-accent);
 }
+
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  margin: 14px 14px 18px;
+  padding: 24px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent 70%),
+    var(--panel-bg);
+  box-shadow: var(--shadow-soft);
+}
+.heroName { font-size: 21px; font-weight: 760; letter-spacing: -.035em; }
+.heroStatus { color: var(--color-muted); font-size: 13px; }

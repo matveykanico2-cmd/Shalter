@@ -1214,3 +1214,53 @@
 /* Unified Shalter redesign */
 .bubble { box-shadow: none; }
 .pendingMenu { box-shadow: 0 8px 24px rgba(15,35,52,.14); }
+
+
+/* Message surfaces: readable contrast, quieter elevation and consistent rhythm */
+.bubble {
+  border: 1px solid color-mix(in srgb, var(--color-border) 72%, transparent);
+  border-radius: 18px;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 5%, transparent);
+  line-height: 1.48;
+}
+.in {
+  background: var(--color-surface);
+  box-shadow: 0 2px 9px color-mix(in srgb, var(--color-text) 6%, transparent);
+}
+.out {
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--color-accent) 10%, var(--color-bubble-out)),
+    var(--color-bubble-out));
+  border-color: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--color-accent) 10%, transparent);
+}
+.in.joinBottom { border-bottom-left-radius: 8px; }
+.in.joinTop { border-top-left-radius: 8px; }
+.out.joinBottom { border-bottom-right-radius: 8px; }
+.out.joinTop { border-top-right-radius: 8px; }
+.reactions { gap: 5px; }
+.reaction {
+  min-height: 28px;
+  padding: 3px 9px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+}
+.reactionMine {
+  border-color: color-mix(in srgb, var(--color-accent) 36%, var(--color-border));
+  background: var(--color-accent-soft);
+}
+.actionButton { border-radius: 12px; }
+.system {
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+}
+.secretCard, .call {
+  border: 1px solid var(--color-border);
+  border-radius: 17px;
+  background: var(--color-surface);
+}
+@media (max-width: 600px) {
+  .bubble { border-radius: 17px; }
+}
