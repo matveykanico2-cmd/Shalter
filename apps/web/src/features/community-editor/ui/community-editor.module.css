@@ -356,3 +356,13 @@ button.row:hover:not(:disabled) {
   background: var(--color-surface);
   cursor: pointer;
 }
+
+
+.wide, .request, .contactPicker { border: 1px solid var(--color-border); border-radius: 18px; background: var(--panel-bg); }
+.row { min-height: 48px; border-radius: 13px; transition: background-color 130ms ease; }
+.row:hover { background: var(--color-surface-alt); }
+.rowTitle { font-weight: 680; }
+.field, .textarea, .badgeField { border: 1px solid var(--color-border); border-radius: 13px; background: var(--color-surface); color: var(--color-text); }
+.field:focus, .textarea:focus, .badgeField:focus { border-color: var(--color-accent); box-shadow: var(--ui-focus-ring); outline: 0; }
+.avatarGalleryItem, .iconPick { border-radius: 14px; }
+.buttons { gap: 8px; }

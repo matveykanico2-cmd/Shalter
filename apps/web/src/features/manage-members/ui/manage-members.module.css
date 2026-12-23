@@ -129,3 +129,11 @@
   justify-content: flex-end;
   gap: 8px;
 }
+
+
+.more, .permissionRow, .person { border-radius: 14px; }
+.permissionRow { min-height: 48px; border: 1px solid var(--color-border); background: var(--panel-bg); }
+.permissionRow:hover, .person:hover { background: var(--color-surface-alt); }
+.search { min-height: 42px; border: 1px solid var(--color-border); border-radius: 13px; background: var(--color-surface); }
+.search:focus { border-color: var(--color-accent); box-shadow: var(--ui-focus-ring); outline: 0; }
+.buttons { gap: 8px; }

@@ -997,3 +997,17 @@
   font-weight: 500;
   word-break: break-all;
 }
+
+
+.moderationHero, .box, .card, .report, .ad {
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: var(--panel-bg);
+  box-shadow: var(--shadow-soft);
+}
+.moderationTitle { font-size: 22px; font-weight: 780; letter-spacing: -.035em; }
+.row, .logRow, .giftRow, .promoRow { border-radius: 13px; transition: background-color 130ms ease; }
+.row:hover, .logRow:hover, .giftRow:hover, .promoRow:hover { background: var(--color-surface-alt); }
+.field, .select, .supplyInput { min-height: 40px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); color: var(--color-text); }
+.field:focus, .select:focus, .supplyInput:focus { border-color: var(--color-accent); box-shadow: var(--ui-focus-ring); outline: 0; }
+.chip, .pill, .tag, .flag { border-radius: 999px; }

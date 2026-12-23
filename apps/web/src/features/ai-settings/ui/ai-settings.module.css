@@ -173,3 +173,13 @@
   font: inherit;
   resize: vertical;
 }
+
+
+.dialog { border: 1px solid var(--color-border); border-radius: 24px; background: var(--panel-bg); box-shadow: var(--shadow-float); }
+.section, .usage, .plan { border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-surface); }
+.plan.current { border-color: color-mix(in srgb, var(--color-accent) 48%, var(--color-border)); background: var(--color-accent-soft); }
+.planButton { min-height: 42px; border-radius: 12px; font-weight: 700; }
+.seg { padding: 4px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface-alt); }
+.segButton { min-height: 36px; border-radius: 10px; }
+.active { background: var(--panel-bg); color: var(--color-accent); box-shadow: var(--shadow-soft); }
+.hint { color: var(--color-muted); line-height: 1.5; }

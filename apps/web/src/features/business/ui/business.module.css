@@ -374,3 +374,13 @@
 .iconButton:hover {
   background: var(--tw-hover);
 }
+
+
+.hero, .pad, .preview, .reply { border: 1px solid var(--color-border); border-radius: 18px; background: var(--panel-bg); box-shadow: var(--shadow-soft); }
+.heroTitle { font-size: 21px; font-weight: 780; letter-spacing: -.035em; }
+.optionRow, .dayRow { border-radius: 13px; transition: background-color 130ms ease; }
+.optionRow:hover, .dayRow:hover { background: var(--color-surface-alt); }
+.chip { border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-surface-alt); }
+.input, .textarea, .select { border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); color: var(--color-text); }
+.input:focus, .textarea:focus, .select:focus { border-color: var(--color-accent); box-shadow: var(--ui-focus-ring); outline: 0; }
+.iconButton, .round { border-radius: 12px; }

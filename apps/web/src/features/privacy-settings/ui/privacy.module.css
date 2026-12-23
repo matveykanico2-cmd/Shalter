@@ -288,3 +288,17 @@
   color: var(--color-text);
   font: inherit;
 }
+
+
+.userRow, .methodButton, .excRow { border: 1px solid var(--color-border); border-radius: 15px; background: var(--panel-bg); }
+.userRow:hover, .methodButton:hover { background: var(--color-surface-alt); }
+.userName, .methodTitle { font-weight: 680; }
+.iconButton, .linkButton, .excButton { border-radius: 12px; }
+.field, .codeInput, .vaultTextarea {
+  border: 1px solid var(--color-border);
+  border-radius: 13px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.field:focus, .codeInput:focus, .vaultTextarea:focus { border-color: var(--color-accent); box-shadow: var(--ui-focus-ring); outline: 0; }
+.vaultNote { border: 1px solid var(--color-border); border-radius: 15px; background: var(--color-surface-alt); }
