@@ -298,3 +298,18 @@
 .submit {
   width: 100%;
 }
+
+
+.form, .panel, .guest, .account {
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: var(--panel-bg);
+}
+.authHeading { font-size: 24px; font-weight: 800; letter-spacing: -.04em; }
+.modeTabs { padding: 4px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface-alt); }
+.modeTab { min-height: 38px; border-radius: 10px; }
+.modeTabActive { background: var(--panel-bg); color: var(--color-accent); box-shadow: var(--shadow-soft); }
+.usernameField, .code, .entry { min-height: 44px; border: 1px solid var(--color-border); border-radius: 13px; background: var(--color-surface); color: var(--color-text); }
+.usernameField:focus, .entry:focus { border-color: var(--color-accent); box-shadow: var(--ui-focus-ring); outline: 0; }
+.submit { min-height: 46px; border-radius: 14px; font-weight: 720; }
+.instructions, .hint, .muted { color: var(--color-muted); line-height: 1.5; }

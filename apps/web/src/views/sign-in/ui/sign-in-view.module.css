@@ -15,3 +15,7 @@
 .language:hover {
   background: color-mix(in srgb, var(--color-accent) 10%, transparent);
 }
+
+
+.language { border: 1px solid var(--color-border); border-radius: 999px; background: var(--panel-bg); color: var(--color-muted); }
+.language:hover { border-color: var(--color-accent); color: var(--color-accent); }

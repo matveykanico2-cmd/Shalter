@@ -139,3 +139,14 @@
   background: var(--color-surface);
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.12);
 }
+
+
+.page { background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--color-accent) 15%, transparent), transparent 58%), var(--color-bg); }
+.box, .card {
+  border: 1px solid var(--color-border);
+  border-radius: 24px;
+  background: var(--panel-bg);
+  box-shadow: var(--shadow-float);
+}
+.brand { font-weight: 800; letter-spacing: -.045em; }
+.subtitle { color: var(--color-muted); line-height: 1.55; }

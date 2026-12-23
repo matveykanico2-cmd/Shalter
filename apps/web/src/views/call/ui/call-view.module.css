@@ -30,3 +30,12 @@
   font-size: 18px;
   font-weight: 600;
 }
+
+
+.missing, .missingPage, .join {
+  border: 1px solid var(--color-border);
+  border-radius: 22px;
+  background: var(--panel-bg);
+  box-shadow: var(--shadow-soft);
+}
+.joinTitle { font-size: 21px; font-weight: 760; letter-spacing: -.03em; }

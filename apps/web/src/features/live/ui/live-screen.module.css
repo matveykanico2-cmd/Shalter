@@ -597,3 +597,13 @@
     height: 70px;
   }
 }
+
+
+.overlay { background: color-mix(in srgb, #07111f 88%, transparent); }
+.main { border: 1px solid color-mix(in srgb, white 10%, transparent); border-radius: 22px; background: #101b2a; box-shadow: 0 24px 80px rgba(0,0,0,.4); }
+.screenHeader { min-height: 60px; border-bottom: 1px solid color-mix(in srgb, white 12%, transparent); }
+.backButton, .ctl, .miniBtn, .msgAction { border-radius: 13px; transition: background-color 130ms ease, transform 130ms ease; }
+.backButton:hover, .ctl:hover, .miniBtn:hover, .msgAction:hover { background: color-mix(in srgb, white 14%, transparent); }
+.person, .speaker { border: 1px solid color-mix(in srgb, white 12%, transparent); border-radius: 15px; }
+.side { border-left: 1px solid color-mix(in srgb, white 12%, transparent); background: #111d2c; }
+.chatInput, .obsInput { min-height: 40px; border: 1px solid color-mix(in srgb, white 16%, transparent); border-radius: 13px; background: #0c1624; color: white; }

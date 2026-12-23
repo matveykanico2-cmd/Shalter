@@ -388,3 +388,13 @@
 .maskItem strong { overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .maskItem small { display: -webkit-box; overflow: hidden; color: rgba(255,255,255,.62); font-size: 9px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 @media (max-width: 420px) { .footerActions .draftButton { min-height: 46px; padding-right: 10px; padding-left: 10px; font-size: 12px; } }
+
+
+.overlay { background: color-mix(in srgb, #07111f 90%, transparent); }
+.editor { border: 1px solid color-mix(in srgb, white 12%, transparent); border-radius: 22px; box-shadow: 0 24px 80px rgba(0,0,0,.4); }
+.topbar { min-height: 58px; border-bottom: 1px solid color-mix(in srgb, white 12%, transparent); }
+.iconButton, .tool, .skip, .actionFab { border-radius: 13px; transition: background-color 130ms ease, transform 130ms ease; }
+.iconButton:hover, .tool:hover, .skip:hover { background: color-mix(in srgb, white 14%, transparent); }
+.actionPanel, .emojiPanel, .stickerPanel { border: 1px solid var(--color-border); border-radius: 17px; background: var(--panel-bg); box-shadow: var(--shadow-float); }
+.filter, .soundChip, .maskItem { border-radius: 12px; }
+.done { min-height: 42px; border-radius: 13px; font-weight: 720; }

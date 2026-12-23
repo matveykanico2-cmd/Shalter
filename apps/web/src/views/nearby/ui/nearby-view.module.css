@@ -113,3 +113,15 @@
   font-size: 14px;
   text-align: center;
 }
+
+
+.view { background: var(--color-bg); }
+.header { min-height: 64px; border-bottom: 1px solid var(--color-border); background: var(--panel-bg); }
+.title { font-size: 20px; font-weight: 760; letter-spacing: -.035em; }
+.body { padding: 14px; }
+.list { gap: 7px; }
+.row { min-height: 62px; border: 1px solid transparent; border-radius: 15px; transition: background-color 130ms ease, border-color 130ms ease; }
+.row:hover { border-color: var(--color-border); background: var(--panel-bg); }
+.name { font-weight: 680; }
+.hint, .label { color: var(--color-muted); line-height: 1.5; }
+.stop, .back { border-radius: 12px; }

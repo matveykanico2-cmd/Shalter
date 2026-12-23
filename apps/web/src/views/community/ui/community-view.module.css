@@ -445,3 +445,17 @@
 .roleAdmin {
   color: var(--color-success);
 }
+
+
+.page { background: var(--color-bg); }
+.pageHeader { min-height: 64px; border-bottom: 1px solid var(--color-border); background: var(--panel-bg); }
+.title { font-size: 20px; font-weight: 760; letter-spacing: -.035em; }
+.tabs { padding: 4px; border: 1px solid var(--color-border); border-radius: 15px; background: var(--color-surface-alt); }
+.tab { min-height: 38px; border-radius: 11px; }
+.tabActive { background: var(--panel-bg); color: var(--color-accent); box-shadow: var(--shadow-soft); }
+.chat, .profileTab { border: 1px solid var(--color-border); border-radius: 18px; background: var(--panel-bg); }
+.search, .searchBox { min-height: 42px; border: 1px solid var(--color-border); border-radius: 13px; background: var(--color-surface); }
+.search:focus, .searchBox:focus-within { border-color: var(--color-accent); box-shadow: var(--ui-focus-ring); outline: 0; }
+.memberRow, .fileRow, .linkRow { border-radius: 13px; transition: background-color 130ms ease; }
+.memberRow:hover, .fileRow:hover, .linkRow:hover { background: var(--color-surface-alt); }
+.moreButton, .back { border-radius: 12px; }

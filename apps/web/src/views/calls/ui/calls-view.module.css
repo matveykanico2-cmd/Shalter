@@ -209,3 +209,16 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+
+.view { background: var(--color-bg); }
+.header { min-height: 64px; border-bottom: 1px solid var(--color-border); background: var(--panel-bg); }
+.title { font-size: 20px; font-weight: 760; letter-spacing: -.035em; }
+.startPanel, .section { border: 1px solid var(--color-border); border-radius: 18px; background: var(--panel-bg); }
+.row { min-height: 60px; border-radius: 14px; transition: background-color 130ms ease; }
+.row:hover { background: var(--color-surface-alt); }
+.filter { padding: 4px; border-radius: 999px; background: var(--color-surface-alt); }
+.chip { border: 1px solid var(--color-border); border-radius: 999px; }
+.chipActive { background: var(--color-accent-soft); color: var(--color-accent); }
+.action, .back { border-radius: 12px; }
+.empty { padding: 24px; color: var(--color-muted); }
