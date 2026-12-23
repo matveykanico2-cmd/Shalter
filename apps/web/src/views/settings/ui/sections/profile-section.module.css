@@ -343,6 +343,8 @@
 }
 
 .statusRow {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: flex-start;
   gap: 16px;
@@ -361,6 +363,9 @@
 }
 
 .statusButton {
+  position: relative;
+  z-index: 3;
+  pointer-events: auto;
   flex: 0 0 auto;
   min-width: 112px;
   white-space: nowrap;

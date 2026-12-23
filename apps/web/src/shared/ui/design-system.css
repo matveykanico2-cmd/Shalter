@@ -11,6 +11,9 @@
 }
 html { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { color-scheme: dark; }
+}
 body {
   background-color: var(--color-bg);
   color: var(--color-text);

@@ -2,10 +2,6 @@
   "appId": "ru.shalter.app",
   "appName": "Shalter",
   "webDir": "apps/web/dist",
-  "server": {
-    "url": "https://shalter.ru",
-    "cleartext": false
-  },
   "android": {
     "allowMixedContent": false,
     "adjustMarginsForEdgeToEdge": "force"

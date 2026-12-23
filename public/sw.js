@@ -43,17 +43,25 @@ self.addEventListener('fetch', (event) => {
   // Pages of the app (/, /chat/…, /settings/…) - network first, so a new build shows up at
   // once; offline - the cached app page. It used to be cache first and kept an old index.html.
   if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.ok && url.pathname === '/') {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('/', clone));
-          }
-          return response;
-        })
-        .catch(() => caches.match(request).then((cached) => cached || caches.match('/')))
-    );
+    event.respondWith((async () => {
+      const cached = await caches.match(request) || await caches.match('/');
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 2500);
+      try {
+        const response = await fetch(request, { signal: controller.signal });
+        if (response.ok && url.pathname === '/') {
+          const clone = response.clone();
+          void caches.open(CACHE_NAME).then((cache) => cache.put('/', clone));
+        }
+        return response;
+      } catch {
+        // A slow mobile connection must not keep the app splash screen waiting forever.
+        if (cached) return cached;
+        throw new Error('Shalter is unavailable offline');
+      } finally {
+        clearTimeout(timeout);
+      }
+    })());
     return;
   }
 
@@ -104,20 +112,46 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Code and styles - network first, so fixes are not hidden by a stale cache.
-  // The gift scene list too: new scenes must show up without a service worker update.
-  if (/\.(css|js)$/.test(url.pathname) || url.pathname === '/' || url.pathname === '/gift-scenes/index.json') {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.ok) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          }
-          return response;
-        })
-        .catch(() => caches.match(request))
-    );
+  // Hashed Vite assets are immutable: serve a cached copy immediately on mobile,
+  // then refresh it in the background. This avoids blocking JS/CSS on a slow radio.
+  if (/\/assets\/[^/]+-[A-Za-z0-9_-]{8,}\.(?:css|js)$/.test(url.pathname)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(request);
+      if (cached) {
+        event.waitUntil(fetch(request).then((response) => {
+          if (response.ok) return cache.put(request, response.clone());
+        }).catch(() => {}));
+        return cached;
+      }
+      const response = await fetch(request);
+      if (response.ok) await cache.put(request, response.clone());
+      return response;
+    })());
+    return;
+  }
+
+  // Mutable scripts/styles and the gift index refresh from the network, but fall
+  // back to a previously cached copy if the connection drops.
+  if (/\.(css|js)$/.test(url.pathname) || url.pathname === '/gift-scenes/index.json') {
+    event.respondWith((async () => {
+      const cached = await caches.match(request);
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 2500);
+      try {
+        const response = await fetch(request, { signal: controller.signal });
+        if (response.ok) {
+          const clone = response.clone();
+          void caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+        }
+        return response;
+      } catch {
+        if (cached) return cached;
+        throw new Error('Static asset unavailable');
+      } finally {
+        clearTimeout(timeout);
+      }
+    })());
     return;
   }
 
