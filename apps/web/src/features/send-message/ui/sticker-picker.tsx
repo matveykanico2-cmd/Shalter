@@ -146,6 +146,7 @@ function StickerPanel({
     closeStickerPack();
   };
 
+  const [view, setView] = useState<"stickers" | "packs">("stickers");
   const body = useRef<HTMLDivElement>(null);
   const jump = (id: string) => body.current?.querySelector<HTMLElement>(`[data-pack="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "start", behavior: "auto" });
 
@@ -169,7 +170,18 @@ function StickerPanel({
           <Icon name="Settings" size={18} />
         </button>
       </div>
+      <div className={styles.viewSwitch} role="tablist" aria-label="Раздел стикеров">
+        <button type="button" role="tab" aria-selected={view === "stickers"} className={view === "stickers" ? styles.viewTabActive : styles.viewTab} onClick={() => setView("stickers")}>Стикеры</button>
+        <button type="button" role="tab" aria-selected={view === "packs"} className={view === "packs" ? styles.viewTabActive : styles.viewTab} onClick={() => setView("packs")}>Стикерпаки</button>
+      </div>
       <div ref={body} className={styles.panelBody}>
+        {view === "packs" ? (
+          <div className={styles.packList}>
+            {list.map((pack) => <button key={pack.id} type="button" className={styles.packListItem} onClick={() => onOpenPack({ pack })}><PackCover pack={pack} size={44} /><span className={styles.packListText}><strong>{pack.name}</strong><small>{pack.description || `${pack.stickers.length} стикеров`}</small></span><span className={styles.packMeta}>{pack.stickers.length}</span></button>)}
+            {BUILTIN_STICKER_PACKS.map((pack) => <button key={pack.id} type="button" className={styles.packListItem} onClick={() => onOpenPack({ builtin: pack })}><span className={styles.tabCover}><DomNode create={() => renderSticker(pack.stickers[0]!, { size: 32 })} /></span><span className={styles.packListText}><strong>{pack.name}</strong><small>Встроенный набор</small></span><span className={styles.packMeta}>{pack.stickers.length}</span></button>)}
+            <button type="button" className={styles.manage} onClick={onManage}>Управление стикерпаками</button>
+          </div>
+        ) : <>
         {list.map((pack: StickerPack, i) => (
           <Fragment key={pack.id}>
             {i === 0 || list[i - 1]!.isOwner !== pack.isOwner ? <h3 className={styles.heading}>{pack.isOwner ? "Мои наборы" : "Добавленные"}</h3> : null}
@@ -214,6 +226,7 @@ function StickerPanel({
             Создать свой стикерпак
           </button>
         ) : null}
+        </>}
       </div>
     </div>
   );
