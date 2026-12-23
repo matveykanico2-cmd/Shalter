@@ -183,7 +183,6 @@ export function ChatRow({ chat, meId, onMenu, onSwipe, community, openPath, sele
           <Avatar
             size={54}
             quiet={isLowEndDevice()}
-            eager
             name={chat.otherUser?.name ?? title}
             color={chat.otherUser?.avatarColor ?? chat.avatarColor}
             image={chat.otherUser?.avatarImage ?? chat.avatarImage}
