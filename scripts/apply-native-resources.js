@@ -169,7 +169,11 @@ function wireAndroidDeepLinks() {
   const manifestPath = path.join(ROOT, "android/app/src/main/AndroidManifest.xml");
   let manifest = fs.readFileSync(manifestPath, "utf8");
   if (manifest.includes('android:scheme="shalter"')) return;
-  const host = new URL(JSON.parse(fs.readFileSync(path.join(ROOT, "capacitor.config.json"), "utf8")).server.url).host;
+  const config = JSON.parse(fs.readFileSync(path.join(ROOT, "capacitor.config.json"), "utf8"));
+  // server.url is intentionally absent: native apps boot from the bundled webDir
+  // so they remain launchable offline. Keep the custom scheme regardless, and
+  // add verified HTTPS app links only when a remote server URL is explicitly set.
+  const host = config.server?.url ? new URL(config.server.url).host : null;
   const filters = `
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -177,13 +181,14 @@ function wireAndroidDeepLinks() {
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="shalter" />
             </intent-filter>
-            <intent-filter android:autoVerify="true">
+${host ? `            <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="${host}" />
 ${paths.map((p) => `                <data android:pathPrefix="${p}" />`).join("\n")}
             </intent-filter>
+` : ""}
 `;
   const activity = /(<activity\b[^>]*android:name="\.MainActivity"[\s\S]*?)(\s*<\/activity>)/;
   if (!activity.test(manifest)) {
@@ -192,7 +197,7 @@ ${paths.map((p) => `                <data android:pathPrefix="${p}" />`).join("\
   }
   manifest = manifest.replace(activity, `$1\n${filters}$2`);
   fs.writeFileSync(manifestPath, manifest);
-  console.log(`android: ссылки shalter:// и https://${host}/… открываются в приложении`);
+  console.log(host ? `android: ссылки shalter:// и https://${host}/… открываются в приложении` : "android: ссылки shalter:// открываются в приложении; HTTPS app links пропущены (server.url не задан)");
 }
 
 // iOS: альтернативные иконки — наборы AppIcon-<id> в Assets.xcassets (их скопировали
