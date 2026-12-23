@@ -105,8 +105,8 @@ function useKeyboardViewport() {
       root.style.removeProperty("--vvt");
       lastHeight = "";
       lastTop = "";
-      // iOS после закрытия клавиатуры иногда оставляет страницу прокрученной.
-      if (window.scrollY || window.scrollX) window.scrollTo(0, 0);
+      // Не сбрасываем scroll страницы: оболочка сама ограничена viewport,
+      // а принудительный scrollTo(0, 0) уводил пользователя в начало длинных экранов.
     };
     const onFocus = (e: FocusEvent) => {
       clearTimeout(blurTimer);
