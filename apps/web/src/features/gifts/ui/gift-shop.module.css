@@ -1,7 +1,11 @@
 /* Окно «Отправить подарок» — .sg-* в public/styles/components.css (popups/sendGift в tweb). */
 .overlay {
   position: fixed;
-  inset: 0;
+  top: var(--vvt, 0px);
+  right: 0;
+  left: 0;
+  bottom: auto;
+  height: var(--vvh, 100dvh);
   /* Магазин открывается поверх карточки профиля, включая её затемняющий слой. */
   z-index: 130;
   display: flex;
@@ -18,7 +22,8 @@
   z-index: 1;
   display: flex;
   width: min(420px, 100%);
-  height: min(760px, calc(100dvh - 32px));
+  height: min(760px, calc(var(--vvh, 100dvh) - 32px));
+  max-height: 100%;
   flex-direction: column;
   overflow: hidden;
   border-radius: 16px;
@@ -656,7 +661,8 @@
   }
   .popup {
     width: 100%;
-    height: calc(100dvh - 40px);
+    height: calc(var(--vvh, 100dvh) - 40px);
+    max-height: 100%;
     border-radius: 16px 16px 0 0;
   }
   .gridWrap > div {
