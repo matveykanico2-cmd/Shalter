@@ -364,7 +364,7 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
     if (!el) return;
     const movingUp = el.scrollTop < previousScrollTop.current - 1;
     previousScrollTop.current = el.scrollTop;
-    const bottom = fromBottom.current - el.clientHeight < STICK_PX;
+    const bottom = el.scrollHeight - el.scrollTop - el.clientHeight < STICK_PX;
     // A deliberate upward gesture must release the end lock immediately, even
     // inside the threshold; otherwise the next measurement snaps the feed down.
     stuck.current = bottom && !movingUp;
