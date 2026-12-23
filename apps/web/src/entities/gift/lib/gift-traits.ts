@@ -173,9 +173,9 @@ function renderWithScene(builtin: unknown, gift: GiftLike | null | undefined, { 
   const lottie = lottieNameFor(gift ? { giftId: gift.giftId, id: gift.id, emoji: gift.emoji } : null);
   const asPicture = () => renderEmojiArt(lottie ?? emojiArtName(gift?.emoji), { size, fallback: asEmoji }) ?? asEmoji();
   const art = lottie?.startsWith("emoji/")
-    ? () => renderLottie(lottie, { size, replay, rest: "mid", fallback: asPicture, placeholder: asEmoji })
+    ? () => renderLottie(lottie, { size, replay, rest: "mid", playOnView: true, fallback: asPicture, placeholder: asEmoji })
     : lottie
-      ? () => renderLottie(lottie, { size, replay, rest: "last", fallback: asEmoji, placeholder: asEmoji })
+      ? () => renderLottie(lottie, { size, replay, rest: "last", playOnView: true, fallback: asEmoji, placeholder: asEmoji })
       : asPicture;
   if (!gift?.mediaUrl) return art();
 
