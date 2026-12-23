@@ -297,9 +297,16 @@ export function renderLottie(name: string, { size = 84, replay = true, loop = fa
       const replayFromStart = () => anim.goToAndPlay(0, true);
       const start = () => {
         markReady();
-        if (replay) anim.play();
-        else anim.goToAndStop(restFrame(), true);
-        if (playOnView && !replay) observeView(box, replayFromStart);
+        if (playOnView) {
+          // Большие истории могут содержать десятки подарков. Не запускаем их
+          // одновременно: держим кадр покоя и проигрываем только при входе в экран.
+          anim.goToAndStop(restFrame(), true);
+          observeView(box, replayFromStart);
+        } else if (replay) {
+          anim.play();
+        } else {
+          anim.goToAndStop(restFrame(), true);
+        }
       };
       anim.addEventListener("DOMLoaded", start);
       // DOMLoaded иногда приходит синхронно внутри loadAnimation — до слушателя.
