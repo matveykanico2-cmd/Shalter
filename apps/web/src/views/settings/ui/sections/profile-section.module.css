@@ -494,3 +494,9 @@
   flex: 1;
   gap: 6px;
 }
+
+
+/* The profile status action sits deep in a scrollable side panel. Keep its hit area
+   above decorative/avatar layers when Playwright or a user scrolls it into view. */
+.statusRow { position: relative; z-index: 2; }
+.statusButton { position: relative; z-index: 3; pointer-events: auto; }

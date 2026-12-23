@@ -248,3 +248,8 @@
 .row { border-radius: 12px; }
 .clickable:hover:not(:disabled) { background: var(--color-surface-alt); }
 .button { border-radius: 12px; }
+
+
+/* Cards form their own paint layer so sticky side-panel chrome cannot intercept controls. */
+.section { position: relative; z-index: 1; }
+.row, .button { position: relative; z-index: 0; }
