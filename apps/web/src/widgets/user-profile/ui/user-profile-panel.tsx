@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type CSSProperties, type ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
+import { createPortal } from "react-dom";
 
 import { BotAppButton } from "@/features/bot-app";
 import { useStartCall } from "@/features/call";
@@ -625,7 +626,7 @@ export function UserProfilePanel({ userId, me }: Props) {
         />
       ) : null}
     </Shell>
-    {showDotsMenu && (
+    {showDotsMenu ? createPortal(
       <div
         ref={dotsMenuRef}
         className={styles.overlay}
@@ -663,8 +664,9 @@ export function UserProfilePanel({ userId, me }: Props) {
             </div>
           </div>
         </div>
-      </div>
-    )}
+      </div>,
+      document.body
+    ) : null}
     </>
   );
 }
@@ -771,7 +773,7 @@ function ProfileUsernameInfo({ user }: { user: ProfileUser }) {
 }
 
 function Shell({ onClose, children, fab, onMore }: { onClose: () => void; children: ReactNode; fab?: ReactNode; onMore?: () => void }) {
-  return (
+  return createPortal(
     <div
       className={styles.overlay}
       onClick={(e) => {
@@ -799,7 +801,8 @@ function Shell({ onClose, children, fab, onMore }: { onClose: () => void; childr
         <div className={styles.body}>{children}</div>
       </aside>
       {fab}
-    </div>
+    </div>,
+    document.body
   );
 }
 function QuickAction({ icon, label, onClick }: { icon: IconName; label: string; onClick: () => void }) {

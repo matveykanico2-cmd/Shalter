@@ -81,6 +81,8 @@ describe("профиль человека", () => {
     const { router } = renderHost();
     act(() => openUserProfile(BORIS.id));
     const panel = await screen.findByRole("complementary", { name: "Профиль" });
+    // Fixed profile UI is portaled to body so app-shell stacking contexts cannot cover controls.
+    expect(panel.parentElement?.parentElement).toBe(document.body);
     expect(await within(panel).findByText("Играю на виолончели")).toBeTruthy();
     expect(within(panel).getByText("@boris")).toBeTruthy();
     expect(within(panel).getByText("Имя в профиле: Борис")).toBeTruthy();
