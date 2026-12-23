@@ -10,9 +10,9 @@ import { Icon, Menu, toast } from "@/shared/ui";
 
 import { createChannel, createGroup, type NewChatFields } from "../api/create-chat";
 import { CreateChatDialog } from "./create-chat-dialog";
-import styles from "./create-chat.module.css";
 import { InviteLinkDialog } from "./invite-link-dialog";
 import { PickPeopleDialog } from "./pick-people-dialog";
+import styles from "./create-chat.module.css";
 
 
 type Step =
