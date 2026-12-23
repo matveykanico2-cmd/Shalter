@@ -732,3 +732,71 @@
 .stickerItem:hover, .stickerCell:hover { background: var(--color-surface-alt); transform: translateY(-1px); }
 .editForm { border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-surface); }
 .editInput, .emojiInput { border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface-alt); color: var(--color-text); }
+
+.viewSwitch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  flex: none;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--color-border);
+}
+.viewTab, .viewTabActive {
+  min-height: 38px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.viewTabActive {
+  background: var(--color-accent);
+  color: white;
+}
+.packList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 6px;
+}
+.packListItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 58px;
+  padding: 7px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+.packListItem:hover, .packListItem:focus-visible {
+  border-color: var(--color-accent);
+  background: var(--color-surface-alt);
+}
+.packListText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.packListText strong {
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.packListText small {
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
