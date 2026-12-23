@@ -780,3 +780,23 @@
 
 /* Unified Shalter redesign */
 .header { border-color: rgb(255 255 255 / 10%); background: rgb(18 25 36 / 88%); box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; }
+
+
+/* Calling surfaces */
+.screen { background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--color-accent) 15%, transparent), transparent 60%), var(--color-bg); }
+.header, .top {
+  border-color: var(--color-border);
+}
+.headerButton, .control, .stripToggle, .flip, .remove {
+  border: 1px solid color-mix(in srgb, var(--color-border) 82%, transparent);
+  border-radius: 15px;
+  transition: background-color 140ms ease, transform 140ms ease, border-color 140ms ease;
+}
+.headerButton:hover, .control:hover, .stripToggle:hover, .flip:hover {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+.control:active, .headerButton:active { transform: scale(.96); }
+.tile { overflow: hidden; border: 1px solid var(--color-border); border-radius: 20px; box-shadow: var(--shadow-soft); }
+.tileName, .stageLabel { text-shadow: 0 1px 5px rgba(0,0,0,.4); }
+.quality { border-radius: 999px; }

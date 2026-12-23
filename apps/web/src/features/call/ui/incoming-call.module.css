@@ -181,3 +181,18 @@
     animation: none;
   }
 }
+
+
+.screen { background: radial-gradient(circle at 50% 10%, color-mix(in srgb, var(--color-accent) 14%, transparent), transparent 55%), var(--color-bg); }
+.card {
+  border: 1px solid var(--color-border);
+  border-radius: 26px;
+  background: var(--panel-bg);
+  box-shadow: var(--shadow-float);
+}
+.name { font-size: 22px; font-weight: 760; letter-spacing: -.03em; }
+.hint { color: var(--color-muted); line-height: 1.5; }
+.action { border-radius: 17px; }
+.button { min-height: 48px; border-radius: 15px; font-weight: 700; }
+.accept { box-shadow: 0 8px 20px color-mix(in srgb, var(--color-success) 24%, transparent); }
+.decline { box-shadow: 0 8px 20px color-mix(in srgb, var(--color-danger) 18%, transparent); }

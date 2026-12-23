@@ -44,3 +44,19 @@
   color: var(--color-muted);
   cursor: pointer;
 }
+
+
+.bar {
+  border: 1px solid var(--color-border);
+  border-radius: 17px;
+  background: var(--panel-bg);
+  box-shadow: var(--shadow-soft);
+}
+.button, .close {
+  min-height: 40px;
+  border-radius: 12px;
+  transition: background-color 130ms ease, color 130ms ease, transform 130ms ease;
+}
+.button:hover, .close:hover { background: var(--color-accent-soft); color: var(--color-accent); }
+.button:active { transform: scale(.97); }
+.danger:hover { background: color-mix(in srgb, var(--color-danger) 12%, transparent); color: var(--color-danger); }

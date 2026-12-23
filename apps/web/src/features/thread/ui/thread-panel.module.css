@@ -183,3 +183,17 @@
     padding: 10px 8px env(safe-area-inset-bottom, 0px);
   }
 }
+
+
+.overlay { background: color-mix(in srgb, #08111e 38%, transparent); }
+.panel {
+  border-left: 1px solid var(--color-border);
+  background: var(--panel-bg);
+  box-shadow: var(--shadow-float);
+}
+.header { min-height: 62px; border-bottom: 1px solid var(--color-border); background: var(--panel-bg); }
+.back, .close { width: 40px; height: 40px; border-radius: 13px; }
+.back:hover, .close:hover { background: var(--color-accent-soft); color: var(--color-accent); }
+.body { background: var(--color-bg); }
+.empty { padding: 28px 18px; color: var(--color-muted); }
+.composer { border-top: 1px solid var(--color-border); background: var(--panel-bg); }

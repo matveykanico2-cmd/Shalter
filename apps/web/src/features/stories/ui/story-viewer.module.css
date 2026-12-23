@@ -773,3 +773,26 @@ html[data-power-saving-motion] .fillRun,
   outline: 2px solid #fff;
   outline-offset: 2px;
 }
+
+
+/* Story viewer and replies */
+.overlay { background: color-mix(in srgb, #080f1c 82%, transparent); }
+.shell { border: 1px solid color-mix(in srgb, white 12%, transparent); border-radius: 22px; box-shadow: 0 24px 80px rgba(0,0,0,.4); }
+.headerButton, .commentClose, .commentAction, .sendButton {
+  border-radius: 13px;
+  transition: background-color 130ms ease, transform 130ms ease;
+}
+.headerButton:hover, .commentClose:hover, .commentAction:hover { background: color-mix(in srgb, white 14%, transparent); }
+.commentInput, .replyInput {
+  border: 1px solid color-mix(in srgb, white 18%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, #0b1420 72%, transparent);
+}
+.commentsPanel, .panel {
+  border: 1px solid var(--color-border);
+  border-radius: 22px 22px 0 0;
+  background: var(--panel-bg);
+  box-shadow: var(--shadow-float);
+}
+.commentRow { border-radius: 13px; }
+.commentRow:hover { background: var(--color-surface-alt); }
