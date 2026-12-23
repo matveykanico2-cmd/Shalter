@@ -36,7 +36,7 @@ import { AttachButton } from "./attach-button";
 import { BotCommandsButton } from "./bot-commands-button";
 import styles from "./composer.module.css";
 import { EmojiButton } from "./emoji-picker";
-import { FormatBar,type FormatKind } from "./format-bar";
+import { FormatBar, type FormatKind } from "./format-bar";
 import { HugoPanel, type HugoState } from "./hugo-panel";
 import type { PickedLocation } from "./location-picker";
 import { RecordButtons } from "./record-buttons";
