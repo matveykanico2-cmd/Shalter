@@ -4,7 +4,7 @@ import { useState } from "react";
 import { userQueries } from "@/entities/user/@x/gift";
 
 import { errorText } from "@/shared/lib/error-text";
-import { askConfirm, Avatar, Icon, toast } from "@/shared/ui";
+import { askConfirm, Icon, toast } from "@/shared/ui";
 
 import { giftApi } from "../api/gift-api";
 import { giftBackdrop } from "../lib/gift-background";
@@ -32,7 +32,7 @@ type Props = {
 
 /**
  * Полка подарков в профиле — вкладка «Подарки» в public/js/components/profileDialog.js
- * (как StarGiftsGrid в tweb): аватар дарителя в углу, номер в уголке-ленте, фон-узор у коллекционных.
+ * (как StarGiftsGrid в tweb): первая буква имени дарителя в углу, номер в уголке-ленте.
  */
 export function GiftShelf({ user, isSelf, onChanged }: Props) {
   const client = useQueryClient();
@@ -117,12 +117,13 @@ export function GiftShelf({ user, isSelf, onChanged }: Props) {
 }
 
 function GiftSenderCorner({ gift }: { gift: ReceivedGift }) {
-  // Полка уже содержит снимок имени и аватара дарителя. Не запрашиваем профиль
-  // отдельно для каждой плитки: на длинной полке это создавало десятки запросов.
-  const name = gift.fromName ?? "Пользователь";
+  // Имя уже сохранено в данных подарка. Показываем его первую букву без зависимости
+  // от загрузки фотографии профиля и без дополнительных сетевых запросов.
+  const name = gift.fromName?.trim() || "Пользователь";
+  const initial = Array.from(name)[0]?.toLocaleUpperCase() ?? "П";
   return (
-    <span className={styles.corner} title={name}>
-      <Avatar size={20} name={name} color={gift.fromAvatarColor ?? undefined} image={gift.fromAvatarImage ?? undefined} />
+    <span className={`${styles.corner} ${styles.senderInitial}`} title={name} aria-label={name}>
+      {initial}
     </span>
   );
 }
