@@ -10,8 +10,12 @@
   padding: 16px;
   background: rgba(0, 0, 0, 0.4);
 }
+/* Keep the dialog surface above its full-screen backdrop for hit-testing too.
+   The gift grid can scroll beyond the header; without an explicit layer some WebViews
+   route taps to the overlay instead of the visible tile. */
 .popup {
   position: relative;
+  z-index: 1;
   display: flex;
   width: min(420px, 100%);
   height: min(760px, calc(100dvh - 32px));
