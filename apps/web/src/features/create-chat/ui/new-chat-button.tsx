@@ -14,7 +14,6 @@ import { InviteLinkDialog } from "./invite-link-dialog";
 import { PickPeopleDialog } from "./pick-people-dialog";
 import styles from "./create-chat.module.css";
 
-
 type Step =
   | { kind: "menu"; at: { x: number; y: number } }
   | { kind: "dm" }
