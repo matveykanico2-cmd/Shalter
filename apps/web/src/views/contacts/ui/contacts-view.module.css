@@ -241,3 +241,16 @@
     display: flex;
   }
 }
+
+
+.view { background: var(--color-bg); }
+.header { min-height: 64px; border-bottom: 1px solid var(--color-border); background: var(--panel-bg); }
+.title { font-size: 20px; font-weight: 760; letter-spacing: -.035em; }
+.list { padding: 8px 12px 16px; }
+.row { min-height: 64px; border-radius: 15px; transition: background-color 130ms ease; }
+.row:hover { background: var(--color-surface-alt); }
+.name { font-weight: 680; }
+.status, .mutual { color: var(--color-muted); }
+.iconButton, .back, .rowAction { border-radius: 12px; }
+.iconButton:hover, .back:hover, .rowAction:hover { background: var(--color-accent-soft); color: var(--color-accent); }
+.empty { padding: 30px 18px; color: var(--color-muted); }

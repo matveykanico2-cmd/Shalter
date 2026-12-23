@@ -147,3 +147,14 @@ button.profile:hover {
   color: var(--color-accent);
   font-size: 14px;
 }
+
+
+.view { background: var(--color-bg); }
+.header { min-height: 64px; border-bottom: 1px solid var(--color-border); background: var(--panel-bg); }
+.title { font-size: 20px; font-weight: 760; letter-spacing: -.035em; }
+.searchPanel { border: 1px solid var(--color-border); border-radius: 16px; background: var(--panel-bg); box-shadow: var(--shadow-soft); }
+.row { border: 1px solid transparent; border-radius: 16px; transition: background-color 130ms ease, border-color 130ms ease; }
+.row:hover { border-color: var(--color-border); background: var(--panel-bg); }
+.action, .back { border-radius: 12px; }
+.empty { padding: 30px 18px; color: var(--color-muted); }
+.ad { border: 1px solid var(--color-border); border-radius: 17px; background: var(--panel-bg); }

@@ -229,3 +229,17 @@
 .chip:hover {
   background: color-mix(in srgb, var(--color-danger) 15%, var(--color-surface));
 }
+
+
+.fab { border-radius: 16px; box-shadow: 0 8px 22px color-mix(in srgb, var(--color-accent) 24%, transparent); }
+.search, .field, .textarea {
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.search:focus, .field:focus, .textarea:focus { border-color: var(--color-accent); box-shadow: var(--ui-focus-ring); outline: 0; }
+.personRow, .memberRow { min-height: 54px; border-radius: 14px; transition: background-color 130ms ease; }
+.personRow:hover, .memberRow:hover { background: var(--color-surface-alt); }
+.chip { border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-surface-alt); }
+.buttons { gap: 8px; }

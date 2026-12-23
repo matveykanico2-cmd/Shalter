@@ -417,3 +417,11 @@
   outline: 2px solid #fff;
   outline-offset: 3px;
 }
+
+
+.overlay { background: color-mix(in srgb, #07111f 88%, transparent); }
+.viewer { border: 1px solid color-mix(in srgb, white 12%, transparent); border-radius: 22px; box-shadow: 0 24px 80px rgba(0,0,0,.4); }
+.head { min-height: 58px; }
+.iconButton, .thumbButton, .navBar { border-radius: 13px; }
+.iconButton:hover, .thumbButton:hover { background: color-mix(in srgb, white 14%, transparent); }
+.caption { color: rgba(255,255,255,.82); line-height: 1.5; }

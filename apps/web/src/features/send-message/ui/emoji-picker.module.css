@@ -151,3 +151,17 @@
   opacity: 1;
   filter: none;
 }
+
+
+.panel {
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  background: var(--panel-bg);
+  box-shadow: var(--shadow-float);
+}
+.dock { border-top: 1px solid var(--color-border); background: var(--panel-bg); }
+.dockHeader { min-height: 46px; }
+.emoji { border-radius: 12px; transition: background-color 110ms ease, transform 110ms ease; }
+.emoji:hover { background: var(--color-accent-soft); transform: scale(1.08); }
+.tab { min-height: 38px; border-radius: 11px; }
+.active { background: var(--color-accent-soft); color: var(--color-accent); }
