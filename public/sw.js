@@ -12,7 +12,16 @@ const STATIC_ASSETS = [
 // Install - cache static assets
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(STATIC_ASSETS.map(async (asset) => {
+        try {
+          const response = await fetch(asset, { cache: 'reload' });
+          if (response.ok) await cache.put(asset, response);
+        } catch {
+          // A missing icon or transient connection must not prevent SW installation.
+        }
+      }))
+    )
   );
   self.skipWaiting();
 });
@@ -118,12 +127,9 @@ self.addEventListener('fetch', (event) => {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       const cached = await cache.match(request);
-      if (cached) {
-        event.waitUntil(fetch(request).then((response) => {
-          if (response.ok) return cache.put(request, response.clone());
-        }).catch(() => {}));
-        return cached;
-      }
+      // Content-hashed filenames are immutable. Re-fetching them on every
+      // visit wastes mobile bandwidth and competes with message delivery.
+      if (cached) return cached;
       const response = await fetch(request);
       if (response.ok) await cache.put(request, response.clone());
       return response;
