@@ -1,0 +1,43 @@
+/* Shalter design foundations — shared by the CSS-module screens. */
+:root {
+  --ui-radius-xs: 8px;
+  --ui-radius-sm: 12px;
+  --ui-radius-md: 16px;
+  --ui-radius-lg: 20px;
+  --ui-radius-xl: 24px;
+  --ui-control-height: 44px;
+  --ui-focus-ring: 0 0 0 3px color-mix(in srgb, var(--color-accent) 14%, transparent);
+  --ui-border-subtle: 1px solid var(--color-border);
+}
+html { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+button, input, textarea, select { font: inherit; }
+button:not(:disabled) { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:where(button, a, input, textarea, select, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--color-accent) 78%, white);
+  outline-offset: 2px;
+}
+:where(input, textarea, select) { color: var(--color-text); }
+::placeholder { color: var(--color-muted); opacity: .82; }
+:where(img, video) { border-radius: inherit; }
+:where(button, [role="button"]) { -webkit-tap-highlight-color: transparent; }
+@media (hover: hover) {
+  :where(button:not(:disabled), [role="button"]:not([aria-disabled="true"])) {
+    transition-duration: 140ms;
+    transition-timing-function: var(--ease-ui);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
