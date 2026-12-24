@@ -204,7 +204,14 @@ function track(entry: { box: HTMLElement; anim: LottieAnimation }) {
 const onView = new WeakMap<Element, () => void>();
 let viewObserver: IntersectionObserver | null = null;
 function observeView(box: HTMLElement, play: () => void) {
-  if (typeof IntersectionObserver === "undefined") return play();
+  if (typeof IntersectionObserver === "undefined") {
+    // renderLottie вызывается до appendChild: синхронный play() видел
+    // disconnected-контейнер и навсегда пропускал загрузку на старых WebView.
+    requestAnimationFrame(() => {
+      if (box.isConnected) play();
+    });
+    return;
+  }
   viewObserver ??= new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
