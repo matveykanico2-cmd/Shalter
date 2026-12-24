@@ -538,3 +538,43 @@
   background: var(--panel-bg);
 }
 
+/* Conversation rhythm: reserve real space between virtual rows so adjacent
+   messages never visually touch, while keeping grouped bubbles compact. */
+.slot {
+  box-sizing: border-box;
+  padding: 3px 12px 4px;
+}
+
+.groupStart {
+  margin-top: 8px;
+}
+
+.groupEnd {
+  margin-bottom: 4px;
+}
+
+/* Channel posts read as individual publication cards with a clear footer. */
+.postComments {
+  min-height: 40px;
+  margin-top: 8px;
+  padding: 9px 12px;
+  border-top-color: color-mix(in srgb, var(--color-border) 82%, transparent);
+  color: var(--color-accent);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.postComments::after {
+  padding-left: 8px;
+}
+
+@media (max-width: 600px) {
+  .slot {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .groupStart {
+    margin-top: 7px;
+  }
+}
