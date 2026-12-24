@@ -1264,3 +1264,46 @@
 @media (max-width: 600px) {
   .bubble { border-radius: 17px; }
 }
+
+/* Consistent bubble geometry in DMs, groups, topics and channel discussions. */
+.column {
+  width: fit-content;
+  max-width: min(560px, 86%);
+}
+
+.column > .bubble {
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.bubble {
+  min-width: 0;
+  padding: 8px 11px;
+  line-height: 1.5;
+}
+
+.sender {
+  margin-bottom: 4px;
+  line-height: 1.35;
+}
+
+.reply {
+  margin-block: 4px 6px;
+}
+
+.reactions {
+  margin-top: 7px;
+  gap: 5px;
+}
+
+@media (max-width: 600px) {
+  .column {
+    max-width: 90%;
+  }
+
+  .bubble {
+    padding: 7px 10px;
+    border-radius: 16px;
+  }
+}
