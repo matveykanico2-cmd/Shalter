@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { type ClipboardEvent, type KeyboardEvent, type Ref, lazy, Suspense, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
+import { type ClipboardEvent, type KeyboardEvent, lazy, type Ref, Suspense, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 
 import { chatCache } from "@/entities/chat";
 import { gameAttachmentFor, openGamesCatalog } from "@/entities/game";
@@ -33,6 +33,7 @@ import { useUploads } from "../model/use-uploads";
 import type { ArticleDraft } from "./article-editor";
 import { AttachButton } from "./attach-button";
 import { BotCommandsButton } from "./bot-commands-button";
+import styles from "./composer.module.css";
 import { EmojiButton } from "./emoji-picker";
 import { FormatBar, type FormatKind } from "./format-bar";
 import { HugoPanel, type HugoState } from "./hugo-panel";
@@ -44,7 +45,6 @@ import type { MediaSendChoice } from "./send-media-dialog";
 import { StickerButton } from "./sticker-picker";
 import { SuggestMenu, type MentionUser, type Suggestion } from "./suggest-menu";
 import { UploadStrip } from "./upload-strip";
-import styles from "./composer.module.css";
 
 const ArticleEditor = lazy(() => import("./article-editor").then((m) => ({ default: m.ArticleEditor })));
 const ChecklistDialog = lazy(() => import("./checklist-dialog").then((m) => ({ default: m.ChecklistDialog })));
