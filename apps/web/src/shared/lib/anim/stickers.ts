@@ -74,6 +74,6 @@ export function renderSticker(s: Sticker | null | undefined, { size = 30, replay
   const emoji = s?.emoji ?? "";
   const preferred = typeof s?.scene === "string" ? s.scene : undefined;
   const lottie = s?.scene ? null : lottieNameFor({ emoji });
-  if (lottie) return renderLottie(lottie, { size, replay, fallback: () => renderScene(emoji, { size, preferred, replay }) });
+  if (lottie) return renderLottie(lottie, { size, replay, playOnView: true, fallback: () => renderScene(emoji, { size, preferred, replay }) });
   return renderScene(emoji, { size, preferred, replay });
 }
