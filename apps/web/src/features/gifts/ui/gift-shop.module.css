@@ -6,8 +6,8 @@
   left: 0;
   bottom: auto;
   height: var(--vvh, 100dvh);
-  /* Магазин открывается поверх карточки профиля, включая её затемняющий слой. */
-  z-index: 130;
+  /* Gift picker must cover the app shell, profile panel and decorative layers. */
+  z-index: 1400;
   display: flex;
   align-items: center;
   justify-content: center;
