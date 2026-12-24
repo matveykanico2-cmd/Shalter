@@ -311,7 +311,6 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
       stuck.current = true;
       userScrollUp.current = false;
       touchY.current = null;
-      previousScrollTop.current = 0;
       setAtBottom(true);
       el.scrollTop = 0;
     }
@@ -374,7 +373,6 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
     }
   }, [client, chat.id, topic, data?.hasMore, scrollPositionKey]);
 
-  const previousScrollTop = useRef(0);
   const onWheel = (event: WheelEvent<HTMLDivElement>) => {
     if (event.deltaY) markUserScroll(event.deltaY < 0);
   };
