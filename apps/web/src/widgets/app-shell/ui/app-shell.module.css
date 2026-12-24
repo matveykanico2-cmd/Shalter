@@ -66,6 +66,17 @@
   background: var(--panel-bg);
   box-shadow: var(--panel-shadow);
   backdrop-filter: none;
+  /* The shell is only a frame. Hit-testing belongs to the routed panel inside it;
+     otherwise the frame can cover controls after the inner settings page scrolls. */
+  pointer-events: none;
+}
+
+.side > * {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
 }
 
 .main {
