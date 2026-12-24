@@ -271,10 +271,12 @@ export function renderLottie(name: string, { size = 84, replay = true, loop = fa
   if (placeholderNode) box.appendChild(placeholderNode);
 
   let ready = false;
+  let guard: ReturnType<typeof setTimeout> | null = null;
   const markReady = () => {
     if (ready) return;
     ready = true;
-    clearTimeout(guard);
+    if (guard) clearTimeout(guard);
+    guard = null;
     (placeholderNode as ChildNode | null)?.remove();
     box.classList.add("ready");
   };
@@ -282,16 +284,16 @@ export function renderLottie(name: string, { size = 84, replay = true, loop = fa
   const giveUp = () => {
     if (ready) return;
     ready = true;
-    clearTimeout(guard);
+    if (guard) clearTimeout(guard);
+    guard = null;
     (placeholderNode as ChildNode | null)?.remove();
     if (fallback && box.isConnected) box.replaceWith(fallback());
     else markReady();
   };
-  const guard = setTimeout(giveUp, READY_TIMEOUT_MS);
-
   let disposed = false;
   const mount = () => {
     if (disposed || !box.isConnected) return;
+    guard = setTimeout(giveUp, READY_TIMEOUT_MS);
     Promise.all([loadPlayer(), loadData(name)])
       .then(([lottie, text]) => {
         if (disposed || !box.isConnected) return;
