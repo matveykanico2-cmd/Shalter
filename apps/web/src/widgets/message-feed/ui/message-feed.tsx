@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { memo, type Ref, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, type Ref, type TouchEvent, type WheelEvent, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { type CallKind, useStartCall } from "@/features/call";
 import { SponsoredMessage } from "@/features/chat-ads";
@@ -216,6 +216,20 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
   const showsBotThinking = !!typing && (!!members.find((u) => u.id === typing.userId)?.isBot || typing.userId === "bot_shalter_ai" || typing.userId === "bot_support");
 
   const scrollRef = useRef<HTMLDivElement>(null);
+  const userScrollUp = useRef(false);
+  const touchY = useRef<number | null>(null);
+  const userScrollTimer = useRef<number | null>(null);
+  const markUserScroll = (up: boolean) => {
+    userScrollUp.current = up;
+    if (userScrollTimer.current !== null) window.clearTimeout(userScrollTimer.current);
+    userScrollTimer.current = window.setTimeout(() => {
+      userScrollTimer.current = null;
+      userScrollUp.current = false;
+    }, 1200);
+  };
+  useEffect(() => () => {
+    if (userScrollTimer.current !== null) window.clearTimeout(userScrollTimer.current);
+  }, []);
   const scrollPositionKey = `${chat.id}:${topic ?? "all"}`;
   const restoredPosition = useRef(false);
   const activeScrollKey = useRef<string | null>(null);
@@ -295,6 +309,8 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
       activeScrollKey.current = scrollPositionKey;
       restoredPosition.current = false;
       stuck.current = true;
+      userScrollUp.current = false;
+      touchY.current = null;
       previousScrollTop.current = 0;
       setAtBottom(true);
       el.scrollTop = 0;
@@ -359,15 +375,34 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
   }, [client, chat.id, topic, data?.hasMore, scrollPositionKey]);
 
   const previousScrollTop = useRef(0);
+  const onWheel = (event: WheelEvent<HTMLDivElement>) => {
+    if (event.deltaY) markUserScroll(event.deltaY < 0);
+  };
+  const onTouchStart = (event: TouchEvent<HTMLDivElement>) => {
+    touchY.current = event.touches[0]?.clientY ?? null;
+  };
+  const onTouchMove = (event: TouchEvent<HTMLDivElement>) => {
+    const nextY = event.touches[0]?.clientY;
+    if (nextY === undefined || touchY.current === null) return;
+    const delta = nextY - touchY.current;
+    if (Math.abs(delta) > 1) markUserScroll(delta > 0);
+    touchY.current = nextY;
+  };
+  const onTouchEnd = () => {
+    touchY.current = null;
+  };
   const onScroll = () => {
     const el = scrollRef.current;
     if (!el) return;
-    const movingUp = el.scrollTop < previousScrollTop.current - 1;
-    previousScrollTop.current = el.scrollTop;
-    const bottom = el.scrollHeight - el.scrollTop - el.clientHeight < STICK_PX;
-    // A deliberate upward gesture must release the end lock immediately, even
-    // inside the threshold; otherwise the next measurement snaps the feed down.
-    stuck.current = bottom && !movingUp;
+    // Use the virtualizer's cached content size instead of reading scrollHeight
+    // on every frame. Layout reads here competed with dynamic row measurement on
+    // mobile WebViews and caused the feed to stutter after message appends.
+    const offset = virtualizer.scrollOffset ?? el.scrollTop;
+    const bottom = totalSize - offset - el.clientHeight < STICK_PX;
+    // Only a real upward wheel/touch gesture releases the end lock. Virtualizer
+    // corrections and image-size measurements can also move scrollTop upward;
+    // treating those as user input made the feed unexpectedly stop following.
+    stuck.current = bottom && !userScrollUp.current;
     const isAtBottom = stuck.current;
     if (isAtBottom !== atBottom) setAtBottom(isAtBottom);
     if (el.scrollTop < LOAD_OLDER_PX) void loadOlder();
@@ -558,7 +593,7 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
     <div className={styles.feed}>
       {selection.active ? <SelectionBar messages={selected} chat={chat} me={me} actions={actions} senderName={senderName} onClear={selection.clear} /> : null}
       <PinnedBar messages={data?.messages ?? []} canUnpin={canPin(chat, meId)} onJumpTo={jumpTo} onUnpin={(m) => void actions.togglePin(m)} />
-      <div ref={scrollRef} className={styles.scroll} onScroll={onScroll} role="log" aria-label="Сообщения">
+      <div ref={scrollRef} className={styles.scroll} onScroll={onScroll} onWheel={onWheel} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} role="log" aria-label="Сообщения">
         {/* День верхнего видимого сообщения — плашкой поверх ленты, когда его разделитель уже уехал вверх. */}
         {stickyDay ? (
           <div className={`${styles.day} ${styles.stickyDay}`}>
