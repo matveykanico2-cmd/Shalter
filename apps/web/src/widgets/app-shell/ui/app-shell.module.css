@@ -45,6 +45,7 @@
 
 .sidebar {
   position: relative;
+  z-index: 110;
   isolation: isolate;
   grid-area: list;
   min-width: 0;
