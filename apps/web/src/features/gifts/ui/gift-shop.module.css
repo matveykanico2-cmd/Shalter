@@ -12,7 +12,23 @@
   align-items: center;
   justify-content: center;
   padding: 16px;
+  background: transparent;
+  pointer-events: none;
+}
+
+/* The backdrop and dialog are separate hit-test layers. The full-screen wrapper
+   must never sit above the gift tiles when the page is scrolled. */
+.overlay::before {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   background: rgba(0, 0, 0, 0.4);
+  content: "";
+  pointer-events: auto;
+}
+
+.overlay > * {
+  pointer-events: auto;
 }
 /* Keep the dialog surface above its full-screen backdrop for hit-testing too.
    The gift grid can scroll beyond the header; without an explicit layer some WebViews
@@ -20,6 +36,8 @@
 .popup {
   position: relative;
   z-index: 1;
+  isolation: isolate;
+  pointer-events: auto;
   display: flex;
   width: min(420px, 100%);
   height: min(760px, calc(var(--vvh, 100dvh) - 32px));
