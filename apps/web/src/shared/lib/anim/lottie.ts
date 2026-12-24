@@ -168,6 +168,11 @@ function loadData(name: string) {
     data = fetch(/^https:\/\//.test(name) ? name : `/tgs/${name}.json`).then((r) => {
       if (!r.ok) throw new Error(`tgs ${name}`);
       return r.text();
+    }).catch((error: unknown) => {
+      // Не кешируем отказ сети/404 навсегда: после восстановления соединения
+      // следующий показ подарка должен иметь возможность повторить загрузку.
+      dataCache.delete(name);
+      throw error;
     });
     dataCache.set(name, data);
   }
@@ -182,6 +187,8 @@ function track(entry: { box: HTMLElement; anim: LottieAnimation }) {
   sweepTimer ??= setInterval(() => {
     for (const e of live) {
       if (!e.box.isConnected) {
+        viewObserver?.unobserve(e.box);
+        onView.delete(e.box);
         e.anim.destroy();
         live.delete(e);
       }
@@ -282,41 +289,54 @@ export function renderLottie(name: string, { size = 84, replay = true, loop = fa
   };
   const guard = setTimeout(giveUp, READY_TIMEOUT_MS);
 
-  Promise.all([loadPlayer(), loadData(name)])
-    .then(([lottie, text]) => {
-      const anim = lottie.loadAnimation({
-        container: box,
-        renderer: "svg",
-        loop,
-        autoplay: false,
-        animationData: JSON.parse(text),
-        rendererSettings: { preserveAspectRatio: "xMidYMid meet", progressiveLoad: true },
-      });
-      track({ box, anim });
-      const restFrame = () => (rest === "first" ? 0 : rest === "mid" ? Math.floor(Math.max(0, anim.totalFrames - 1) * 0.6) : Math.max(0, anim.totalFrames - 1));
-      const replayFromStart = () => anim.goToAndPlay(0, true);
-      const start = () => {
-        markReady();
-        if (playOnView) {
-          // Большие истории могут содержать десятки подарков. Не запускаем их
-          // одновременно: держим кадр покоя и проигрываем только при входе в экран.
-          anim.goToAndStop(restFrame(), true);
-          observeView(box, replayFromStart);
-        } else if (replay) {
-          anim.play();
-        } else {
-          anim.goToAndStop(restFrame(), true);
-        }
-      };
-      anim.addEventListener("DOMLoaded", start);
-      // DOMLoaded иногда приходит синхронно внутри loadAnimation — до слушателя.
-      if (anim.isLoaded) start();
-      if (!loop) anim.addEventListener("complete", () => anim.goToAndStop(restFrame(), true));
-      const host = box.closest("button, a, .gift-message, .gift-card-emoji") ?? box;
-      host.addEventListener("mouseenter", () => anim.isPaused && replayFromStart());
-      box.addEventListener("click", () => anim.isPaused && replayFromStart());
-    })
-    .catch(giveUp);
+  let disposed = false;
+  const mount = () => {
+    if (disposed || !box.isConnected) return;
+    Promise.all([loadPlayer(), loadData(name)])
+      .then(([lottie, text]) => {
+        if (disposed || !box.isConnected) return;
+        const anim = lottie.loadAnimation({
+          container: box,
+          renderer: "svg",
+          loop,
+          autoplay: false,
+          animationData: JSON.parse(text),
+          rendererSettings: { preserveAspectRatio: "xMidYMid meet", progressiveLoad: true },
+        });
+        track({ box, anim });
+        const restFrame = () => (rest === "first" ? 0 : rest === "mid" ? Math.floor(Math.max(0, anim.totalFrames - 1) * 0.6) : Math.max(0, anim.totalFrames - 1));
+        const replayFromStart = () => anim.goToAndPlay(0, true);
+        const start = () => {
+          markReady();
+          if (replay) anim.play();
+          else anim.goToAndStop(restFrame(), true);
+        };
+        anim.addEventListener("DOMLoaded", start);
+        // DOMLoaded иногда приходит синхронно внутри loadAnimation — до слушателя.
+        if (anim.isLoaded) start();
+        if (!loop) anim.addEventListener("complete", () => anim.goToAndStop(restFrame(), true));
+        const host = box.closest("button, a, .gift-message, .gift-card-emoji") ?? box;
+        host.addEventListener("mouseenter", () => anim.isPaused && replayFromStart());
+        box.addEventListener("click", () => anim.isPaused && replayFromStart());
+      })
+      .catch(giveUp);
+  };
+
+  if (playOnView) {
+    // Не создаём SVG/таймеры для подарков далеко за пределами экрана.
+    // Это важнее, чем просто остановить уже созданную анимацию.
+    observeView(box, mount);
+  } else {
+    mount();
+  }
+  // Наблюдатель срабатывает после появления в DOM; если компонент размонтирован
+  // до входа в экран, очистка удалит его из observer в общем sweep.
+  const dispose = () => {
+    disposed = true;
+    viewObserver?.unobserve(box);
+    onView.delete(box);
+  };
+  box.addEventListener("DOMNodeRemoved", dispose, { once: true });
 
   return box;
 }
