@@ -33,7 +33,6 @@ import { useUploads } from "../model/use-uploads";
 import type { ArticleDraft } from "./article-editor";
 import { AttachButton } from "./attach-button";
 import { BotCommandsButton } from "./bot-commands-button";
-import styles from "./composer.module.css";
 import { EmojiButton } from "./emoji-picker";
 import { FormatBar, type FormatKind } from "./format-bar";
 import { HugoPanel, type HugoState } from "./hugo-panel";
@@ -45,6 +44,7 @@ import type { MediaSendChoice } from "./send-media-dialog";
 import { StickerButton } from "./sticker-picker";
 import { SuggestMenu, type MentionUser, type Suggestion } from "./suggest-menu";
 import { UploadStrip } from "./upload-strip";
+import styles from "./composer.module.css";
 
 const ArticleEditor = lazy(() => import("./article-editor").then((m) => ({ default: m.ArticleEditor })));
 const ChecklistDialog = lazy(() => import("./checklist-dialog").then((m) => ({ default: m.ChecklistDialog })));
