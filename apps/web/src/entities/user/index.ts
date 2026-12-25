@@ -1,6 +1,6 @@
 export { type Contact, type UserProfile, userQueries } from "./api/user-queries";
-export { birthdayText, isBirthdayToday } from "./lib/birthday";
 export { getAvatarImage } from "./lib/avatar-image";
+export { birthdayText, isBirthdayToday } from "./lib/birthday";
 export { bannerBackground, PROFILE_BANNERS } from "./lib/profile-banners";
 export { closeContactEditor, type ContactEditorUser,openContactEditor, useContactEditor } from "./model/contact-editor-store";
 export { closeUserProfile, isUserProfileOpen, openUserProfile, useOpenedProfile } from "./model/profile-store";
