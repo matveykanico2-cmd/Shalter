@@ -15,6 +15,14 @@ describe("getAvatarImage", () => {
     expect(getAvatarImage({ avatarImages: [{ url: "/gallery.webp" }] })).toBe("/gallery.webp");
   });
 
+  it("supports legacy string entries in the gallery", () => {
+    expect(getAvatarImage({ avatarImages: ["/legacy.webp"] })).toBe("/legacy.webp");
+  });
+
+  it("uses the gallery URL when the poster is empty", () => {
+    expect(getAvatarImage({ avatarImages: [{ poster: "", url: "/gallery.webp" }] })).toBe("/gallery.webp");
+  });
+
   it("returns null when the profile has no usable image", () => {
     expect(getAvatarImage({ avatarImages: [null, { url: 42 }] })).toBeNull();
   });

@@ -2,7 +2,9 @@
 export function getAvatarImage(user: { avatarImage?: string | null; avatarImages?: readonly unknown[] | null } | null | undefined): string | null {
   if (user?.avatarImage) return user.avatarImage;
   const first = user?.avatarImages?.[0];
+  if (typeof first === "string") return first || null;
   if (!first || typeof first !== "object") return null;
   const image = first as { poster?: unknown; url?: unknown };
-  return typeof image.poster === "string" ? image.poster : typeof image.url === "string" ? image.url : null;
+  if (typeof image.poster === "string" && image.poster) return image.poster;
+  return typeof image.url === "string" && image.url ? image.url : null;
 }
