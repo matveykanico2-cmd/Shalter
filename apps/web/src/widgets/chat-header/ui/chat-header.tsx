@@ -86,6 +86,7 @@ export function ChatHeader({ chat, members, me, typing, hideMembers = false, onS
       image={getAvatarImage(other ?? chat)}
       emoji={other ? other.avatarEmoji : !chat.avatarType || chat.avatarType === "emoji" ? chat.avatarEmoji : undefined}
       sticker={!other && chat.avatarType === "sticker"}
+      eager
       online={chat.type === "dm" && !!other?.online}
     />
   );
