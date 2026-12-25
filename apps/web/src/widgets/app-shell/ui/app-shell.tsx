@@ -8,7 +8,10 @@ import { openPwaInstallDialog, PwaInstallDialog } from "@/features/pwa-install";
 import { UploadTasksHost } from "@/features/send-message";
 import { StoryViewerHost } from "@/features/stories";
 
-import type { SelfUser } from "@/entities/session";
+import { useGameWindows } from "@/entities/game";
+import { useGiftShopRequest } from "@/entities/gift";
+import { type SelfUser, useSession } from "@/entities/session";
+import { usePurchaseWindows } from "@/entities/stars";
 
 import { useAppUpdate } from "@/shared/lib/app-update";
 import { isLowEndDevice } from "@/shared/lib/device-profile";
@@ -154,6 +157,9 @@ const LINKS: { to: string; icon: IconName; label: string; active: (path: string)
  */
 export function AppShell({ user, sidebar, side, main, mainOpen }: Props) {
   const { pathname } = useLocation();
+  const gameWindows = useGameWindows();
+  const giftShopRequest = useGiftShopRequest();
+  const purchaseWindows = usePurchaseWindows();
   const [downloadsOpen, setDownloadsOpen] = useState(false);
   const [optionalHostsReady, setOptionalHostsReady] = useState(false);
   const appUpdate = useAppUpdate();
@@ -170,7 +176,7 @@ export function AppShell({ user, sidebar, side, main, mainOpen }: Props) {
     // Keep optional feature bundles off the startup critical path, but still
     // initialize their hosts eventually so feature events are handled.
     const constrainedDevice = isLowEndDevice() || window.matchMedia("(pointer: coarse)").matches;
-    const preloadTimeout = slowNetwork ? 8_000 : constrainedDevice ? 2_500 : 8_000;
+    const preloadTimeout = slowNetwork ? 60_000 : constrainedDevice ? 30_000 : 8_000;
 
     const warmOptionalUi = async () => {
       for (const load of [loadGiftShop, loadGames, loadPurchase, loadDownloads]) {
@@ -302,10 +308,18 @@ export function AppShell({ user, sidebar, side, main, mainOpen }: Props) {
       {/* Эфир и истории слушают события сразу; тяжёлые окна подключаются после первого кадра. */}
       <LiveHost me={user} />
       <StoryViewerHost me={user} />
-      {optionalHostsReady ? (
+      {optionalHostsReady || purchaseWindows.stars || purchaseWindows.donation ? (
         <Suspense fallback={null}>
           <PurchaseHost />
+        </Suspense>
+      ) : null}
+      {optionalHostsReady || giftShopRequest ? (
+        <Suspense fallback={null}>
           <GiftShopHost />
+        </Suspense>
+      ) : null}
+      {optionalHostsReady || gameWindows.catalog || gameWindows.game || gameWindows.scores ? (
+        <Suspense fallback={null}>
           <GamesHost />
         </Suspense>
       ) : null}
