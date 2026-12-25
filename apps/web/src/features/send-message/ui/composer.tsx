@@ -30,6 +30,7 @@ import { typingPingDue } from "../lib/typing";
 import { useSendMessage } from "../model/use-send-message";
 import { useUploads } from "../model/use-uploads";
 
+import styles from "./composer.module.css";
 import type { ArticleDraft } from "./article-editor";
 import { AttachButton } from "./attach-button";
 import { BotCommandsButton } from "./bot-commands-button";
@@ -44,7 +45,6 @@ import type { MediaSendChoice } from "./send-media-dialog";
 import { StickerButton } from "./sticker-picker";
 import { SuggestMenu, type MentionUser, type Suggestion } from "./suggest-menu";
 import { UploadStrip } from "./upload-strip";
-import styles from "./composer.module.css";
 
 const ArticleEditor = lazy(() => import("./article-editor").then((m) => ({ default: m.ArticleEditor })));
 const ChecklistDialog = lazy(() => import("./checklist-dialog").then((m) => ({ default: m.ChecklistDialog })));
