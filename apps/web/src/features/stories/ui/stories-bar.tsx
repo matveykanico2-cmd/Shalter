@@ -161,7 +161,7 @@ export function StoriesBar({ me }: { me: SelfUser }) {
       }}
     >
       <span className={ring(null)}>
-        <Avatar name={me.name} color={me.avatarColor} image={me.avatarImage} emoji={me.avatarEmoji} size={52} />
+        <Avatar name={me.name} color={me.avatarColor} image={getAvatarImage(me)} emoji={me.avatarEmoji} size={52} />
         <span className={styles.addBadge} title="Выложить историю" onClick={(e) => { e.stopPropagation(); openCreate(); }}>
           <Icon name="Plus" size={12} />
         </span>
