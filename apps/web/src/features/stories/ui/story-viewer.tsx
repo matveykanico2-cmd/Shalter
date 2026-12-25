@@ -588,7 +588,7 @@ export function StoryViewer({ request, me, onHashtag, onClose }: { request: Stor
             <p className={styles.panelTitle}>{s.viewers === null ? "Загружаем…" : s.viewers.length ? "Смотрели" : "Пока никто не смотрел"}</p>
             {(s.viewers ?? []).map((u, index) => (
               <button key={`${u.id}:${index}`} type="button" className={styles.viewerRow} title="Открыть профиль" onClick={() => openAuthor(u)}>
-                <Avatar name={u.name ?? ""} color={u.avatarColor} image={u.avatarImage} emoji={u.avatarEmoji} size={30} />
+                <Avatar name={u.name ?? ""} color={u.avatarColor} image={getAvatarImage(u)} emoji={u.avatarEmoji} size={30} />
                 <span>{u.name}</span>
               </button>
             ))}
@@ -784,7 +784,7 @@ function CommentRow({
   return (
     <div className={[styles.commentRow, editing ? styles.commentEditing : "", isReply ? styles.commentReply : ""].filter(Boolean).join(" ")}>
       <button type="button" className={styles.authorLink} title="Открыть профиль" onClick={onAuthor}>
-        <Avatar name={c.author?.name ?? "?"} color={c.author?.avatarColor} image={c.author?.avatarImage} emoji={c.author?.avatarEmoji} size={26} />
+        <Avatar name={c.author?.name ?? "?"} color={c.author?.avatarColor} image={getAvatarImage(c.author)} emoji={c.author?.avatarEmoji} size={26} />
       </button>
       <div className={styles.commentBody}>
         <span className={`${styles.commentAuthor} ${styles.nameLink}`} onClick={onAuthor}>

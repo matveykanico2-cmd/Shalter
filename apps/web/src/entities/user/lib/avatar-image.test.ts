@@ -1,0 +1,21 @@
+import { describe, expect, it } from "vitest";
+
+import { getAvatarImage } from "./avatar-image";
+
+describe("getAvatarImage", () => {
+  it("prefers the explicit avatar image", () => {
+    expect(getAvatarImage({ avatarImage: "/avatar.webp", avatarImages: [{ url: "/gallery.webp" }] })).toBe("/avatar.webp");
+  });
+
+  it("uses the first gallery poster for older profiles", () => {
+    expect(getAvatarImage({ avatarImages: [{ poster: "/poster.webp", url: "/video.mp4" }] })).toBe("/poster.webp");
+  });
+
+  it("falls back to the first gallery URL when no poster exists", () => {
+    expect(getAvatarImage({ avatarImages: [{ url: "/gallery.webp" }] })).toBe("/gallery.webp");
+  });
+
+  it("returns null when the profile has no usable image", () => {
+    expect(getAvatarImage({ avatarImages: [null, { url: 42 }] })).toBeNull();
+  });
+});

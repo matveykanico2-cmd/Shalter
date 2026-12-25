@@ -4,7 +4,7 @@ import { useMatch, useNavigate } from "react-router";
 
 import { hasMediaPreview, MediaPreview } from "@/entities/message/@x/chat";
 import { SafetyBadge } from "@/entities/safety-label/@x/chat";
-import { ProfileStatusBadge } from "@/entities/user/@x/chat";
+import { getAvatarImage, ProfileStatusBadge } from "@/entities/user/@x/chat";
 
 import { isLowEndDevice } from "@/shared/lib/device-profile";
 import { useLongPress } from "@/shared/lib/use-long-press";
@@ -185,7 +185,7 @@ export function ChatRow({ chat, meId, onMenu, onSwipe, community, openPath, sele
             quiet={isLowEndDevice()}
             name={chat.otherUser?.name ?? title}
             color={chat.otherUser?.avatarColor ?? chat.avatarColor}
-            image={chat.otherUser?.avatarImage ?? chat.avatarImage}
+            image={getAvatarImage(chat.otherUser ?? chat)}
             emoji={chat.otherUser ? chat.otherUser.avatarEmoji : !chat.avatarType || chat.avatarType === "emoji" ? chat.avatarEmoji : undefined}
             sticker={!chat.otherUser && chat.avatarType === "sticker"}
             online={chat.type === "dm" && !!chat.otherUser?.online}
