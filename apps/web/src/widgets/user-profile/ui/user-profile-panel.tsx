@@ -15,7 +15,7 @@ import { ReportDialog } from "@/entities/report";
 import { SafetyBadge, useSafetyLabel } from "@/entities/safety-label";
 import { isServerModerator, type SelfUser, sessionQueries } from "@/entities/session";
 import { hasUnseen, openStoryViewer, storyQueries, storyWord } from "@/entities/story";
-import { bannerBackground, birthdayText, closeUserProfile, isBirthdayToday, PremiumStar, ProfileStatusBadge, ProfileTrackCard, type StatusBadgeItem, type UserProfile, userQueries } from "@/entities/user";
+import { bannerBackground, birthdayText, closeUserProfile, getAvatarImage, isBirthdayToday, PremiumStar, ProfileStatusBadge, ProfileTrackCard, type StatusBadgeItem, type UserProfile, userQueries } from "@/entities/user";
 
 import { useWsEvent } from "@/shared/api";
 import { internalAdRoute } from "@/shared/lib/ad-link";
@@ -140,7 +140,7 @@ export function UserProfilePanel({ userId, me }: Props) {
           // Пока профиль грузится — сразу аватар и имя, если человек уже известен (из списка чатов).
           <>
             <div className={styles.avatarRow}>
-              <Avatar size={88} name={known.name} color={known.avatarColor} image={known.avatarImage} emoji={known.avatarEmoji} />
+              <Avatar size={88} name={known.name} color={known.avatarColor} image={getAvatarImage(known)} emoji={known.avatarEmoji} />
             </div>
             <p className={styles.name} translate="no">{known.name}</p>
           </>
@@ -309,7 +309,7 @@ export function UserProfilePanel({ userId, me }: Props) {
           aria-label="Открыть фото"
           onClick={() => setOverlay("avatars")}
         >
-          <Avatar size={128} name={u.name} color={u.avatarColor} image={u.avatarImage} emoji={u.avatarEmoji} online={u.online} />
+          <Avatar size={128} name={u.name} color={u.avatarColor} image={getAvatarImage(u)} emoji={u.avatarEmoji} online={u.online} />
           {pinnedGifts.length ? (
             <span className={styles.avatarGifts} aria-label="Закреплённые подарки">
               {pinnedGifts.map((gift, index) => (
