@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Navigate, useNavigate, useParams, useSearchParams } from "react-router";
 
 import { callApi, CallScreen, decline, getCall, joinCallById, minimize, unminimize, useCall } from "@/features/call";
@@ -87,12 +88,13 @@ function OpenCall({ callId, me }: { callId: string; me: SelfUser }) {
   // белый экран после сброса звонка.
   if (endedChatId) return <Navigate to={`/chat/${endedChatId}`} replace />;
   if (!current) return missing ? <div className={styles.missingPage}><p className={styles.missing}>Звонок не найден или уже завершён.</p><Button variant="secondary" onClick={() => navigateBack(navigate)}>Назад</Button></div> : <ScreenLoader />;
-  return (
+  return createPortal(
     <CallScreen
       s={current}
       me={me}
       onMinimize={() => void navigate(`/chat/${current.call.chatId}`)}
       onHangup={(chat) => void navigate(chat ? `/chat/${chat}` : "/", { replace: true })}
-    />
+    />,
+    document.body
   );
 }
