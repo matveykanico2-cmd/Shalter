@@ -452,7 +452,9 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
       return;
     }
     // История ещё не пришла (ссылка ?msg=… открывает чат) — ждём её.
-    if (loadingOlder || !data) return;
+    // The state flag may lag behind the ref by one render. Never start a second
+    // pagination request while the current chat already has one in flight.
+    if (loadingOlder || loadingOlderRef.current === scrollPositionKey || !data) return;
     if (!data.hasMore || jumpTarget.pages >= JUMP_MAX_PAGES) {
       setJumpTarget(null);
       return;
@@ -464,7 +466,7 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
     void loadOlder().then((loaded) => {
       // При сетевой ошибке прекращаем автопоиск: иначе эффект быстро расходовал все
       // 20 страниц на один и тот же неудачный запрос, не оставляя шанса повторить поиск.
-      if (!loaded && loadingOlderRef.current !== scrollPositionKey) setJumpTarget((current) => current?.id === targetId ? null : current);
+      if (!loaded) setJumpTarget((current) => current?.id === targetId ? null : current);
     });
   }, [jumpTarget, rows, loadingOlder, data, loadOlder, scrollPositionKey, virtualizer]);
 
