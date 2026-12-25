@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 
 import { useSession } from "@/entities/session/@x/gift";
-import { openUserProfile, userQueries } from "@/entities/user/@x/gift";
+import { getAvatarImage, openUserProfile, userQueries } from "@/entities/user/@x/gift";
 
 import { Avatar, Icon } from "@/shared/ui";
 
@@ -74,7 +74,7 @@ export function GiftMessage({ messageId, gift, mine, meta, readByIds }: Props) {
   );
   const senderName = mine ? (me?.name ?? fromName) : fromName;
   const senderColor = mine ? me?.avatarColor : gift.fromAvatarColor;
-  const senderImage = mine ? me?.avatarImage : gift.fromAvatarImage;
+  const senderImage = mine ? getAvatarImage(me) : gift.fromAvatarImage;
   const senderEmoji = mine ? me?.avatarEmoji : null;
   const sender =
     anon || !gift.fromId ? (

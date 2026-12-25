@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { type CSSProperties, type ReactNode, useEffect } from "react";
 import { createPortal } from "react-dom";
 
-import { openUserProfile, userQueries } from "@/entities/user/@x/gift";
+import { getAvatarImage, openUserProfile, userQueries } from "@/entities/user/@x/gift";
 
 import { Avatar, Button } from "@/shared/ui";
 
@@ -94,13 +94,13 @@ export function GiftCardDialog({ gift, ownerName, ownerId, onSend, onRemove, onT
           <p className={styles.serial}>{gift.serial != null ? `Коллекционный подарок №${gift.serial}` : "Подарок"}</p>
         </div>
         <div className={styles.rows}>
-          {ownerName ? row("Владелец", ownerId ? profileLink(ownerId, ownerName, <Avatar size={20} name={ownerName} color={owner?.avatarColor} image={owner?.avatarImage} emoji={owner?.avatarEmoji} />) : ownerName) : null}
+          {ownerName ? row("Владелец", ownerId ? profileLink(ownerId, ownerName, <Avatar size={20} name={ownerName} color={owner?.avatarColor} image={getAvatarImage(owner)} emoji={owner?.avatarEmoji} />) : ownerName) : null}
           {gift.fromName
             ? row(
                 "От кого",
                 gift.anon || !gift.fromId
                   ? gift.fromName
-                  : profileLink(gift.fromId, sender?.name ?? gift.fromName, <Avatar size={20} name={sender?.name ?? gift.fromName} color={sender?.avatarColor ?? gift.fromAvatarColor} image={sender ? sender.avatarImage : gift.fromAvatarImage} emoji={sender?.avatarEmoji} />)
+                  : profileLink(gift.fromId, sender?.name ?? gift.fromName, <Avatar size={20} name={sender?.name ?? gift.fromName} color={sender?.avatarColor ?? gift.fromAvatarColor} image={sender ? getAvatarImage(sender) : gift.fromAvatarImage} emoji={sender?.avatarEmoji} />)
               )
             : null}
           {gift.note ? row("Сообщение", gift.note) : null}
