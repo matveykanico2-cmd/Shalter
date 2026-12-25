@@ -170,7 +170,7 @@ export function AppShell({ user, sidebar, side, main, mainOpen }: Props) {
     // Keep optional feature bundles off the startup critical path, but still
     // initialize their hosts eventually so feature events are handled.
     const constrainedDevice = isLowEndDevice() || window.matchMedia("(pointer: coarse)").matches;
-    const preloadTimeout = slowNetwork ? 60_000 : constrainedDevice ? 30_000 : 8_000;
+    const preloadTimeout = slowNetwork ? 8_000 : constrainedDevice ? 2_500 : 8_000;
 
     const warmOptionalUi = async () => {
       for (const load of [loadGiftShop, loadGames, loadPurchase, loadDownloads]) {
