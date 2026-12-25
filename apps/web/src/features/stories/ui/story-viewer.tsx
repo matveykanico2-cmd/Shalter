@@ -6,7 +6,7 @@ import { useNavigate } from "react-router";
 import { parseText } from "@/entities/message";
 import { isServerModerator, type SelfUser } from "@/entities/session";
 import { closeStoryViewer, framesOf, storyApi, type StoryAuthor, type StoryComment, storyQueries, type StoryViewerRequest } from "@/entities/story";
-import { openUserProfile, ProfileStatusBadge } from "@/entities/user";
+import { getAvatarImage, openUserProfile, ProfileStatusBadge } from "@/entities/user";
 
 import { useWsEvent } from "@/shared/api";
 import { errorText } from "@/shared/lib/error-text";
@@ -436,7 +436,7 @@ export function StoryViewer({ request, me, onHashtag, onClose }: { request: Stor
 
         <div className={styles.header}>
           <button type="button" className={styles.authorLink} title={"isChannel" in author ? "Открыть канал" : "Открыть профиль"} onClick={() => openAuthor(asWho(author))}>
-            <Avatar name={author.name ?? ""} color={author.avatarColor} image={author.avatarImage} emoji={author.avatarEmoji} size={32} />
+            <Avatar name={author.name ?? ""} color={author.avatarColor} image={getAvatarImage(author)} emoji={author.avatarEmoji} size={32} />
           </button>
           <div className={styles.titles}>
             <p className={`${styles.name} ${styles.nameLink}`} onClick={() => openAuthor(asWho(author))}>
