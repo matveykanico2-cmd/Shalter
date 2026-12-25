@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { SelfUser } from "@/entities/session";
+import { getAvatarImage } from "@/entities/user";
 import { hasUnseen, type NewStoryItem, openStoryViewer, type StoryGroup, storyQueries } from "@/entities/story";
 
 import { useWsEvent } from "@/shared/api";
@@ -142,7 +143,7 @@ export function StoriesBar({ me }: { me: SelfUser }) {
       }}
     >
       <span className={ring(myGroup)}>
-        <Avatar name={me.name} color={me.avatarColor} image={me.avatarImage} emoji={me.avatarEmoji} size={52} />
+        <Avatar name={me.name} color={me.avatarColor} image={getAvatarImage(me)} emoji={me.avatarEmoji} size={52} />
       </span>
       <span className={styles.label}>{progress ?? "Моя история"}</span>
     </button>
@@ -201,7 +202,7 @@ export function StoriesBar({ me }: { me: SelfUser }) {
           g.user.id === me.id ? null : (
             <button key={`${g.user.id}:${i}`} type="button" className={styles.item} onClick={() => openViewer(i)}>
               <span className={ring(g)}>
-                <Avatar name={g.user.name ?? ""} color={g.user.avatarColor} image={g.user.avatarImage} emoji={g.user.avatarEmoji} size={52} />
+                <Avatar name={g.user.name ?? ""} color={g.user.avatarColor} image={getAvatarImage(g.user)} emoji={g.user.avatarEmoji} size={52} />
               </span>
               <span className={styles.label}>{(g.user.name ?? "").split(" ")[0]}</span>
             </button>
