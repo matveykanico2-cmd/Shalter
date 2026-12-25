@@ -100,7 +100,7 @@
 }
 
 
-/* Keep the scrollable settings surface above the fixed side-panel header.
-   Long sections must remain fully clickable after scrollIntoView on desktop. */
-.header { position: relative; z-index: 1; }
-.content { position: relative; z-index: 2; min-height: 0; }
+/* The fixed header must win hit-testing when the scroll container is moved by
+   scrollIntoView. Keep the content below it instead of letting its layer cover it. */
+.header { position: relative; z-index: 3; }
+.content { position: relative; z-index: 1; min-height: 0; }
