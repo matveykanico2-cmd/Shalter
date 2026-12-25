@@ -464,7 +464,7 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
     void loadOlder().then((loaded) => {
       // При сетевой ошибке прекращаем автопоиск: иначе эффект быстро расходовал все
       // 20 страниц на один и тот же неудачный запрос, не оставляя шанса повторить поиск.
-      if (!loaded) setJumpTarget((current) => current?.id === targetId ? null : current);
+      if (!loaded && loadingOlderRef.current !== scrollPositionKey) setJumpTarget((current) => current?.id === targetId ? null : current);
     });
   }, [jumpTarget, rows, loadingOlder, data, loadOlder, virtualizer]);
 
