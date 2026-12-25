@@ -1,3 +1,5 @@
+import styles from "./composer.module.css";
+
 import { useQueryClient } from "@tanstack/react-query";
 import { type ClipboardEvent, type KeyboardEvent, lazy, type Ref, Suspense, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 
@@ -33,7 +35,6 @@ import { useUploads } from "../model/use-uploads";
 import type { ArticleDraft } from "./article-editor";
 import { AttachButton } from "./attach-button";
 import { BotCommandsButton } from "./bot-commands-button";
-import styles from "./composer.module.css";
 import { EmojiButton } from "./emoji-picker";
 import { FormatBar, type FormatKind } from "./format-bar";
 import { HugoPanel, type HugoState } from "./hugo-panel";
