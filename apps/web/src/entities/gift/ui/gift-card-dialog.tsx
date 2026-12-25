@@ -50,6 +50,10 @@ export function GiftCardDialog({ gift, ownerName, ownerId, onSend, onRemove, onT
   // Карточка не закрывается от случайного нажатия по строке, владельцу, аватару
   // или атрибуту. Закрытие — только явной кнопкой «Закрыть».
   const act = (fn: () => void) => () => fn();
+  const send = (backdropId: string | null) => {
+    onClose();
+    onSend?.(backdropId);
+  };
   // Имя — ссылка на профиль: карточка закрывается, открывается профиль.
   const profileLink = (userId: string, name: string, avatar: ReactNode = null) => (
     <button type="button" className={styles.sender} title="Открыть профиль" onClick={act(() => openUserProfile(userId))}>
@@ -69,7 +73,7 @@ export function GiftCardDialog({ gift, ownerName, ownerId, onSend, onRemove, onT
   // Нажатие на атрибут сразу открывает отправку этого подарка с этим фоном (как в tweb).
   const attrRow = (label: string, value: string, rarity?: number | null) =>
     onSend ? (
-      <button type="button" className={`${styles.row} ${styles.attr}`} title="Отправить подарок с этим фоном" onClick={act(() => onSend(backdrop?.id || null))}>
+      <button type="button" className={`${styles.row} ${styles.attr}`} title="Отправить подарок с этим фоном" onClick={act(() => send(backdrop?.id || null))}>
         <span className={styles.label}>{label}</span>
         <span className={styles.value}>
           {value}
@@ -111,7 +115,7 @@ export function GiftCardDialog({ gift, ownerName, ownerId, onSend, onRemove, onT
           {gift.priceStars ? row("Цена", `⭐ ${Number(gift.priceStars).toLocaleString("ru-RU")}`) : null}
         </div>
         <div className={styles.buttons}>
-          {onSend ? <Button onClick={act(() => onSend(null))}>Отправить такой же</Button> : null}
+          {onSend ? <Button onClick={act(() => send(null))}>Отправить такой же</Button> : null}
           {onTogglePin ? (
             <Button variant="secondary" onClick={act(onTogglePin)}>
               {gift.pinned ? "Открепить" : "Закрепить на профиле"}

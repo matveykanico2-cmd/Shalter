@@ -44,6 +44,7 @@ export function GiftShelf({ user, isSelf, onChanged }: Props) {
 
   const changed = (next: { giftsReceived: ReceivedGift[] }) => {
     onChanged?.(next);
+    setOpen((current) => (current ? next.giftsReceived.find((gift) => gift.id === current.id) ?? null : null));
     void client.invalidateQueries({ queryKey: userQueries.profile(user.id).queryKey });
   };
   const remove = async (g: ReceivedGift) => {
