@@ -77,6 +77,12 @@ export function StoryViewer({ request, me, onHashtag, onClose }: { request: Stor
   const paneOpen = s.commentsOpen || s.viewersOpen;
   const isVideo = frame?.item.kind === "video";
   const isAttachment = !!frame && !["image", "video"].includes(frame.item.kind);
+  // Не оставляем историю пустой навсегда, если WebView завис на загрузке медиа.
+  useEffect(() => {
+    if (!frame || isAttachment || mediaReady || mediaFailed) return;
+    const timer = window.setTimeout(() => setMediaFailed(true), 20_000);
+    return () => window.clearTimeout(timer);
+  }, [frameKey, isAttachment, mediaAttempt, mediaFailed, mediaReady, frame]);
   // Не запускаем таймер до загрузки кадра; автору оставляем время на просмотр статистики,
   // а на компьютере кнопки можно спокойно нажать, не теряя историю из-за автоперехода.
   const playbackPaused = held || pressing || paneOpen || typing || controlsHovered;
@@ -483,7 +489,7 @@ export function StoryViewer({ request, me, onHashtag, onClose }: { request: Stor
             className={styles.media}
             src={frame.item.previewUrl || frame.item.url}
             poster={frame.item.posterUrl}
-            preload="auto"
+            preload="metadata"
             playsInline
             muted={muted}
             loop={mine}
