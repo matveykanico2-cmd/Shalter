@@ -169,7 +169,8 @@ export function AppShell({ user, sidebar, side, main, mainOpen }: Props) {
     const slowNetwork = connection?.saveData === true || /^(slow-2g|2g|3g)$/.test(connection?.effectiveType ?? "");
     // Keep optional feature bundles off the startup critical path, but still
     // initialize their hosts eventually so feature events are handled.
-    const preloadTimeout = slowNetwork ? 20_000 : isLowEndDevice() ? 12_000 : 8_000;
+    const constrainedDevice = isLowEndDevice() || window.matchMedia("(pointer: coarse)").matches;
+    const preloadTimeout = slowNetwork ? 60_000 : constrainedDevice ? 30_000 : 8_000;
 
     const warmOptionalUi = async () => {
       for (const load of [loadGiftShop, loadGames, loadPurchase, loadDownloads]) {
@@ -185,7 +186,16 @@ export function AppShell({ user, sidebar, side, main, mainOpen }: Props) {
     const idle = (window as Window & { requestIdleCallback?: (cb: () => void, options?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void }).requestIdleCallback;
     let idleId: number | undefined;
     let fallbackId: number | undefined;
-    if (idle) {
+    if (constrainedDevice) {
+      // On iPhone/iPad, requestIdleCallback may fire almost immediately after
+      // first paint. Delay optional bundle parsing until the core UI has had
+      // time to settle, then let the browser choose an idle frame if available.
+      fallbackId = window.setTimeout(() => {
+        if (cancelled || document.visibilityState !== "visible") return;
+        if (idle) idleId = idle(() => void warmOptionalUi(), { timeout: 15_000 });
+        else void warmOptionalUi();
+      }, preloadTimeout);
+    } else if (idle) {
       idleId = idle(() => void warmOptionalUi(), { timeout: preloadTimeout });
     } else {
       fallbackId = window.setTimeout(() => void warmOptionalUi(), preloadTimeout);
