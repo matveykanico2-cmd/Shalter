@@ -16,7 +16,7 @@ import { type ChatMember, type ChatSummary, chatTitle, isChatAdmin, type Typing 
 import { SafetyBadge } from "@/entities/safety-label";
 import type { SelfUser } from "@/entities/session";
 import { openStoryViewer, storyQueries } from "@/entities/story";
-import { openUserProfile, ProfileStatusBadge, type StatusBadgeItem } from "@/entities/user";
+import { getAvatarImage, openUserProfile, ProfileStatusBadge, type StatusBadgeItem } from "@/entities/user";
 
 import { Avatar, EmojiText, Icon, type MenuItem } from "@/shared/ui";
 
@@ -83,7 +83,7 @@ export function ChatHeader({ chat, members, me, typing, hideMembers = false, onS
       size={40}
       name={other?.name ?? title}
       color={other?.avatarColor ?? chat.avatarColor}
-      image={other?.avatarImage ?? chat.avatarImage}
+      image={getAvatarImage(other ?? chat)}
       emoji={other ? other.avatarEmoji : !chat.avatarType || chat.avatarType === "emoji" ? chat.avatarEmoji : undefined}
       sticker={!other && chat.avatarType === "sticker"}
       online={chat.type === "dm" && !!other?.online}
