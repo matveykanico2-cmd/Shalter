@@ -31,10 +31,9 @@ import { useSendMessage } from "../model/use-send-message";
 import { useUploads } from "../model/use-uploads";
 
 import type { ArticleDraft } from "./article-editor";
-
-import styles from "./composer.module.css";
 import { AttachButton } from "./attach-button";
 import { BotCommandsButton } from "./bot-commands-button";
+import styles from "./composer.module.css";
 import { EmojiButton } from "./emoji-picker";
 import { FormatBar, type FormatKind } from "./format-bar";
 import { HugoPanel, type HugoState } from "./hugo-panel";
