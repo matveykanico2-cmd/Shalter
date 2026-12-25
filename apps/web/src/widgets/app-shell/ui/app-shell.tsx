@@ -10,7 +10,7 @@ import { StoryViewerHost } from "@/features/stories";
 
 import { useGameWindows } from "@/entities/game";
 import { useGiftShopRequest } from "@/entities/gift";
-import { type SelfUser, useSession } from "@/entities/session";
+import type { SelfUser } from "@/entities/session";
 import { usePurchaseWindows } from "@/entities/stars";
 
 import { useAppUpdate } from "@/shared/lib/app-update";
