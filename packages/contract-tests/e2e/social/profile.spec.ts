@@ -86,7 +86,8 @@ test("статус и музыка профиля из настроек видн
   // Ждём окончания перехода: route loader перекрывает кнопки, пока данные загружаются.
   await expect(a.locator('[aria-label="Загрузка раздела"]')).toHaveCount(0);
   // Статус: «Выбрать» → окно «Статус» → своё изображение.
-  await a.getByRole("button", { name: "Выбрать", exact: true }).click();
+  const statusSection = a.getByRole("group", { name: "Статус" });
+  await statusSection.getByRole("button", { name: "Выбрать", exact: true }).click();
   await expect(a.getByRole("heading", { name: "Статус", exact: true })).toBeVisible();
   await expect(a.getByText("Свои статусы — 0 из 1")).toBeVisible();
   await chooseFile(a, () => a.getByRole("button", { name: "Загрузить своё изображение" }).click(), {
