@@ -2,7 +2,8 @@
 .overlay {
   position: fixed;
   inset: 0;
-  z-index: 90;
+  /* Browser is portalled to body and must cover app-shell stacking contexts. */
+  z-index: 10000;
   display: flex;
   flex-direction: column;
   background: var(--color-bg);
@@ -129,7 +130,7 @@
 .ivOverlay {
   position: fixed;
   inset: 0;
-  z-index: 90;
+  z-index: 10000;
   display: flex;
   justify-content: center;
   background: rgba(0, 0, 0, 0.45);
