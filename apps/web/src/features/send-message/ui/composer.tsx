@@ -12,8 +12,8 @@ import type { Sticker } from "@/shared/lib/anim";
 import { errorText } from "@/shared/lib/error-text";
 import { getPosition, type LatLng } from "@/shared/lib/geolocation";
 import { blurThumb } from "@/shared/lib/image";
-import { isRecordingSupported, type RecordMode } from "@/shared/lib/media/recorder";
 import { forgetMediaUpload, queueMediaUpload, rememberMediaUpload, syncMediaUploads } from "@/shared/lib/media-outbox";
+import { isRecordingSupported, type RecordMode } from "@/shared/lib/media/recorder";
 import { withoutPhotoMetadata } from "@/shared/lib/strip-exif";
 import { askText, dismissToast, EmojiText, Icon, toast } from "@/shared/ui";
 
@@ -29,13 +29,6 @@ import { type Edit, formatShortcut, linkSelection, quoteSelection, wrapSelection
 import { typingPingDue } from "../lib/typing";
 import { useSendMessage } from "../model/use-send-message";
 import { useUploads } from "../model/use-uploads";
-import type { Sticker } from "@/shared/lib/anim";
-import { errorText } from "@/shared/lib/error-text";
-import { getPosition, type LatLng } from "@/shared/lib/geolocation";
-import { blurThumb } from "@/shared/lib/image";
-import { isRecordingSupported, type RecordMode } from "@/shared/lib/media/recorder";
-import { forgetMediaUpload, queueMediaUpload, rememberMediaUpload, syncMediaUploads } from "@/shared/lib/media-outbox";
-import { withoutPhotoMetadata } from "@/shared/lib/strip-exif";
 
 import type { ArticleDraft } from "./article-editor";
 import { AttachButton } from "./attach-button";
