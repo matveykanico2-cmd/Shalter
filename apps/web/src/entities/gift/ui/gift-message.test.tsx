@@ -30,7 +30,10 @@ afterEach(() => {
 
 describe("подарок в ленте", () => {
   it("получатель: строка о подарке, подпись, обмен на звёзды и карточка", async () => {
-    const shelf = [{ ...GIFT, id: "rg_abc_0123abcd", at: "2026-10-26T10:00:00.000Z" }];
+    const shelf = [
+      { ...GIFT, id: "rg_abc_0123abcd", at: "2026-10-26T10:00:00.000Z" },
+      { ...GIFT, giftId: "different-cake", id: "rg_decoy_0123abcd", at: "2026-10-27T10:00:00.000Z" },
+    ];
     const api = fakeApi({
       "GET /api/users/u_boris0000": { body: { user: { id: "u_boris0000", name: "Борис", giftsReceived: shelf } } },
       "POST /api/gifts/received/rg_abc_0123abcd/convert": { body: { balance: 250, gained: 250, user: { giftsReceived: [] } } },
@@ -51,6 +54,7 @@ describe("подарок в ленте", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Обменять" }));
     expect(await screen.findByText(/^Получено 250/)).toBeTruthy();
     await waitFor(() => expect(api.calls.some((c) => c.key === "POST /api/gifts/received/rg_abc_0123abcd/convert")).toBe(true));
+    expect(api.calls.some((c) => c.key === "POST /api/gifts/received/rg_decoy_0123abcd/convert")).toBe(false);
 
     fireEvent.click(screen.getByRole("button", { name: "Посмотреть" }));
     expect(screen.getByText("От кого")).toBeTruthy();

@@ -13,7 +13,7 @@ import type { MessageGift, ReceivedGift } from "./types";
 
 /**
  * «Обменять на N ⭐» под подарком в ленте (convertGift в messageBubble.js): запись на полке
- * ищем по эмодзи и номеру — у сообщения своей ссылки на неё нет.
+ * ищем по giftId и номеру: одинаковые эмодзи могут быть у разных подарков.
  */
 export async function convertGift(gift: MessageGift, meId: string, client: QueryClient) {
   const stars = giftStars(gift);
@@ -24,7 +24,7 @@ export async function convertGift(gift: MessageGift, meId: string, client: Query
     const entry = shelf
       .slice()
       .reverse()
-      .find((g) => g.emoji === gift.emoji && (gift.serial == null || g.serial === gift.serial));
+      .find((g) => g.giftId === gift.giftId && (gift.serial == null || g.serial === gift.serial));
     if (!entry) {
       toast("Этот подарок уже не на полке", { error: true });
       return;
