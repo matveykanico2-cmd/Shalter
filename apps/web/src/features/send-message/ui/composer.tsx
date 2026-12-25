@@ -30,8 +30,9 @@ import { typingPingDue } from "../lib/typing";
 import { useSendMessage } from "../model/use-send-message";
 import { useUploads } from "../model/use-uploads";
 
-import styles from "./composer.module.css";
 import type { ArticleDraft } from "./article-editor";
+
+import styles from "./composer.module.css";
 import { AttachButton } from "./attach-button";
 import { BotCommandsButton } from "./bot-commands-button";
 import { EmojiButton } from "./emoji-picker";
