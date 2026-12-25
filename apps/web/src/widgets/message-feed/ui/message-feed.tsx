@@ -466,7 +466,7 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
       // 20 страниц на один и тот же неудачный запрос, не оставляя шанса повторить поиск.
       if (!loaded && loadingOlderRef.current !== scrollPositionKey) setJumpTarget((current) => current?.id === targetId ? null : current);
     });
-  }, [jumpTarget, rows, loadingOlder, data, loadOlder, virtualizer]);
+  }, [jumpTarget, rows, loadingOlder, data, loadOlder, scrollPositionKey, virtualizer]);
 
   // Esc снимает выбор, если поверх ленты ничего не открыто (как onChatKeydown в chatView.js).
   const { active: selecting } = selection;
