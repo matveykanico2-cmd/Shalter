@@ -348,6 +348,11 @@
   .holidayDecor { opacity: .65; }
 }
 
+/* Decorative fixed layers add paint work without helping touch navigation. */
+@media (pointer: coarse) {
+  .holidayDecor { display: none; }
+}
+
 
 /* Новогодняя гирлянда и несколько праздничных деталей по краям экрана. */
 .holidayTree,
