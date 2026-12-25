@@ -79,10 +79,10 @@ export function StoryViewer({ request, me, onHashtag, onClose }: { request: Stor
   const isAttachment = !!frame && !["image", "video"].includes(frame.item.kind);
   // Не оставляем историю пустой навсегда, если WebView завис на загрузке медиа.
   useEffect(() => {
-    if (!frame || isAttachment || mediaReady || mediaFailed) return;
+    if (!frameKey || isAttachment || mediaReady || mediaFailed) return;
     const timer = window.setTimeout(() => setMediaFailed(true), 20_000);
     return () => window.clearTimeout(timer);
-  }, [frameKey, isAttachment, mediaAttempt, mediaFailed, mediaReady, frame]);
+  }, [frameKey, isAttachment, mediaAttempt, mediaFailed, mediaReady]);
   // Не запускаем таймер до загрузки кадра; автору оставляем время на просмотр статистики,
   // а на компьютере кнопки можно спокойно нажать, не теряя историю из-за автоперехода.
   const playbackPaused = held || pressing || paneOpen || typing || controlsHovered;
