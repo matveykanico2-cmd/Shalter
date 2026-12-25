@@ -436,7 +436,7 @@ export function StoryViewer({ request, me, onHashtag, onClose }: { request: Stor
 
         <div className={styles.header}>
           <button type="button" className={styles.authorLink} title={"isChannel" in author ? "Открыть канал" : "Открыть профиль"} onClick={() => openAuthor(asWho(author))}>
-            <Avatar name={author.name ?? ""} color={author.avatarColor} image={getAvatarImage(author)} emoji={author.avatarEmoji} size={32} />
+            <Avatar name={author.name ?? ""} color={author.avatarColor} image={getAvatarImage(author)} emoji={author.avatarEmoji} size={32} eager />
           </button>
           <div className={styles.titles}>
             <p className={`${styles.name} ${styles.nameLink}`} onClick={() => openAuthor(asWho(author))}>
