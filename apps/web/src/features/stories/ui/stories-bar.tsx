@@ -2,8 +2,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { SelfUser } from "@/entities/session";
-import { getAvatarImage } from "@/entities/user";
 import { hasUnseen, type NewStoryItem, openStoryViewer, type StoryGroup, storyQueries } from "@/entities/story";
+import { getAvatarImage } from "@/entities/user";
 
 import { useWsEvent } from "@/shared/api";
 import { errorText } from "@/shared/lib/error-text";
