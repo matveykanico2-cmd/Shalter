@@ -186,15 +186,21 @@ export function AppShell({ user, sidebar, side, main, mainOpen }: Props) {
     const idle = (window as Window & { requestIdleCallback?: (cb: () => void, options?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void }).requestIdleCallback;
     let idleId: number | undefined;
     let fallbackId: number | undefined;
+    const warmWhenVisible = () => {
+      if (cancelled) return;
+      if (document.visibilityState !== "visible") {
+        document.addEventListener("visibilitychange", warmWhenVisible, { once: true });
+        return;
+      }
+      document.removeEventListener("visibilitychange", warmWhenVisible);
+      if (idle) idleId = idle(() => void warmOptionalUi(), { timeout: 15_000 });
+      else void warmOptionalUi();
+    };
     if (constrainedDevice) {
       // On iPhone/iPad, requestIdleCallback may fire almost immediately after
       // first paint. Delay optional bundle parsing until the core UI has had
       // time to settle, then let the browser choose an idle frame if available.
-      fallbackId = window.setTimeout(() => {
-        if (cancelled || document.visibilityState !== "visible") return;
-        if (idle) idleId = idle(() => void warmOptionalUi(), { timeout: 15_000 });
-        else void warmOptionalUi();
-      }, preloadTimeout);
+      fallbackId = window.setTimeout(warmWhenVisible, preloadTimeout);
     } else if (idle) {
       idleId = idle(() => void warmOptionalUi(), { timeout: preloadTimeout });
     } else {
@@ -204,6 +210,7 @@ export function AppShell({ user, sidebar, side, main, mainOpen }: Props) {
       cancelled = true;
       if (idleId !== undefined) window.cancelIdleCallback(idleId);
       if (fallbackId !== undefined) window.clearTimeout(fallbackId);
+      document.removeEventListener("visibilitychange", warmWhenVisible);
     };
   }, []);
 
