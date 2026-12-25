@@ -8,7 +8,7 @@ import { ProfileUsernames, usernamesQueries } from "@/features/usernames-market"
 
 import { giftApi, GiftArt, type ReceivedGift } from "@/entities/gift";
 import { type SelfUser, useSession, useUpdateSelf } from "@/entities/session";
-import { bannerBackground, openUserProfile, PremiumStar, PROFILE_BANNERS, ProfileStatusBadge, ProfileTrackCard } from "@/entities/user";
+import { bannerBackground, getAvatarImage, openUserProfile, PremiumStar, PROFILE_BANNERS, ProfileStatusBadge, ProfileTrackCard } from "@/entities/user";
 
 import { ApiError, uploadFile } from "@/shared/api";
 import { errorText } from "@/shared/lib/error-text";
@@ -63,10 +63,7 @@ function Profile({ me }: { me: SelfUser }) {
     : me.username
       ? `@${me.username}`
       : "";
-  const firstGalleryAvatar = me.avatarImages[0] as { poster?: unknown; url?: unknown } | undefined;
-  // В старых профилях avatarImage мог быть пустым, хотя галерея уже сохранена.
-  // Показываем первую запись галереи вместо буквенного fallback.
-  const profileAvatarImage = me.avatarImage ?? (typeof firstGalleryAvatar?.poster === "string" ? firstGalleryAvatar.poster : typeof firstGalleryAvatar?.url === "string" ? firstGalleryAvatar.url : null);
+  const profileAvatarImage = getAvatarImage(me);
 
   useEffect(() => {
     if (!saved) return;
