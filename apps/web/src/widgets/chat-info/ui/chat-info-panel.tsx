@@ -16,7 +16,7 @@ import { openGiftShop } from "@/entities/gift";
 import { ReportDialog, type ReportTarget } from "@/entities/report";
 import { SafetyBadge } from "@/entities/safety-label";
 import type { SelfUser } from "@/entities/session";
-import { openUserProfile, ProfileRows, ProfileStatusBadge } from "@/entities/user";
+import { getAvatarImage, openUserProfile, ProfileRows, ProfileStatusBadge } from "@/entities/user";
 
 import { statusLabel } from "@/shared/lib/presence";
 import { publicUrl } from "@/shared/lib/public-link";
@@ -104,7 +104,7 @@ export function ChatInfoPanel({ chat, members, me, hideMembers = false, communit
               <Icon name="Bookmark" size={52} />
             </span>
           ) : (
-            <Avatar size={120} name={other?.name ?? title} color={other?.avatarColor ?? chat.avatarColor} image={other?.avatarImage ?? chat.avatarImage} emoji={other ? other.avatarEmoji : !chat.avatarType || chat.avatarType === "emoji" ? chat.avatarEmoji : undefined} sticker={!other && chat.avatarType === "sticker"} onClick={other?.avatarImage || chat.avatarImage ? () => setAvatarOpen(true) : undefined} />
+            <Avatar size={120} name={other?.name ?? title} color={other?.avatarColor ?? chat.avatarColor} image={getAvatarImage(other ?? chat)} emoji={other ? other.avatarEmoji : !chat.avatarType || chat.avatarType === "emoji" ? chat.avatarEmoji : undefined} sticker={!other && chat.avatarType === "sticker"} onClick={getAvatarImage(other ?? chat) ? () => setAvatarOpen(true) : undefined} />
           )}
           <p className={styles.title}>
             {other ? (
@@ -262,7 +262,7 @@ export function ChatInfoPanel({ chat, members, me, hideMembers = false, communit
       {dialog?.kind === "mute" ? <MuteDialog onMute={(opts) => void actions.mute(opts)} onClose={() => setDialog(null)} /> : null}
       {dialog?.kind === "report" ? <ReportDialog target={dialog.target} targetLabel={dialog.label} onClose={() => setDialog(null)} /> : null}
       {clearHistoryOpen ? <ChatHistoryClear chatId={chat.id} onClose={() => setClearHistoryOpen(false)} /> : null}
-      {avatarOpen && (other?.avatarImage || chat.avatarImage) ? <MediaViewer items={[{ kind: "image", url: other?.avatarImage ?? chat.avatarImage!, name: title }]} index={0} onClose={() => setAvatarOpen(false)} /> : null}
+      {avatarOpen && getAvatarImage(other ?? chat) ? <MediaViewer items={[{ kind: "image", url: getAvatarImage(other ?? chat)!, name: title }]} index={0} onClose={() => setAvatarOpen(false)} /> : null}
     </aside>
   );
 }
@@ -302,7 +302,7 @@ function Members({ chat, members, meId }: { chat: ChatSummary; members: readonly
           <div key={m.id} className={styles.member} role="group" aria-label={m.name}>
             {/* Аватар и имя — кнопка профиля, как info-panel-member-profile-btn. */}
             <button type="button" className={styles.memberProfile} onClick={() => openUserProfile(m.id)}>
-            <Avatar size={42} name={m.name} color={m.avatarColor} image={m.avatarImage} emoji={m.avatarEmoji} online={m.online} />
+            <Avatar size={42} name={m.name} color={m.avatarColor} image={getAvatarImage(m)} emoji={m.avatarEmoji} online={m.online} />
             <span className={styles.memberText}>
               <span className={styles.memberName} translate="no">
                 <span className={styles.ellipsis}>{m.name}</span>
