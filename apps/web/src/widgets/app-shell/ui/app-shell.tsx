@@ -12,6 +12,7 @@ import { useGameWindows } from "@/entities/game";
 import { useGiftShopRequest } from "@/entities/gift";
 import type { SelfUser } from "@/entities/session";
 import { usePurchaseWindows } from "@/entities/stars";
+import { getAvatarImage } from "@/entities/user";
 
 import { useAppUpdate } from "@/shared/lib/app-update";
 import { isLowEndDevice } from "@/shared/lib/device-profile";
@@ -265,7 +266,7 @@ export function AppShell({ user, sidebar, side, main, mainOpen }: Props) {
             openMainMenu({ x: r.left, y: r.top });
           }}
         >
-          <Avatar name={user.name || user.phone || "?"} color={user.avatarColor} image={user.avatarImage} emoji={user.avatarEmoji} size={34} online />
+          <Avatar name={user.name || user.phone || "?"} color={user.avatarColor} image={getAvatarImage(user)} emoji={user.avatarEmoji} size={34} online />
         </button>
         {LINKS.map((l) => (
           <NavLink key={l.to} to={l.to} className={linkClass(l.active(pathname))} title={l.label} aria-label={l.label}>
