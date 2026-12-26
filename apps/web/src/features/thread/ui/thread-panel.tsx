@@ -50,7 +50,7 @@ export function ThreadPanel({ chat, source, me, userOf, onClose, composer }: Pro
   const people = comments?.members ?? null;
   const author = (id: string) => people?.find((u) => u.id === id) ?? userOf(id);
   const channelSender: MessageSender = { id: chat.id, name: chat.title ?? "Канал", avatarColor: chat.avatarColor, avatarImage: chat.avatarImage, avatarEmoji: chat.avatarEmoji };
-  const displayRoot = isComments && root.forwardedFrom ? { ...root, forwardedFrom: undefined } : root;
+  // Комментарии относятся к посту канала: не показываем исходного автора пересылки.\n  // В обсуждении корень всегда подписан названием канала, независимо от подписи админа.\n  const displayRoot = isComments ? { ...root, forwardedFrom: undefined, senderId: chat.id, anonymous: true } : root;
   useLayoutEffect(() => {
     const el = body.current;
     if (el) el.scrollTop = el.scrollHeight;
@@ -115,8 +115,8 @@ export function ThreadPanel({ chat, source, me, userOf, onClose, composer }: Pro
           <div className={styles.root}>
             <MessageBubble
               message={displayRoot}
-              mine={displayRoot.senderId === me.id && !fromChannel(root)}
-              sender={sender(root)}
+              mine={displayRoot.senderId === me.id && !fromChannel(displayRoot)}
+              sender={sender(displayRoot)}
               showSender
               showAvatar={isComments}
               meId={me.id}
