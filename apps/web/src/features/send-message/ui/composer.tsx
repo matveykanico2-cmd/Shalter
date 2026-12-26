@@ -3,7 +3,7 @@ import { type ClipboardEvent, type KeyboardEvent, lazy, type Ref, Suspense, useE
 
 import { chatCache } from "@/entities/chat";
 import { gameAttachmentFor, openGamesCatalog } from "@/entities/game";
-import { historyCache, MediaPreview, messagePreview, splitArticle, stripCustomEmoji, type Message } from "@/entities/message";
+import { historyCache, MediaPreview, type Message, messagePreview, splitArticle, stripCustomEmoji } from "@/entities/message";
 import { useSession } from "@/entities/session";
 import { useSettings } from "@/entities/settings";
 import type { PickedContact } from "@/entities/user";
