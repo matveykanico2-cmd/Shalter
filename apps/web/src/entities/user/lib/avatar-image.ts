@@ -1,10 +1,18 @@
 /** Возвращает фото аватара, включая старые профили, где фото есть только в галерее. */
 export function getAvatarImage(user: { avatarImage?: string | null; avatarImages?: readonly unknown[] | null } | null | undefined): string | null {
   if (user?.avatarImage) return user.avatarImage;
-  const first = user?.avatarImages?.[0];
-  if (typeof first === "string") return first || null;
-  if (!first || typeof first !== "object") return null;
-  const image = first as { poster?: unknown; url?: unknown };
-  if (typeof image.poster === "string" && image.poster) return image.poster;
-  return typeof image.url === "string" && image.url ? image.url : null;
+  // Старые/рассинхронизированные профили могут содержать emoji первым элементом,
+  // хотя поле avatarEmoji уже пустое. Не останавливаемся на пустой записи:
+  // берём первое реально доступное фото из галереи.
+  for (const entry of user?.avatarImages ?? []) {
+    if (typeof entry === "string") {
+      if (entry) return entry;
+      continue;
+    }
+    if (!entry || typeof entry !== "object") continue;
+    const image = entry as { poster?: unknown; url?: unknown; kind?: unknown };
+    if (typeof image.poster === "string" && image.poster) return image.poster;
+    if (typeof image.url === "string" && image.url) return image.url;
+  }
+  return null;
 }
