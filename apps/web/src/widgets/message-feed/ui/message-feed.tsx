@@ -37,7 +37,7 @@ import {
 } from "@/entities/message";
 import { type ReportInfo, ReportMessage } from "@/entities/report";
 import { isServerModerator, type SelfUser } from "@/entities/session";
-import { openStoryViewer, type StoryGroup } from "@/entities/story";
+import { openStoryViewer, type StoryGroup } from "@/entities/story";\nimport { getAvatarImage } from "@/entities/user";
 
 import { http } from "@/shared/api";
 import { DRAWN_STICKERS, renderSticker, type Sticker } from "@/shared/lib/anim";
@@ -580,7 +580,7 @@ export function MessageFeed({ chat, members, me, typing, onReply, onEdit, topic,
       name: member?.name ?? reply.authorName ?? "История",
       username: member?.username ?? null,
       avatarColor: member?.avatarColor ?? null,
-      avatarImage: member?.avatarImage ?? null,
+      avatarImage: getAvatarImage(member),
       isVerified: false,
       isPremium: false,
       isBot: false,
