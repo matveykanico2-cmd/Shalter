@@ -331,13 +331,19 @@ export function renderLottie(name: string, { size = 84, replay = true, loop = fa
       .catch(giveUp);
   };
 
-  if (playOnView) {
-    // Не создаём SVG/таймеры для подарков далеко за пределами экрана.
-    // Это важнее, чем просто остановить уже созданную анимацию.
-    observeView(box, mount);
-  } else {
-    mount();
-  }
+  // renderLottie вызывается до того, как DomNode/React вставит возвращённый узел
+  // в DOM. mount() проверяет isConnected, поэтому синхронный запуск здесь молча
+  // пропускал ВСЕ анимации. Микрозадача выполняется после replaceChildren/append.
+  queueMicrotask(() => {
+    if (!box.isConnected) return;
+    if (playOnView) {
+      // Не создаём SVG/таймеры для подарков далеко за пределами экрана.
+      // Это важнее, чем просто остановить уже созданную анимацию.
+      observeView(box, mount);
+    } else {
+      mount();
+    }
+  });
   // Наблюдатель срабатывает после появления в DOM; если компонент размонтирован
   // до входа в экран, очистка удалит его из observer в общем sweep.
   const dispose = () => {
