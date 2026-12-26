@@ -50,7 +50,9 @@ export function ThreadPanel({ chat, source, me, userOf, onClose, composer }: Pro
   const people = comments?.members ?? null;
   const author = (id: string) => people?.find((u) => u.id === id) ?? userOf(id);
   const channelSender: MessageSender = { id: chat.id, name: chat.title ?? "Канал", avatarColor: chat.avatarColor, avatarImage: chat.avatarImage, avatarEmoji: chat.avatarEmoji };
-  // Комментарии относятся к посту канала: не показываем исходного автора пересылки.\n  // В обсуждении корень всегда подписан названием канала, независимо от подписи админа.\n  const displayRoot = isComments ? { ...root, forwardedFrom: undefined, senderId: chat.id, anonymous: true } : root;
+  // Комментарии относятся к посту канала: не показываем исходного автора пересылки.
+  // В обсуждении корень всегда подписан названием канала, независимо от подписи админа.
+  const displayRoot = isComments ? { ...root, forwardedFrom: undefined, senderId: chat.id, anonymous: true } : root;
   useLayoutEffect(() => {
     const el = body.current;
     if (el) el.scrollTop = el.scrollHeight;
