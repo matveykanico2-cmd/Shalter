@@ -37,7 +37,8 @@ import {
 } from "@/entities/message";
 import { type ReportInfo, ReportMessage } from "@/entities/report";
 import { isServerModerator, type SelfUser } from "@/entities/session";
-import { openStoryViewer, type StoryGroup } from "@/entities/story";\nimport { getAvatarImage } from "@/entities/user";
+import { openStoryViewer, type StoryGroup } from "@/entities/story";
+import { getAvatarImage } from "@/entities/user";
 
 import { http } from "@/shared/api";
 import { DRAWN_STICKERS, renderSticker, type Sticker } from "@/shared/lib/anim";
