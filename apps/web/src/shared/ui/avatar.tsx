@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { hasAnimatedEmoji, renderAnimatedEmoji } from "../lib/anim";
 
@@ -46,6 +46,25 @@ export function Avatar({ name, color, image: photo, emoji: rawEmoji, sticker: st
   const videoUrl = !stickerUrl && photo?.startsWith(AVATAR_VIDEO_PREFIX) ? photo.slice(AVATAR_VIDEO_PREFIX.length) : null;
   const image = stickerUrl ?? (videoUrl ? null : photo);
   const sticker = stickerUrl ? true : stickerProp;
+  const source = videoUrl ? photo : image;
+  useEffect(() => {
+    setLoaded(null);
+    setBroken(null);
+  }, [source]);
+  useEffect(() => {
+    if (!source || broken !== source) return;
+    // Временная потеря сети не должна навсегда оставлять цветной fallback.
+    const retry = () => setBroken(null);
+    window.addEventListener("online", retry);
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") retry();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("online", retry);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [broken, source]);
   const showImage = !emoji && !!image && !sticker && broken !== image;
   const showSticker = !emoji && !!image && sticker && broken !== image;
   const background = color ?? "var(--color-accent)";
