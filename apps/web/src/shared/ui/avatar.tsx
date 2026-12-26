@@ -48,10 +48,6 @@ export function Avatar({ name, color, image: photo, emoji: rawEmoji, sticker: st
   const sticker = stickerUrl ? true : stickerProp;
   const source = videoUrl ? photo : image;
   useEffect(() => {
-    setLoaded(null);
-    setBroken(null);
-  }, [source]);
-  useEffect(() => {
     if (!source || broken !== source) return;
     // Временная потеря сети не должна навсегда оставлять цветной fallback.
     const retry = () => setBroken(null);
