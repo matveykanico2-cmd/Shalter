@@ -36,6 +36,22 @@ describe("Avatar", () => {
     expect(container.textContent).toBe("");
   });
 
+  it("повторно загружает фото после восстановления сети", () => {
+    const { container } = render(<Avatar name="Аня" image="/a.png" />);
+    fireEvent.error(container.querySelector("img")!);
+    expect(container.querySelector("img")).toBeNull();
+    fireEvent(window, new Event("online"));
+    expect(container.querySelector("img")?.getAttribute("src")).toBe("/a.png");
+  });
+
+  it("сбрасывает ошибку при смене URL аватара", () => {
+    const { container, rerender } = render(<Avatar name="Аня" image="/a.png" />);
+    fireEvent.error(container.querySelector("img")!);
+    expect(container.querySelector("img")).toBeNull();
+    rerender(<Avatar name="Аня" image="/b.png" />);
+    expect(container.querySelector("img")?.getAttribute("src")).toBe("/b.png");
+  });
+
   it("для виртуального списка можно отключить отложенную загрузку фото", () => {
     const { container } = render(<Avatar name="Аня" image="/a.png" eager />);
     expect(container.querySelector("img")?.getAttribute("loading")).toBe("eager");
