@@ -15,6 +15,10 @@ describe("getAvatarImage", () => {
     expect(getAvatarImage({ avatarImages: [{ url: "/gallery.webp" }] })).toBe("/gallery.webp");
   });
 
+  it("skips an empty emoji entry and finds a later photo when avatarEmoji is missing", () => {
+    expect(getAvatarImage({ avatarImages: [{ kind: "emoji", emoji: "🌻", url: "" }, { kind: "image", poster: "/photo-poster.webp", url: "/photo.webp" }] })).toBe("/photo-poster.webp");
+  });
+
   it("supports legacy string entries in the gallery", () => {
     expect(getAvatarImage({ avatarImages: ["/legacy.webp"] })).toBe("/legacy.webp");
   });
