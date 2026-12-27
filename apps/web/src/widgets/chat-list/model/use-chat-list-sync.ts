@@ -17,7 +17,7 @@ import { toast } from "@/shared/ui";
 const EVENT_REFETCH_MS = 1200;
 const DEFAULT_REFETCH_MS = 250;
 const POLL_CHECK_MS = 5000;
-const POLL_WS_OPEN_MS = 90_000;
+const POLL_WS_OPEN_MS = 30_000;
 const POLL_WS_DOWN_MS = 15_000;
 
 export function useChatListSync(meId: string) {
