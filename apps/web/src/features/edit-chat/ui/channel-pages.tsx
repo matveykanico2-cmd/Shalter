@@ -1,10 +1,10 @@
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { CreateChatDialog, createGroup, type NewChatFields } from "@/features/create-chat";
 import { chatQueries, type ChatSummary, useChats } from "@/entities/chat";
 import { REACTION_STICKER_PREFIX, REACTION_STICKERS } from "@/entities/message";
 
+import { ALL_EMOJI }
 import { ALL_EMOJI } from "@/shared/lib/emoji-list";
 import { errorText } from "@/shared/lib/error-text";
 import { plural } from "@/shared/lib/presence";
@@ -14,6 +14,8 @@ import { type CommentAllowedType, type DiscussionAction, editChatQueries, setAll
 import { describeAdminAction } from "../lib/admin-log";
 import { allowedReactions } from "../lib/chat-fields";
 import { useApplyChat } from "../model/use-apply-chat";
+
+import { CreateChatDialog, createGroup, type NewChatFields } from "../../create-chat";
 
 import styles from "./edit-chat.module.css";
 import { Banner, Empty, RadioRows, Section } from "./parts";
