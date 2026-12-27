@@ -100,6 +100,17 @@ describe("медиа, которое не загрузилось, — «Повт
     expect(container.querySelector("video")).toBeTruthy();
   });
 
+  it("зависшая обложка видео завершается ошибкой с возможностью повтора", () => {
+    vi.useFakeTimers();
+    const a: Attachment = { kind: "video", url: "/uploads/stalled-poster.mp4", thumbUrl: "/uploads/stalled-poster.jpg" };
+    const { container } = render(<VideoAttachment attachment={a} messageId="m1" />);
+    act(() => vi.advanceTimersByTime(20_000));
+    expect(screen.getByText("Не загрузилось")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Повторить загрузку: Видео" }));
+    expect(screen.queryByText("Не загрузилось")).toBeNull();
+    expect(container.querySelector("img")?.getAttribute("src")).toMatch(/stalled-poster\\.jpg\\?r=/);
+  });
+
   it("зависшая загрузка фото завершается ошибкой с возможностью повтора", () => {
     vi.useFakeTimers();
     const a: Attachment = { kind: "image", url: "/uploads/stalled.jpg" };
