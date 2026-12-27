@@ -135,7 +135,11 @@ export class ChatsService {
       id: genId("c"),
       type: "group",
       title: `${title} · Обсуждение`,
-      avatarColor: "#5C6473",
+      description: body.description
+        ? `Обсуждение канала «${title}». ${body.description}`.slice(0, 500)
+        : `Обсуждение публикаций канала «${title}»`,
+      avatarColor: body.avatarColor ?? "#5C6473",
+      ...newChatAvatar(avatarImage, body.avatarEmoji),
       memberIds: [uid],
       ownerId: uid,
       adminIds: [uid],
