@@ -211,11 +211,11 @@ export class PostsService {
     // Комментарий уже сохранён и отправлен участникам. Уведомление владельцу
     // выполняем отдельно, чтобы медленный push/создание DM не задерживали ответ
     // автору комментария и не превращались в повторную ошибку отправки.
-    void this.notifyChannelOwner(found.channel, found.post, uid, message, discussion.id);
+    void this.notifyChannelOwner(found.channel, found.anchor, uid, message, discussion.id);
     return { message, ...(gate.charged ? { chargedStars: gate.charged } : {}) };
   }
 
-  private async notifyChannelOwner(channel: Chat, post: Message, commenterId: string, comment: Message, discussionId: string) {
+  private async notifyChannelOwner(channel: Chat, anchor: Message, commenterId: string, comment: Message, discussionId: string) {
     const recipients = [...new Set([channel.ownerId, ...(channel.ownerIds ?? [])].filter((id): id is string => !!id && id !== commenterId))];
     if (!recipients.length) return;
     const commenter = this.users.findById(commenterId);
@@ -231,7 +231,7 @@ export class PostsService {
           void sendMessagePush(ownerId, {
             title: `Новый комментарий · ${channelName}`,
             body: `${name}: ${shortText}`,
-            url: `/chat/${discussionId}?msg=${encodeURIComponent(post.id)}`,
+            url: `/chat/${discussionId}?msg=${encodeURIComponent(anchor.id)}`,
             tag: `channel-comment-${post.id}`,
           }).catch(() => {});
         } catch (err) {
