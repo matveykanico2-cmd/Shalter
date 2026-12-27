@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { chatQueries, type ChatSummary, useChats } from "@/entities/chat";
 import { REACTION_STICKER_PREFIX, REACTION_STICKERS } from "@/entities/message";
-import { createGroup, CreateChatDialog } from "@/features/create-chat";
+import { CreateChatDialog, createGroup, type NewChatFields } from "@/features/create-chat";
 
 import { ALL_EMOJI } from "@/shared/lib/emoji-list";
 import { errorText } from "@/shared/lib/error-text";
@@ -111,7 +111,7 @@ export function DiscussionPage({ chat }: PageProps) {
       fail("Не удалось изменить обсуждение")(err);
     }
   };
-  const createDiscussion = async (fields: Omit<import("@/features/create-chat").NewChatFields, "memberIds" | "adminIds">) => {
+  const createDiscussion = async (fields: Omit<NewChatFields, "memberIds" | "adminIds">) => {
     // Группа обсуждения — полноценная группа: пользователь задаёт собственные
     // название, описание, аватар и видимость, а не получает пустую техническую группу.
     const { chat: group } = await createGroup({ ...fields, memberIds: [], adminIds: [] });
