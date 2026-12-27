@@ -3,12 +3,13 @@ import { useState } from "react";
 
 import { chatQueries, type ChatSummary, useChats } from "@/entities/chat";
 import { REACTION_STICKER_PREFIX, REACTION_STICKERS } from "@/entities/message";
-import { CreateChatDialog, createGroup, type NewChatFields } from "../../create-chat";
 
 import { ALL_EMOJI } from "@/shared/lib/emoji-list";
 import { errorText } from "@/shared/lib/error-text";
 import { plural } from "@/shared/lib/presence";
 import { askConfirm, Avatar, Button, Dialog, Icon, TextField, toast } from "@/shared/ui";
+
+import { CreateChatDialog, createGroup, type NewChatFields } from "../../create-chat";
 
 import { type CommentAllowedType, type DiscussionAction, editChatQueries, setAllowedReactions, setChatDiscussion, setChatSettings, setCommentPrice } from "../api/edit-chat";
 import { describeAdminAction } from "../lib/admin-log";
