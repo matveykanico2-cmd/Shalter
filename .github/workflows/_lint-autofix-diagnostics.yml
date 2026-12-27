@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/_lint-autofix-diagnostics.yml"
+      - "apps/web/src/features/create-chat/ui/new-chat-button.tsx"
+      - "apps/web/src/features/edit-chat/ui/channel-pages.tsx"
+      - "apps/web/src/features/send-message/ui/composer.tsx"
 jobs:
   autofix:
     runs-on: ubuntu-latest
