@@ -4,7 +4,6 @@ import { useState } from "react";
 import { chatQueries, type ChatSummary, useChats } from "@/entities/chat";
 import { REACTION_STICKER_PREFIX, REACTION_STICKERS } from "@/entities/message";
 
-import { ALL_EMOJI }
 import { ALL_EMOJI } from "@/shared/lib/emoji-list";
 import { errorText } from "@/shared/lib/error-text";
 import { plural } from "@/shared/lib/presence";
