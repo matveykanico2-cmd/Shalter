@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { chatQueries, type ChatSummary, useChats } from "@/entities/chat";
 import { REACTION_STICKER_PREFIX, REACTION_STICKERS } from "@/entities/message";
+import { createGroup, CreateChatDialog } from "@/features/create-chat";
 
 import { ALL_EMOJI } from "@/shared/lib/emoji-list";
 import { errorText } from "@/shared/lib/error-text";
@@ -94,6 +95,7 @@ export function DiscussionPage({ chat }: PageProps) {
   const client = useQueryClient();
   const apply = useApplyChat(chat.id);
   const [picking, setPicking] = useState(false);
+  const [creating, setCreating] = useState(false);
   const [price, setPrice] = useState(String(chat.commentPriceStars ?? 0));
   const [allowedTypes, setAllowedTypes] = useState<readonly CommentAllowedType[]>(chat.commentAllowedTypes ?? []);
   const linked = !!chat.linkedDiscussionChatId;
@@ -108,6 +110,14 @@ export function DiscussionPage({ chat }: PageProps) {
     } catch (err) {
       fail("Не удалось изменить обсуждение")(err);
     }
+  };
+  const createDiscussion = async (fields: Omit<import("@/features/create-chat").NewChatFields, "memberIds" | "adminIds">) => {
+    // Группа обсуждения — полноценная группа: пользователь задаёт собственные
+    // название, описание, аватар и видимость, а не получает пустую техническую группу.
+    const { chat: group } = await createGroup({ ...fields, memberIds: [], adminIds: [] });
+    await discussion("link", group.id);
+    await client.invalidateQueries({ queryKey: chatQueries.list().queryKey });
+    setCreating(false);
   };
   const unlink = async () => {
     if (!(await askConfirm("Отключить комментарии? Группа обсуждения останется на месте со всей перепиской."))) return;
@@ -141,12 +151,10 @@ export function DiscussionPage({ chat }: PageProps) {
         {linked ? "Под постами есть комментарии — они пишутся в связанной группе." : "Свяжите канал с группой — и под каждым постом появятся комментарии."}
       </Banner>
       <Section>
-        {linked ? null : (
-          <button type="button" className={`${styles.row} ${styles.accentRow}`} onClick={() => void discussion("create")}>
-            <Icon name="Plus" size={24} />
-            Создать группу обсуждения
-          </button>
-        )}
+        <button type="button" className={`${styles.row} ${styles.accentRow}`} onClick={() => setCreating(true)}>
+          <Icon name="Plus" size={24} />
+          {linked ? "Создать другую группу обсуждения" : "Создать группу обсуждения"}
+        </button>
         <button type="button" className={`${styles.row} ${styles.accentRow}`} onClick={() => setPicking(true)}>
           <Icon name="Link" size={24} />
           {linked ? "Выбрать другую группу" : "Связать существующую"}
@@ -195,6 +203,14 @@ export function DiscussionPage({ chat }: PageProps) {
             Разрешить всё
           </Button>
         </Section>
+      ) : null}
+      {creating ? (
+        <CreateChatDialog
+          kind="group"
+          members={[]}
+          onClose={() => setCreating(false)}
+          onSubmit={createDiscussion}
+        />
       ) : null}
       {picking ? (
         <GroupPicker
