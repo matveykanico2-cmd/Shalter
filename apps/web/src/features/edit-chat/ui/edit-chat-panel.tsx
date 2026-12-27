@@ -1,13 +1,13 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 
-import { chatQueries, type ChatSummary } from "@/entities/chat";
+import type { ChatSummary } from "@/entities/chat";
 
 import { errorText } from "@/shared/lib/error-text";
 import { useEscape } from "@/shared/lib/use-escape";
 import { AvatarEditor, type AvatarValue, Button, Icon, TextField, toast } from "@/shared/ui";
 
-import { type ChatProfilePatch, editChatQueries, patchChatProfile, setChatDiscussion } from "../api/edit-chat";
+import { type ChatProfilePatch, editChatQueries, patchChatProfile } from "../api/edit-chat";
 import { allowedReactions } from "../lib/chat-fields";
 import { useApplyChat } from "../model/use-apply-chat";
 import { useSaveSetting } from "../model/use-save-setting";
@@ -86,17 +86,13 @@ function MainPage({ chat, onOpen, onDone, channelStory }: { chat: ChatSummary; o
   const banned = useQuery(editChatQueries.banned(chat.id)).data;
   const colors = useQuery(editChatQueries.colors(chat.id)).data;
   const reactions = allowedReactions(chat);
-  const client = useQueryClient();
 
   const toggleComments = async (on: boolean) => {
+    // Не создаём пустую техническую группу одним переключателем. Сначала пользователь
+    // задаёт ей название, описание, аватар и видимость на странице «Обсуждение».
     if (on && !chat.linkedDiscussionChatId) {
-      try {
-        apply((await setChatDiscussion(chat.id, "create")).chat);
-        void client.invalidateQueries({ queryKey: chatQueries.list().queryKey });
-      } catch (err) {
-        toast(errorText(err, "Не удалось включить комментарии"), { error: true });
-        return;
-      }
+      onOpen("discussion");
+      return;
     }
     if (await saveSetting({ commentsOff: !on })) toast(on ? "Комментарии включены" : "Комментарии отключены");
   };
