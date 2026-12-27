@@ -5,6 +5,7 @@ import { useNavigate } from "react-router";
 import { chatQueries, type ChatSummary, openDm } from "@/entities/chat";
 import type { SelfUser } from "@/entities/session";
 import type { Contact } from "@/entities/user";
+
 import { errorText } from "@/shared/lib/error-text";
 import { Icon, Menu, toast } from "@/shared/ui";
 
