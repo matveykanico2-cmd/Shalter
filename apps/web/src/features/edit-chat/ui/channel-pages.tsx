@@ -9,12 +9,11 @@ import { errorText } from "@/shared/lib/error-text";
 import { plural } from "@/shared/lib/presence";
 import { askConfirm, Avatar, Button, Dialog, Icon, TextField, toast } from "@/shared/ui";
 
+import { CreateChatDialog, createGroup, type NewChatFields } from "../../create-chat";
 import { type CommentAllowedType, type DiscussionAction, editChatQueries, setAllowedReactions, setChatDiscussion, setChatSettings, setCommentPrice } from "../api/edit-chat";
 import { describeAdminAction } from "../lib/admin-log";
 import { allowedReactions } from "../lib/chat-fields";
 import { useApplyChat } from "../model/use-apply-chat";
-
-import { CreateChatDialog, createGroup, type NewChatFields } from "../../create-chat";
 
 import styles from "./edit-chat.module.css";
 import { Banner, Empty, RadioRows, Section } from "./parts";
