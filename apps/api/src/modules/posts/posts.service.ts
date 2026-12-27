@@ -232,7 +232,7 @@ export class PostsService {
             title: `Новый комментарий · ${channelName}`,
             body: `${name}: ${shortText}`,
             url: `/chat/${discussionId}?msg=${encodeURIComponent(anchor.id)}`,
-            tag: `channel-comment-${post.id}`,
+            tag: `channel-comment-${anchor.id}`,
           }).catch(() => {});
         } catch (err) {
           console.error(`channel comment notification failed (${channel.id}/${ownerId}):`, err);
