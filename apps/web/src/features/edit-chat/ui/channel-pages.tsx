@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { chatQueries, useChats, type ChatSummary } from "@/entities/chat";
+import { chatQueries, type ChatSummary, useChats } from "@/entities/chat";
 import { REACTION_STICKER_PREFIX, REACTION_STICKERS } from "@/entities/message";
 import { CreateChatDialog, createGroup, type NewChatFields } from "../../create-chat";
 
