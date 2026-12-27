@@ -115,9 +115,16 @@ export function DiscussionPage({ chat }: PageProps) {
     // Группа обсуждения — полноценная группа: пользователь задаёт собственные
     // название, описание, аватар и видимость, а не получает пустую техническую группу.
     const { chat: group } = await createGroup({ ...fields, memberIds: [], adminIds: [] });
-    await discussion("link", group.id);
     await client.invalidateQueries({ queryKey: chatQueries.list().queryKey });
-    setCreating(false);
+    try {
+      const res = await setChatDiscussion(chat.id, "link", group.id);
+      apply(res.chat);
+      toast(`Обсуждение подключено: «${group.title}»`);
+      setCreating(false);
+    } catch (err) {
+      toast(errorText(err, "Группа создана, но подключить её к каналу не удалось"), { error: true });
+      throw err;
+    }
   };
   const unlink = async () => {
     if (!(await askConfirm("Отключить комментарии? Группа обсуждения останется на месте со всей перепиской."))) return;
