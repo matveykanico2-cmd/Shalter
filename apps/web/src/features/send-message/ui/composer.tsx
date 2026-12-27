@@ -12,8 +12,8 @@ import type { Sticker } from "@/shared/lib/anim";
 import { errorText } from "@/shared/lib/error-text";
 import { getPosition, type LatLng } from "@/shared/lib/geolocation";
 import { blurThumb } from "@/shared/lib/image";
-import { forgetMediaUpload, queueMediaUpload, rememberMediaUpload, syncMediaUploads } from "@/shared/lib/media-outbox";
 import { isRecordingSupported, type RecordMode } from "@/shared/lib/media/recorder";
+import { forgetMediaUpload, queueMediaUpload, rememberMediaUpload, syncMediaUploads } from "@/shared/lib/media-outbox";
 import { withoutPhotoMetadata } from "@/shared/lib/strip-exif";
 import { askText, dismissToast, EmojiText, Icon, toast } from "@/shared/ui";
 
@@ -43,7 +43,7 @@ import { type HoldControl, RecordingBar, type RecordingDone } from "./recording-
 import { SendButton } from "./send-button";
 import type { MediaSendChoice } from "./send-media-dialog";
 import { StickerButton } from "./sticker-picker";
-import { SuggestMenu, type MentionUser, type Suggestion } from "./suggest-menu";
+import { type MentionUser, type Suggestion, SuggestMenu } from "./suggest-menu";
 import { UploadStrip } from "./upload-strip";
 
 const ArticleEditor = lazy(() => import("./article-editor").then((m) => ({ default: m.ArticleEditor })));
