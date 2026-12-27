@@ -135,7 +135,9 @@ export function ThreadPanel({ chat, source, me, userOf, onClose, composer }: Pro
             return (
               <MessageBubble
                 key={m.id}
-                message={m}
+                // В комментариях к посту канала оставляем имя автора/канала,
+                // но не дублируем его отдельной подписью «Переслано от».
+                message={isComments && m.forwardedFrom ? { ...m, forwardedFrom: undefined } : m}
                 mine={mine}
                 sender={sender(m)}
                 showSender={!mine}
