@@ -188,10 +188,10 @@ describe("сообщение совпадает с server/data/messages.js", () 
     const { searchQuery } = createRequire(path.join(SERVER, "db.js"))(path.join(SERVER, "lib", "textCrypto.js"));
     for (const q of ["привет", "прив", "ответ ветке", "нет-такого", "в теме"]) {
       for (const chatIds of [["c_l"], ["c_l", "c_r"], ["c_r"]]) {
-        expect(asJson(repo.search(chatIds, searchQuery(q), 3)), q).toEqual(asJson(legacy.searchInChats(chatIds, q, { limit: 3 })));
+        expect(asJson(repo.search(chatIds, "u_a", searchQuery(q), 3)), q).toEqual(asJson(legacy.searchInChats(chatIds, q, { limit: 3 })));
       }
     }
-    expect(repo.search(["c_l"], '"', 3)).toEqual([]);
+    expect(repo.search(["c_l"], "u_a", '"', 3)).toEqual([]);
 
     for (const tz of [0, 180, -600, 5.5]) {
       expect(repo.listDays("c_l", "2026-02", tz)).toEqual(legacy.listMessageDays("c_l", { month: "2026-02", tzOffsetMinutes: tz }));
