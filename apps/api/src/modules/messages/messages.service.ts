@@ -96,7 +96,7 @@ export class MessagesService {
     if (!q) return { messages: [] };
     const clearedBefore = this.userSettings.get(uid).chatClears?.[chat.id];
     const match = textCrypto().searchQuery(q);
-    const found = (match ? this.messages.search([chat.id], match, 50) : [])
+    const found = (match ? this.messages.search([chat.id], uid, match, 50) : [])
       .filter((m) => !m.deletedForIds?.includes(uid) && (!clearedBefore || m.createdAt > clearedBefore))
       .reverse();
     return { messages: found };
