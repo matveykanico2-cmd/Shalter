@@ -52,6 +52,47 @@ const fail = (err: unknown, fallback: string) => toast(errorText(err, fallback),
 
 const QUOTE_MAX = 500;
 
+/** Быстрое рассыпание пузыря на мелкие частицы перед оптимистичным удалением. */
+async function animateMessageRemoval(messageId: string) {
+  if (typeof document === "undefined" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  const row = document.querySelector<HTMLElement>('[data-message-id="' + CSS.escape(messageId) + '"]');
+  if (!row || typeof row.animate !== "function") return;
+  const rect = row.getBoundingClientRect();
+  const particles: HTMLElement[] = [];
+  const animations: Animation[] = [];
+  for (let index = 0; index < 10; index += 1) {
+    const particle = document.createElement("span");
+    const angle = (Math.PI * 2 * index) / 10 + Math.random() * 0.22;
+    const distance = 18 + Math.random() * 24;
+    const dx = Math.cos(angle) * distance;
+    const dy = Math.sin(angle) * distance;
+    Object.assign(particle.style, {
+      position: "absolute", left: rect.width / 2 + "px", top: rect.height / 2 + "px",
+      width: 3 + Math.random() * 3 + "px", height: 3 + Math.random() * 3 + "px",
+      borderRadius: "50%", background: "var(--color-accent)", opacity: "0.95",
+      pointerEvents: "none", zIndex: "20",
+      boxShadow: "0 0 7px color-mix(in srgb, var(--color-accent) 45%, transparent)",
+    });
+    row.append(particle);
+    particles.push(particle);
+    animations.push(particle.animate(
+      [{ transform: "translate(-50%, -50%) scale(1)", opacity: 0.95 },
+       { transform: "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px)) scale(.15)", opacity: 0 }],
+      { duration: 175, delay: index * 3, easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" },
+    ));
+  }
+  animations.push(row.animate(
+    [{ opacity: 1, transform: "scale(1)", filter: "blur(0px)" },
+     { opacity: 0, transform: "scale(.88)", filter: "blur(3px)" }],
+    { duration: 185, easing: "cubic-bezier(.3,0,.7,1)", fill: "forwards" },
+  ));
+  try {
+    await Promise.all(animations.map((animation) => animation.finished.catch(() => undefined)));
+  } finally {
+    particles.forEach((particle) => particle.remove());
+  }
+}
+
 /** Цитата в начало черновика: каждая строка с «> ». */
 const quoteLines = (text: string) => text.split("\n").map((line) => `> ${line}`).join("\n");
 
@@ -104,6 +145,7 @@ export function useMessageActions(chat: ChatSummary, me: SelfUser) {
 
       async remove(m: Message, forEveryone: boolean) {
         const before = historyCache.find(client, chatId, m.id);
+        await animateMessageRemoval(m.id);
         historyCache.remove(client, chatId, m.id);
         chatCache.dropLastMessage(client, chatId, m.id, lastSettled(client, chatId));
         if ((m as Message & { pending?: boolean }).pending) return;
@@ -154,6 +196,7 @@ export function useMessageActions(chat: ChatSummary, me: SelfUser) {
           } else fail(err, "Не удалось удалить сообщение");
           return;
         }
+        await animateMessageRemoval(m.id);
         historyCache.remove(client, chatId, m.id);
         chatCache.dropLastMessage(client, chatId, m.id, lastSettled(client, chatId));
         reconcile();
