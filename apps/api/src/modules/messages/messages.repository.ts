@@ -112,8 +112,21 @@ export class MessagesRepository {
     return this.db.select({ n: count() }).from(messages).where(eq(messages.senderId, senderId)).get()?.n ?? 0;
   }
 
-  public listThreadReplies(rootId: string): Message[] {
-    return this.toMessages(this.db.select().from(messages).where(eq(messages.threadRootId, rootId)).orderBy(asc(messages.createdAt)).all());
+  public listThreadReplies(rootId: string, viewerId: string): Message[] {
+    return this.toMessages(
+      this.db
+        .select()
+        .from(messages)
+        .where(
+          and(
+            eq(messages.threadRootId, rootId),
+            or(isNull(messages.visibleToId), eq(messages.visibleToId, viewerId), eq(messages.senderId, viewerId)),
+            sql`instr(${messages.deletedForIds}, ${JSON.stringify(viewerId)}) = 0`,
+          ),
+        )
+        .orderBy(asc(messages.createdAt))
+        .all(),
+    );
   }
 
   /**
