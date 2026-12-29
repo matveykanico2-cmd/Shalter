@@ -3,6 +3,19 @@ import type { GiftEntry } from "../users/lib/user.mapper.js";
 import { UsersRepository } from "../users/users.repository.js";
 import { UserPrivacyService } from "../users/user-privacy.service.js";
 
+function avatarImageOf(user: { avatarImage?: string | null; avatarImages?: unknown }): string | null {
+  if (user.avatarImage) return user.avatarImage;
+  if (!Array.isArray(user.avatarImages)) return null;
+  for (const entry of user.avatarImages) {
+    if (typeof entry === "string" && entry) return entry;
+    if (!entry || typeof entry !== "object") continue;
+    const item = entry as { url?: unknown; poster?: unknown; kind?: unknown };
+    if (typeof item.poster === "string" && item.poster) return item.poster;
+    if (typeof item.url === "string" && item.url && item.kind !== "emoji") return item.url;
+  }
+  return null;
+}
+
 // Аватар отправителя у полученных подарков — актуальный, глазами того, кто смотрит: с учётом
 // приватности фото отправителя и того, как он записан у смотрящего в контактах (server/lib/giftSenders.js).
 // Анонимные подарки не раскрываем.
@@ -31,7 +44,7 @@ export class GiftSendersService {
         ...g,
         fromName: sender.name ?? g.fromName,
         fromAvatarColor: sender.avatarColor ?? g.fromAvatarColor ?? null,
-        fromAvatarImage: sender.avatarImage ?? null,
+        fromAvatarImage: avatarImageOf(sender),
       };
     }) as T;
   }
