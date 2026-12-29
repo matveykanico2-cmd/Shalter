@@ -4,6 +4,7 @@ import { useState } from "react";
 import { userQueries } from "@/entities/user/@x/gift";
 
 import { errorText } from "@/shared/lib/error-text";
+import { Avatar } from "@/shared/ui/avatar";
 import { askConfirm, Icon, toast } from "@/shared/ui";
 
 import { giftApi } from "../api/gift-api";
@@ -118,13 +119,10 @@ export function GiftShelf({ user, isSelf, onChanged }: Props) {
 }
 
 function GiftSenderCorner({ gift }: { gift: ReceivedGift }) {
-  // Имя уже сохранено в данных подарка. Показываем его первую букву без зависимости
-  // от загрузки фотографии профиля и без дополнительных сетевых запросов.
   const name = gift.fromName?.trim() || "Пользователь";
-  const initial = Array.from(name)[0]?.toLocaleUpperCase() ?? "П";
   return (
-    <span className={`${styles.corner} ${styles.senderInitial}`} title={name} aria-label={name}>
-      {initial}
+    <span className={`${styles.corner} ${styles.senderAvatar}`} title={name} aria-label={name}>
+      <Avatar name={name} color={gift.fromAvatarColor} image={gift.fromAvatarImage} size={22} quiet eager />
     </span>
   );
 }
