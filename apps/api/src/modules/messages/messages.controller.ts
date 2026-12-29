@@ -85,8 +85,8 @@ export class MessagesController {
   }
 
   @Get(":messageId/thread")
-  public thread(@CurrentChat() chat: Chat, @Param("messageId") messageId: string) {
-    return this.messages.thread(chat, messageId);
+  public thread(@Req() req: Request, @CurrentChat() chat: Chat, @Param("messageId") messageId: string) {
+    return this.messages.thread(req.uid!, chat, messageId);
   }
 
   @Post(":messageId/location")
