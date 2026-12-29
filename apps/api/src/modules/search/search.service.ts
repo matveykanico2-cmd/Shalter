@@ -100,7 +100,7 @@ export class SearchService {
 
     const clears = settings.chatClears ?? {};
     const match = textCrypto().searchQuery(q);
-    const matchedMessages = (match ? this.messages.search(chats.map((c) => c.id), match, LIMIT) : [])
+    const matchedMessages = (match ? this.messages.search(chats.map((c) => c.id), uid, match, LIMIT) : [])
       // Удалённые «у себя» и стёртые очисткой истории не должны всплывать в поиске.
       .filter((m) => !m.deletedForIds?.includes(uid) && !(clears[m.chatId] && m.createdAt <= clears[m.chatId]))
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
