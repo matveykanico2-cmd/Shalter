@@ -142,10 +142,17 @@ export class MessagesService {
     return { readers: result };
   }
 
-  public thread(chat: Chat, messageId: string) {
+  public thread(uid: string, chat: Chat, messageId: string) {
     const root = this.messages.findById(messageId);
-    if (!root || root.chatId !== chat.id) throw new ApiError(404, "not found");
-    return { root, replies: this.messages.listThreadReplies(messageId) };
+    if (
+      !root ||
+      root.chatId !== chat.id ||
+      (root.visibleToId && root.visibleToId !== uid && root.senderId !== uid) ||
+      root.deletedForIds?.includes(uid)
+    ) {
+      throw new ApiError(404, "not found");
+    }
+    return { root, replies: this.messages.listThreadReplies(messageId, uid) };
   }
 
   /** Дни месяца с сообщениями (календарь «перейти к дате»); tz — сдвиг в минутах. */
