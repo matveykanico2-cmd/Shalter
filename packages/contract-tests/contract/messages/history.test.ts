@@ -173,12 +173,18 @@ describe("GET /search", () => {
     const [author, recipient, outsider] = await registerUsers(baseUrl, 3);
     const group = await createGroup(author, [recipient, outsider]);
     const hidden = await sendText(author, group.id, "приватный маркер для поиска");
+    const root = await sendText(author, group.id, "корень ветки");
+    const hiddenReply = await sendText(author, group.id, "приватный ответ ветки", { threadRootId: root.id });
+    const hiddenRoot = await sendText(author, group.id, "приватный корень ветки");
 
     // visibleToId выставляется внутренними сценариями (например, адресным ответом бота),
     // поэтому создаём это состояние напрямую в изолированной тестовой БД.
     const db = new Database(path.join(dataDir!, "app.db"));
     try {
-      db.prepare("UPDATE messages SET visibleToId = ? WHERE id = ?").run(recipient.id, hidden.id);
+      const setVisibility = db.prepare("UPDATE messages SET visibleToId = ? WHERE id = ?");
+      setVisibility.run(recipient.id, hidden.id);
+      setVisibility.run(recipient.id, hiddenReply.id);
+      setVisibility.run(recipient.id, hiddenRoot.id);
     } finally {
       db.close();
     }
@@ -186,9 +192,15 @@ describe("GET /search", () => {
     const forAuthor = expectOk(await author.api.get(msgs(group.id, "/search"), { query: { q: "приватный" } }), messageList);
     const forRecipient = expectOk(await recipient.api.get(msgs(group.id, "/search"), { query: { q: "приватный" } }), messageList);
     const forOutsider = expectOk(await outsider.api.get(msgs(group.id, "/search"), { query: { q: "приватный" } }), messageList);
-    expect(forAuthor.messages.map((m) => m.id)).toEqual([hidden.id]);
-    expect(forRecipient.messages.map((m) => m.id)).toEqual([hidden.id]);
+    expect(forAuthor.messages.map((m) => m.id)).toEqual([hiddenRoot.id, hiddenReply.id, hidden.id]);
+    expect(forRecipient.messages.map((m) => m.id)).toEqual([hiddenRoot.id, hiddenReply.id, hidden.id]);
     expect(forOutsider.messages).toEqual([]);
+
+    const privateThread = expectOk(await recipient.api.get(msgs(group.id, `/${root.id}/thread`)), threadResult);
+    expect(privateThread.replies.map((m) => m.id)).toEqual([hiddenReply.id]);
+    const publicThread = expectOk(await outsider.api.get(msgs(group.id, `/${root.id}/thread`)), threadResult);
+    expect(publicThread.replies).toEqual([]);
+    expectError(await outsider.api.get(msgs(group.id, `/${hiddenRoot.id}/thread`)), 404, "not found");
   });
 });
 
