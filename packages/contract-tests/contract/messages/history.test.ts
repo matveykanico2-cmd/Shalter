@@ -1,5 +1,7 @@
 // Чтение: история с постраничной загрузкой, отметки прочтения, поиск, календарь
 // (days/at), читатели, ветки и ИИ-сводка.
+import Database from "better-sqlite3";
+import path from "node:path";
 import { describe, expect, test } from "vitest";
 import { z } from "zod";
 import {
@@ -164,6 +166,29 @@ describe("GET /search", () => {
 
     expectError(await outsider.api.get(msgs(dm.id, "/search"), { query: { q: "молоко" } }), 404, "not found");
     expectError(await new Api(baseUrl).get(msgs(dm.id, "/search"), { query: { q: "молоко" } }), 401, "unauthorized");
+  });
+
+  test("поиск не показывает сообщения, адресованные другому участнику", async () => {
+    const { baseUrl, dataDir } = server();
+    const [author, recipient, outsider] = await registerUsers(baseUrl, 3);
+    const group = await createGroup(author, [recipient, outsider]);
+    const hidden = await sendText(author, group.id, "приватный маркер для поиска");
+
+    // visibleToId выставляется внутренними сценариями (например, адресным ответом бота),
+    // поэтому создаём это состояние напрямую в изолированной тестовой БД.
+    const db = new Database(path.join(dataDir!, "app.db"));
+    try {
+      db.prepare("UPDATE messages SET visibleToId = ? WHERE id = ?").run(recipient.id, hidden.id);
+    } finally {
+      db.close();
+    }
+
+    const forAuthor = expectOk(await author.api.get(msgs(group.id, "/search"), { query: { q: "приватный" } }), messageList);
+    const forRecipient = expectOk(await recipient.api.get(msgs(group.id, "/search"), { query: { q: "приватный" } }), messageList);
+    const forOutsider = expectOk(await outsider.api.get(msgs(group.id, "/search"), { query: { q: "приватный" } }), messageList);
+    expect(forAuthor.messages.map((m) => m.id)).toEqual([hidden.id]);
+    expect(forRecipient.messages.map((m) => m.id)).toEqual([hidden.id]);
+    expect(forOutsider.messages).toEqual([]);
   });
 });
 
