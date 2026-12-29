@@ -134,6 +134,17 @@
   line-height: 1;
   text-transform: uppercase;
 }
+.senderAvatar {
+  width: 22px;
+  height: 22px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+}
+.senderAvatar > span {
+  display: block;
+}
 .anon {
   display: flex;
   width: 20px;
