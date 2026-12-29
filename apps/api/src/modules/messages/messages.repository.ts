@@ -150,14 +150,16 @@ export class MessagesRepository {
    * Поиск по указателю: match — FTS-запрос из textCrypto.searchQuery. Берутся limit самых
    * новых совпадений из этих чатов, отдаются от старых к новым. Неверный запрос — пусто.
    */
-  public search(chatIds: string[], match: string, limit: number): Message[] {
+  public search(chatIds: string[], viewerId: string, match: string, limit: number): Message[] {
     if (!chatIds.length) return [];
     let rows: MessageRow[];
     try {
       rows = this.db.all<MessageRow>(sql`
         SELECT m.* FROM messages_search f
           JOIN messages m ON m.rowid = f.rowid
-         WHERE messages_search MATCH ${match} AND m.chatId IN ${chatIds}
+         WHERE messages_search MATCH ${match}
+           AND m.chatId IN ${chatIds}
+           AND (m.visibleToId IS NULL OR m.visibleToId = ${viewerId} OR m.senderId = ${viewerId})
          ORDER BY f.rowid DESC LIMIT ${limit}`);
     } catch {
       return [];
