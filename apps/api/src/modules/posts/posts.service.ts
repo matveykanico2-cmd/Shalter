@@ -139,7 +139,7 @@ export class PostsService {
 
   public comments(uid: string, postId: string) {
     const found = this.resolveComments(postId, uid);
-    const replies = this.messages.listThreadReplies(found.anchor.id);
+    const replies = this.messages.listThreadReplies(found.anchor.id, uid);
     const memberIds = [...new Set([...found.discussion.memberIds, ...replies.map((r) => r.senderId)])];
     const byId = new Map(
       memberIds
