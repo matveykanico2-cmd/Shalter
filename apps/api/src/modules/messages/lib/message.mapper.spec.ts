@@ -182,7 +182,7 @@ describe("сообщение совпадает с server/data/messages.js", () 
         }
       }
     }
-    expect(asJson(repo.listThreadReplies("m_hidden"))).toEqual(asJson(await legacy.listThreadReplies("m_hidden")));
+    expect(asJson(repo.listThreadReplies("m_hidden", "u_a"))).toEqual(asJson(await legacy.listThreadReplies("m_hidden")));
     expect(asJson(repo.findById("m_nope"))).toEqual(asJson(await legacy.getMessage("m_nope")));
 
     const { searchQuery } = createRequire(path.join(SERVER, "db.js"))(path.join(SERVER, "lib", "textCrypto.js"));
