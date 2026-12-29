@@ -4,8 +4,7 @@ import { useState } from "react";
 import { userQueries } from "@/entities/user/@x/gift";
 
 import { errorText } from "@/shared/lib/error-text";
-import { Avatar } from "@/shared/ui/avatar";
-import { askConfirm, Icon, toast } from "@/shared/ui";
+import { askConfirm, Avatar, Icon, toast } from "@/shared/ui";
 
 import { giftApi } from "../api/gift-api";
 import { giftBackdrop } from "../lib/gift-background";
