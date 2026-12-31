@@ -23,10 +23,56 @@
 }
 
 @media (max-width: 600px) {
-  .overlay { align-items: stretch; padding: 0; }
-  .dialog { max-width: none; max-height: none; min-height: 100dvh; border-radius: 0; padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)); }
-  .hero { min-height: 38dvh; justify-content: center; padding-top: 56px; }
-  .emoji :global(svg), .emoji :global(canvas) { max-width: min(58vw, 260px); max-height: min(58vw, 260px); }
+  .overlay {
+    align-items: stretch;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  /* На телефонах диалог занимает ровно доступный экран и прокручивается внутри.
+     100vh оставлен как fallback для старых WebView без поддержки dvh. */
+  .dialog {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100vh;
+    min-height: 100dvh;
+    max-height: none;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 0;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  }
+
+  .hero {
+    box-sizing: border-box;
+    min-height: 38vh;
+    min-height: 38dvh;
+    flex: none;
+    justify-content: center;
+    padding-top: max(56px, calc(24px + env(safe-area-inset-top, 0px)));
+  }
+
+  .rows,
+  .buttons {
+    box-sizing: border-box;
+    width: 100%;
+    flex: none;
+  }
+
+  .buttons {
+    padding-bottom: 4px;
+  }
+
+  .emoji :global(svg),
+  .emoji :global(canvas) {
+    max-width: min(58vw, 260px);
+    max-height: min(58vw, 260px);
+  }
 }
 .hero {
   position: relative;
