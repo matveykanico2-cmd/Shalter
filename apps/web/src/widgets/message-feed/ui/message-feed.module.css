@@ -466,16 +466,28 @@
 .stickyDay {
   position: sticky;
   top: 0;
-  z-index: 3;
+  z-index: 12;
   height: 0;
+  min-height: 0;
   padding: 0;
   overflow: visible;
-  /* Иначе flex растягивает кнопку до высоты 0: фон — полоска, текст под ней. */
   align-items: flex-start;
+  pointer-events: none;
 }
 
+/* Плашка даты лежит поверх ленты, но не должна просвечивать текст сообщения:
+   полупрозрачный фон на светлых обоях делал слова под ней нечитаемыми. */
 .stickyDay button {
   margin-top: 8px;
+  padding: 5px 12px;
+  border: 1px solid color-mix(in srgb, var(--color-border) 72%, transparent);
+  border-radius: 999px;
+  background: var(--panel-bg, var(--color-surface));
+  color: var(--color-text);
+  box-shadow: 0 3px 12px rgba(15, 35, 52, 0.14);
+  pointer-events: auto;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 
